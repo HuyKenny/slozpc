@@ -12,6 +12,6 @@ for (const path of ['/', '/konfigurator/', '/komponenty/procesory/', '/sestavy/'
 test('mobile menu opens and links work', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Menu').click();
-  await page.getByRole('link', { name: 'Komponenty' }).last().click();
+  await page.locator('[data-menu]').getByRole('link', { name: 'Komponenty', exact: true }).click();
   await expect(page).toHaveURL(/\/komponenty\/$/);
 });

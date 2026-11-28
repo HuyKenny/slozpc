@@ -56,14 +56,15 @@ test('configurator: build survives reload and opens from a share link', async ({
 test('category page lists products and filters on the client', async ({ page }) => {
   await page.goto('/komponenty/procesory/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Procesory');
-  await expect(page.getByText('Ukázkový procesor X6 (AM5)')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
+  await expect(page.locator('#ssr-list')).toBeHidden(); // replaced by the island once data loaded
   await page.getByPlaceholder(/Hledat v kategorii/).fill('Y14');
-  await expect(page.getByText('Ukázkový procesor X6 (AM5)')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor Y14 (LGA1700)' })).toBeVisible();
 });
 
 test('product page: offers, sponsored links, JSON-LD without ratings', async ({ page }) => {
-  await page.goto('/komponenty/procesory/');
-  await page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' }).first().click();
+  await page.goto('/komponenty/procesory/ukazkovy-procesor-x6-am5/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ukázkový procesor X6 (AM5)');
   const shopLinks = page.locator('a[rel~="sponsored"]');
   expect(await shopLinks.count()).toBeGreaterThan(0);

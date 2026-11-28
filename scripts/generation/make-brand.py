@@ -114,7 +114,7 @@ def main():
         render_png(svg, PUB / "icons" / name, px, px)
     # OG image 1200×630: logo, claim, optional Canva illustration on the right.
     hero = PUB / "images/social/hero.webp"
-    hero_tag = f'<img src="{hero.as_uri()}" style="position:absolute;right:0;top:0;height:630px;width:720px;object-fit:cover;object-position:left center">' if hero.exists() else ""
+    hero_tag = f'<img src="{hero.as_uri()}" style="position:absolute;right:56px;top:18px;height:594px;width:auto">' if hero.exists() else ""
     html = f"""<html><head><style>
       @font-face {{ font-family: G; src: url('{(FONTS / "geist-latin-wght-normal.woff2").as_uri()}'); }}
       @font-face {{ font-family: G; src: url('{(FONTS / "geist-latin-ext-wght-normal.woff2").as_uri()}'); unicode-range: U+0100-024F; }}
