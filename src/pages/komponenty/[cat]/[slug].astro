@@ -279,7 +279,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             <h2 id="alt2-h" class="panel-h">
               Levnější a lepší varianta
             </h2>
-            <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               {[altDown, altUp].map((x, i) =>
                 x ? (
                   <a href={productUrl(x.p)} class="flex gap-4 rounded-lg border border-line p-4 no-underline transition-colors hover:border-cta">
@@ -291,7 +291,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                       <p class="line-clamp-2 font-bold leading-snug">{x.p.name}</p>
                       <ul class="mt-2 flex flex-wrap gap-1">
                         {x.diffs.map((d) => (
-                          <li class="chip !text-[11.5px]">{d}</li>
+                          <li class="chip !whitespace-normal !text-[11.5px]">{d}</li>
                         ))}
                       </ul>
                     </div>
