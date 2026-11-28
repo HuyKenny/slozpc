@@ -16,8 +16,8 @@ const w = (v: number) => `${v} W`;
 export const SPEC_ROWS: Record<CategoryKey, Row[]> = {
   cpu: [
     ['Patice', 'socket'],
-    ['Počet jader', 'cores', (v: number) => `${v} jader`],
-    ['Počet vláken', 'threads', (v: number) => `${v} vláken`],
+    ['Počet jader', 'cores', (v: number) => `${v} ${v <= 4 ? 'jádra' : 'jader'}`],
+    ['Počet vláken', 'threads', (v: number) => `${v} ${v <= 4 ? 'vlákna' : 'vláken'}`],
     ['TDP', 'tdpW', w],
     ['Integrovaná grafika', 'igpuName'],
     ['Podporované paměti', 'memoryTypes', (v: string[]) => v.join(', ')],
