@@ -17,7 +17,7 @@ import { czDate } from '@/lib/site';
         <h1 class="text-[32px] sm:text-[40px]">Volný konfigurátor</h1>
         <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Začněte čímkoli. Co se k vaší sestavě nehodí, schováme, a cenu i kompatibilitu vidíte průběžně.</p>
       </div>
-      <div class="flex flex-col items-start gap-2 sm:items-end">
+      <div class="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
         <ModeSwitch active="free" />
         <span class="text-[12px] text-muted">Ceny k {czDate(catalog().lastImport)}</span>
       </div>

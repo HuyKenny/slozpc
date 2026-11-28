@@ -14,7 +14,7 @@ import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
         <h1 class="text-[30px]">Konfigurátor PC</h1>
         <p class="mt-1 text-ink-2">Všechny komponenty v jedné tabulce. Sestava je stejná jako v <a class="link" href="/konfigurator/">průvodci</a>.</p>
       </div>
-      <div class="flex flex-col items-start gap-2 sm:items-end">
+      <div class="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
         <ModeSwitch active="expert" />
         <span class="text-[12px] text-muted">Ceny aktualizovány {czDate(catalog().lastImport)}</span>
       </div>

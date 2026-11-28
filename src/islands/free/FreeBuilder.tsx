@@ -142,9 +142,9 @@ export default function FreeBuilder() {
   };
 
   return (
-    <div class="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_340px]">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_340px]">
       {/* slots: rail on desktop, scrollable pills on mobile */}
-      <nav aria-label="Komponenty sestavy" class="lg:sticky lg:top-20 lg:self-start">
+      <nav aria-label="Komponenty sestavy" class="min-w-0 lg:sticky lg:top-20 lg:self-start">
         <ol class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
           {ORDER.map((k) => (
             <li>
