@@ -120,3 +120,11 @@ describe('Build summary', () => {
     expect(candidateStatus({ cpu: [cpu1700] }, 'motherboard', mbAm5).status).toBe('INCOMPATIBLE');
   });
 });
+
+describe('candidateStatus while picking parts', () => {
+  it('a processor without integrated graphics is a warning (not hidden) until a graphics card is chosen', async () => {
+    const { candidateStatus } = await import('@/lib/compatibility');
+    const cpu = { id: 'cpu1', cat: 'cpu' as const, name: 'CPU F', specs: { socket: 'AM5', igpu: false, coolerIncluded: false }, qty: 1 };
+    expect(candidateStatus({}, 'cpu', cpu).status).toBe('WARNING');
+  });
+});
