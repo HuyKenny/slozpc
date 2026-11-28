@@ -13,7 +13,7 @@ export interface FpsTest {
   settings: string;
 }
 export interface FpsGame {
-  key: string;
+  slug: string;
   name: string;
   urls: Record<string, string>;
 }
@@ -38,7 +38,7 @@ export const RES = ['1080p', '1440p', '4K'] as const;
 export interface FpsResult {
   gpu: FpsGpu;
   test: FpsTest;
-  games: Array<{ key: string; name: string; url: string | null; fps: [number | null, number | null, number | null]; note?: string }>;
+  games: Array<{ slug: string; name: string; url: string | null; fps: [number | null, number | null, number | null]; note?: string }>;
   /** Resolutions (indexes into RES) with at least one value. */
   resolutions: number[];
 }
@@ -50,8 +50,8 @@ export function fpsFor(gpuChip: string | null | undefined, vramGb: number | null
   const test = gpu && d.tests.find((t) => t.id === gpu.test);
   if (!gpu || !test) return null;
   const games = d.games
-    .filter((g) => gpu.fps[g.key]?.some((v) => v != null))
-    .map((g) => ({ key: g.key, name: g.name, url: g.urls[test.id] ?? null, fps: gpu.fps[g.key]!, note: gpu.notes?.[g.key] }));
+    .filter((g) => gpu.fps[g.slug]?.some((v) => v != null))
+    .map((g) => ({ slug: g.slug, name: g.name, url: g.urls[test.id] ?? null, fps: gpu.fps[g.slug]!, note: gpu.notes?.[g.slug] }));
   if (!games.length) return null;
   const resolutions = [0, 1, 2].filter((i) => games.some((g) => g.fps[i] != null));
   return { gpu, test, games, resolutions };
@@ -66,9 +66,9 @@ export const BAND_LABEL: Record<Band, string> = { low: 'pod 30 FPS', ok: 'hratel
 export function validateFps(d: FpsData, knownChips: string[]): string[] {
   const err: string[] = [];
   const tests = new Set(d.tests.map((t) => t.id));
-  const games = new Set(d.games.map((g) => g.key));
+  const games = new Set(d.games.map((g) => g.slug));
   for (const t of d.tests) if (!/^https:\/\//.test(t.url) || !t.date || !t.cpu || !t.settings) err.push(`test ${t.id}: url, date, cpu and settings are required`);
-  for (const g of d.games) for (const [tid, u] of Object.entries(g.urls)) if (!tests.has(tid) || !/^https:\/\//.test(u)) err.push(`game ${g.key}: bad url for ${tid}`);
+  for (const g of d.games) for (const [tid, u] of Object.entries(g.urls)) if (!tests.has(tid) || !/^https:\/\//.test(u)) err.push(`game ${g.slug}: bad url for ${tid}`);
   const seen = new Set<string>();
   for (const g of d.gpus) {
     const k = `${g.chip}|${g.vramGb}`;

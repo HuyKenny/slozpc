@@ -24,7 +24,7 @@
  ],
  "games": [
   {
-   "key": "cyberpunk-2077",
+   "slug": "cyberpunk-2077",
    "name": "Cyberpunk 2077",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_cyberpunk_2077",
@@ -32,7 +32,7 @@
    }
   },
   {
-   "key": "call-of-duty-black-ops-7",
+   "slug": "call-of-duty-black-ops-7",
    "name": "Call of Duty: Black Ops 7",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4#abschnitt_call_of_duty_black_ops_7",
@@ -40,7 +40,7 @@
    }
   },
   {
-   "key": "battlefield-6",
+   "slug": "battlefield-6",
    "name": "Battlefield 6",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4#abschnitt_battlefield_6",
@@ -48,7 +48,7 @@
    }
   },
   {
-   "key": "hogwarts-legacy",
+   "slug": "hogwarts-legacy",
    "name": "Hogwarts Legacy",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_hogwarts_legacy",
@@ -56,7 +56,7 @@
    }
   },
   {
-   "key": "kingdom-come-deliverance-2",
+   "slug": "kingdom-come-deliverance-2",
    "name": "Kingdom Come: Deliverance 2",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_kingdom_come_deliverance_2",
@@ -64,7 +64,7 @@
    }
   },
   {
-   "key": "arc-raiders",
+   "slug": "arc-raiders",
    "name": "ARC Raiders",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-3#abschnitt_arc_raiders",
@@ -72,7 +72,7 @@
    }
   },
   {
-   "key": "doom-the-dark-ages",
+   "slug": "doom-the-dark-ages",
    "name": "Doom: The Dark Ages",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_doom_the_dark_ages",
@@ -80,7 +80,7 @@
    }
   },
   {
-   "key": "indiana-jones-great-circle",
+   "slug": "indiana-jones-great-circle",
    "name": "Indiana Jones and the Great Circle",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_indiana_jones_und_der_grosse_kreis",
@@ -88,7 +88,7 @@
    }
   },
   {
-   "key": "f1-25",
+   "slug": "f1-25",
    "name": "F1 25",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_f1_25",
@@ -96,7 +96,7 @@
    }
   },
   {
-   "key": "resident-evil-requiem",
+   "slug": "resident-evil-requiem",
    "name": "Resident Evil Requiem",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-7#abschnitt_resident_evil_requiem",
@@ -104,7 +104,7 @@
    }
   },
   {
-   "key": "the-last-of-us-part-ii",
+   "slug": "the-last-of-us-part-ii",
    "name": "The Last of Us Part II",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8#abschnitt_the_last_of_us_part_ii",
@@ -112,7 +112,7 @@
    }
   },
   {
-   "key": "warhammer-40k-space-marine-2",
+   "slug": "warhammer-40k-space-marine-2",
    "name": "Warhammer 40k: Space Marine 2",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8#abschnitt_warhammer_40k_space_marine_2",
