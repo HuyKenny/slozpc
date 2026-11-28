@@ -28,7 +28,7 @@ Astro 7 static + TypeScript strict + Tailwind 4 (`@source` explicit) + Preact is
 - `/konfigurator/` = guide (`src/islands/guide/Guide.tsx`, step texts `src/lib/guide/steps.ts`), `/konfigurator/volny/` = free configurator (`src/islands/free/FreeBuilder.tsx`), `/konfigurator/expert/` = table (`Configurator.tsx`); all share `buildStore`. Product lists = `PartList.tsx` (inline or inside `Picker`). Summary cards in `src/islands/build/` (shop plans, FPS, build vs. buy).
 
 ## Key modules
-- `src/lib/catalog/` — categories (URL slugs are public, keep stable), classify, params (spec extraction), specLabels, facets (indexable landing pages only from 10 products), related.
+- `src/lib/catalog/` — categories (URL slugs are public, keep stable), classify, params (spec extraction), specLabels, facets (indexable landing pages only from 10 products), filters (client filters: facet defs per category, counts, hash state — UI `src/islands/filters/FilterPanel.tsx`), related.
 - `src/lib/compatibility/` — deterministic rules (`rules.ts`, each with tests), `power.ts` estimate, `candidateStatus` for the picker.
 - `src/lib/matching/` — EAN/MPN matching, variant conflicts (Ti/XT/X3D, GB/TB, BOX/TRAY, DDR4/5, model codes, used, bundle) → review queue.
 - `src/lib/pricing/` — build price + exact shop-subset optimisation (≤ 3 shops). Commission never affects ordering.

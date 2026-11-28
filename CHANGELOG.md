@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-11-28 — advanced filters
+- `src/lib/catalog/filters.ts` + `FilterPanel`: multi-select facets with live counts, ranges with dual slider, yes/no, price, brands, shops, availability, several shops, active filter chips, more sorts (price per GB, shortest card, fastest read…); state in the URL hash.
+- Category pages: „Jen kompatibilní s mou sestavou“ (candidateStatus against the visitor's build), mobile filter dialog with result count.
+- Configurator part lists: „Další filtry“ with the category's parameters.
+- Picker: a missing graphics card/cooler is a warning, not a conflict (F/KF processors were hidden when starting with the CPU).
+
 ## 0.4.0 — 2026-11-28 — free configurator, FPS, build vs. buy
 - Free configurator /konfigurator/volny/ (slots in any order, inline compatible lists, running summary, start over + undo); mode switch Průvodce / Volně / Tabulka. Product list extracted to `PartList` (shared with the Picker dialog).
 - Guide summary: „Poskládat znovu“ — a different proposal for the same request (skips the current CPU×GPU pair) or start from scratch.
