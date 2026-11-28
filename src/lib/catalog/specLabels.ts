@@ -60,7 +60,7 @@ export const SPEC_ROWS: Record<CategoryKey, Row[]> = {
     ['Grafický čip', 'gpuChip'],
     ['Paměť', 'vramGb', (v: number) => `${v} GB`],
     ['Délka karty', 'gpuLengthMm', mm],
-    ['Šířka (sloty)', 'gpuSlots', (v: number) => `${String(v).replace('.', ',')} slotu`],
+    ['Šířka (sloty)', 'gpuSlots', (v: number) => `${String(v).replace('.', ',')} ${Number.isInteger(v) ? (v === 1 ? 'slot' : v <= 4 ? 'sloty' : 'slotů') : 'slotu'}`],
     ['Napájecí konektor', 'gpuPower', (v: string) => (v === 'none' ? 'nevyžaduje' : v)],
     ['Doporučený zdroj', 'gpuRecommendedPsuW', w],
     ['Příkon čipu (výrobce)', 'boardPowerW', w],

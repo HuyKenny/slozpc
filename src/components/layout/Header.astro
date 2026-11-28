@@ -36,7 +36,7 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
       <div class="hidden md:block w-[260px]"><SearchBox client:idle /></div>
       <a href="/konfigurator/" class="btn btn-primary btn-sm hidden sm:inline-flex"><Icon name="plus" size={16} />Sestavit PC</a>
       <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Přepnout světlý a tmavý režim" title="Světlý / tmavý režim">
-        <Icon name="moon" size={18} class="theme-moon" /><Icon name="sun" size={18} class="theme-sun hidden" />
+        <span class="theme-moon"><Icon name="moon" size={18} /></span><span class="theme-sun" hidden><Icon name="sun" size={18} /></span>
       </button>
       <details class="relative lg:hidden" data-menu>
         <summary class="btn btn-ghost btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={20} /></summary>
@@ -72,8 +72,8 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
     if (t === 'dark' || t === 'light') root.dataset.theme = t;
     else delete root.dataset.theme;
     const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    document.querySelectorAll('.theme-moon').forEach((el) => el.classList.toggle('hidden', dark));
-    document.querySelectorAll('.theme-sun').forEach((el) => el.classList.toggle('hidden', !dark));
+    document.querySelectorAll('.theme-moon').forEach((el) => el.toggleAttribute('hidden', dark));
+    document.querySelectorAll('.theme-sun').forEach((el) => el.toggleAttribute('hidden', !dark));
   };
   apply(get());
   document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
