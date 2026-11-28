@@ -1,6 +1,6 @@
 # Progress
 
-_Last update: 2026-11-28 16:20 — status: **LIVE on https://slozpc.cz** (production since 2026-11-28 ~16:10)._
+_Last update: 2026-11-28 evening — status: **LIVE on https://slozpc.cz**, design v2 „Svěží“ + build guide in production._
 
 ## Done
 - Data: Smarty.cz eHub feed → 3 580 products in 16 categories with structured specs; Allegro.cz via CJ (PID 101944984) → 931 matched offers from 1 413 GTIN lookups, 51 in the review queue.
@@ -13,6 +13,10 @@ _Last update: 2026-11-28 16:20 — status: **LIVE on https://slozpc.cz** (produc
 - Brand: logo/symbol from Geist outlines, favicons, OG image; Canva MCP: 15 category illustrations + hero illustration.
 - Tests: 88 unit tests (Vitest); 13 e2e tests (Playwright) on fixture data in CI. `astro check` and ESLint clean.
 - Repo `HuyKenny/slozpc` public, secret scanning + push protection, Actions restricted to GitHub-owned + SHA pins, Dependabot, ruleset on main.
+
+## Design v2 (2026-11-28 evening)
+- Build guide (/konfigurator/), expert table (/konfigurator/expert/), Heureka-style listings and product pages with shop logos, assembly guide, new identity. Canva assets: scratch design DAHaRE_5Ko4 pages 40 (icons), 41 (purposes), 42 (assembly); logo concept media MAHcOK_Z7TU.
+- Shops: Smarty (AffiliatePort links), BScom + Shopcom (eHub, EAN-matched, shipping), Allegro (CJ).
 
 ## Launch (2026-11-28, done by the agent at the owner's request)
 - Scoped CF deploy token, CI secrets/variables (environment `production`), zone setup + hardening (AAAA 100::, TLS strict, WAF from hrackarium, www→apex 301, Email Routing info@slozpc.cz, DMARC, CAA, DNSSEC signed), encrypted state uploaded, staging check, `SP_ENV=production`.

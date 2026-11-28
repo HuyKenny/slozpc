@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-11-28 — design v2 „Svěží“
+- Step-by-step build guide at /konfigurator/ (purpose + budget → proposal → 8 steps with why/what to look at, cheaper/better alternatives with parameter differences, budget bar, summary with where to buy); expert table moved to /konfigurator/expert/.
+- Heureka-style category grid + filter sidebar, product page with price range, offer rows with shop logos and cheaper/better variant.
+- Assembly guide /navod/jak-slozit-pc/ (12 steps, Canva illustrations).
+- New visual identity: green + sunny yellow, Plus Jakarta Sans, rounded cards, pill buttons; logo (CPU + check) from a Canva concept; 16 category icons, 9 purpose illustrations, 12 assembly illustrations from Canva; shop logos.
+- Recommender: frugal builds for office/study/server; default budget per purpose.
+
 ## 0.2.0 — 2026-11-28
 - Smarty.cz links via AffiliatePort (3.9 % instead of 0.1 % for components in eHub).
 - New shops BScom.cz (~2 800 matched offers) and Shopcom.cz (~360) from eHub Google feeds, with published shipping.

@@ -22,11 +22,16 @@ Astro 7 static + TypeScript strict + Tailwind 4 (`@source` explicit) + Preact is
 ## Data flow
 `scripts/imports/run.ts` (Smarty eHub XML feed → classify → specs; Allegro via CJ GraphQL `gtin:` lookups, sequential, budgeted) → `data/state/state.json.gz` (gitignored; in CI encrypted release asset `state`, `scripts/state.sh`) → `scripts/generation/catalog.ts` (products, offers, price history, `src/data/gen/catalog.json`, `public/data/c/<cat>.json`, `public/data/search.json`) → `astro build` → `wrangler deploy` (`--env staging` unless `SP_ENV=production`).
 
+## UI (design v2 „Svěží“, 28. 11. 2026)
+- Tokens in `src/styles/global.css` (green #077A4B actions, #0FA968 brand, yellow #FFD23F highlights only), Plus Jakarta Sans, cards r=20, pill buttons. Illustrations from Canva in `public/images/{categories,purposes,editorial/assembly}` (slice with `scripts/generation/slice-sheet.py`), shop logos `public/images/shops` (`scripts/portfolio/shop-logos.py slozpc` in the workspace). No emoji, no gradients.
+- `/konfigurator/` = guide (`src/islands/guide/Guide.tsx`, step texts `src/lib/guide/steps.ts`), `/konfigurator/expert/` = table (`Configurator.tsx`); both share `buildStore`.
+
 ## Key modules
 - `src/lib/catalog/` — categories (URL slugs are public, keep stable), classify, params (spec extraction), specLabels, facets (indexable landing pages only from 10 products), related.
 - `src/lib/compatibility/` — deterministic rules (`rules.ts`, each with tests), `power.ts` estimate, `candidateStatus` for the picker.
 - `src/lib/matching/` — EAN/MPN matching, variant conflicts (Ti/XT/X3D, GB/TB, BOX/TRAY, DDR4/5, model codes, used, bundle) → review queue.
 - `src/lib/pricing/` — build price + exact shop-subset optimisation (≤ 3 shops). Commission never affects ordering.
+- `src/lib/recommendation/alternatives.ts` — nearest cheaper/pricier compatible model (same kind, pricier never worse, min. gap 100 Kč/3 %), `specDiff` texts.
 - `src/lib/recommendation/` — rule engine for "Navrhni mi počítač" and `/sestavy/` presets; publishes only complete builds with no conflict/unknown.
 - `data/specs/gpu-chips.json` — official board power per GPU chip with manufacturer URLs (matching rules in `_doc`).
 
