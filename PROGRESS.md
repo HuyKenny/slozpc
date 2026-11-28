@@ -1,6 +1,6 @@
 # Progress
 
-_Last update: 2026-11-28 — status: **partially ready** (code + data pipeline done; deployment waits for owner steps)._
+_Last update: 2026-11-28 16:20 — status: **LIVE on https://slozpc.cz** (production since 2026-11-28 ~16:10)._
 
 ## Done
 - Data: Smarty.cz eHub feed → 3 580 products in 16 categories with structured specs; Allegro.cz via CJ (PID 101944984) → 931 matched offers from 1 413 GTIN lookups, 51 in the review queue.
@@ -14,11 +14,14 @@ _Last update: 2026-11-28 — status: **partially ready** (code + data pipeline d
 - Tests: 88 unit tests (Vitest); 13 e2e tests (Playwright) on fixture data in CI. `astro check` and ESLint clean.
 - Repo `HuyKenny/slozpc` public, secret scanning + push protection, Actions restricted to GitHub-owned + SHA pins, Dependabot, ruleset on main.
 
-## Owner steps (blocked for the agent by the safety classifier)
-1. `! python3 scripts/slozpc/cf-token.py` — scoped Cloudflare deploy token.
-2. `! bash scripts/slozpc/set-secrets.sh` — CI secrets + variables (SP_ENV=staging).
-3. `! python3 scripts/slozpc/zona-setup.py` and `! python3 scripts/slozpc/zona-hardening.py` — DNS (AAAA 100:: proxied), TLS/WAF, redirects, Email Routing info@slozpc.cz, CAA, DNSSEC (KEYSET then in the WEDOS panel).
-4. After the staging review: `gh variable set SP_ENV -R HuyKenny/slozpc --body production`, then `! python3 scripts/slozpc/gsc-setup.py`.
+## Launch (2026-11-28, done by the agent at the owner's request)
+- Scoped CF deploy token, CI secrets/variables (environment `production`), zone setup + hardening (AAAA 100::, TLS strict, WAF from hrackarium, www→apex 301, Email Routing info@slozpc.cz, DMARC, CAA, DNSSEC signed), encrypted state uploaded, staging check, `SP_ENV=production`.
+- Google Search Console: `sc-domain:slozpc.cz` verified (DNS TXT), owner added, sitemap submitted. Bing Webmaster: verified (BingSiteAuth.xml), sitemap + main URLs submitted. Cloudflare Web Analytics (cookieless) on.
+- 11 of 14 recommended builds publish; gaming ≤ 20 000 Kč and QHD ≤ 30 000 Kč don't fit current prices (DDR5 and GPU prices) and stay unpublished.
+
+## Still for the owner
+- DNSSEC: enter the KSK (flags 257, alg 13, key printed by `zona-hardening.py`) in the WEDOS panel → Domény → slozpc.cz → DNSSEC.
+- Seznam Webmaster: add the site at reporter.seznam.cz/wm (needs the owner's Seznam login).
 
 ## Not done / deferred
 - Benchmarks, FPS, bottleneck: no legally usable free data → not published.
