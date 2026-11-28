@@ -9,6 +9,9 @@ import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
 import { MERCHANTS, PART_MERCHANTS } from '@/lib/merchants';
 import { imgAt } from '@/lib/catalog/images';
+import ProductTile from '@/components/products/ProductTile.astro';
+import { perShop, spread } from '@/lib/catalog/priceFacts';
+import { CAT } from '@/lib/catalog/categories';
 import { PURPOSE_INFO } from '@/lib/guide/steps';
 import { SITE, czDate } from '@/lib/site';
 import { getCollection } from 'astro:content';
@@ -27,98 +30,131 @@ const drops = all
   .filter((x): x is NonNullable<typeof x> => !!x && x.pct >= 3)
   .sort((a, b) => b.pct - a.pct)
   .slice(0, 6);
-const multi = all.filter((p) => new Set(p.offers.map((o) => o.shop)).size > 1).length;
 const articles = (await getCollection('poradna')).sort((a, b) => b.data.updated.localeCompare(a.data.updated)).slice(0, 3);
 const heroPurposes = ['gaming', 'office', 'study', 'video', 'streaming', 'dev'];
 const presetImg = (slug: string) => (slug.startsWith('herni') || slug.includes('mini-itx') || slug.includes('tiche') ? 'gaming' : slug.includes('kancel') ? 'office' : slug.includes('student') ? 'study' : slug.includes('strih') ? 'video' : slug.includes('program') ? 'dev' : '3d');
-const heroTiles = ['gpu', 'cpu', 'motherboard', 'ram', 'case', 'ssd'];
+const minPrice = (k: (typeof cats)[number]['c']['key']) => Math.min(...byCat(k).map((p) => p.offers[0]?.price ?? Infinity));
+const priced = all.filter((p) => p.offers.length);
+const bySpread = priced
+  .map((p) => ({ p, d: spread(p.offers) }))
+  .filter((x): x is { p: (typeof all)[number]; d: number } => x.d != null)
+  .sort((a, b) => b.d - a.d)
+  .slice(0, 12);
+const byShops = [...priced].sort((a, b) => perShop(b.offers).length - perShop(a.offers).length || (a.offers[0]!.price - b.offers[0]!.price)).slice(0, 12);
+const gpuCount = new Map<string, number>();
+for (const p of byCat('gpu')) if (p.specs.gpuChip && p.offers.length && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(p.specs.gpuChip)) gpuCount.set(p.specs.gpuChip, (gpuCount.get(p.specs.gpuChip) ?? 0) + 1);
+const topChips = [...gpuCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([c]) => c);
+const gpuByChip = topChips
+  .map((chip) => byCat('gpu').filter((p) => p.specs.gpuChip === chip && p.offers.length).sort((a, b) => a.offers[0]!.price - b.offers[0]!.price)[0])
+  .filter((p): p is (typeof all)[number] => !!p)
+  .sort((a, b) => a.offers[0]!.price - b.offers[0]!.price);
+const quick = [
+  ...topChips.slice(0, 4).map((c) => ({ label: c.replace(/^(GeForce|Radeon) /, ''), href: `/komponenty/${CAT.gpu.slug}/#f.gpuChip=${encodeURIComponent(c)}` })),
+  { label: 'Procesory AM5', href: `/komponenty/${CAT.cpu.slug}/#f.socket=AM5` },
+  { label: '32 GB DDR5', href: `/komponenty/${CAT.ram.slug}/#f.memoryType=DDR5&f.ramTotalGb=32` },
+  { label: 'SSD 2 TB', href: `/komponenty/${CAT.ssd.slug}/#f.capacityGb=2000` },
+  { label: 'Zdroje od 750 W', href: `/komponenty/${CAT.psu.slug}/#r.psuW=750-` },
+];
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'cs' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png` },
 ];
 ---
 
-<Base title={`${SITE.name} – sestav si PC krok po kroku a porovnej ceny`} description={SITE.description} jsonld={jsonld}>
-  <section class="overflow-hidden">
-    <div class="wrap grid gap-10 pb-12 pt-10 md:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-      <div>
-        <span class="chip !bg-accent-soft !text-accent-ink"><Icon name="check" size={14} />Zdarma, bez registrace, ceny z českých obchodů</span>
-        <h1 class="mt-4 text-[38px] leading-[1.05] sm:text-[54px]">Slož si počítač,<br />který <span class="relative isolate whitespace-nowrap">dává smysl<span class="absolute -bottom-1 left-0 -z-10 h-3 w-full rounded-full bg-sun" aria-hidden="true"></span></span></h1>
-        <p class="mt-5 max-w-[52ch] text-[18px] text-ink-2">
-          Řekni, na co počítač potřebuješ a kolik chceš dát. Navrhneme kompatibilní sestavu, každý díl vysvětlíme a ukážeme, kde ho koupíš nejlevněji.
-        </p>
-        <p class="mt-7 text-[15px] font-bold">Na co ho budeš používat?</p>
-        <ul class="mt-3 flex flex-wrap gap-2">
-          {
-            heroPurposes.map((k) => (
-              <li>
-                <a href={`/konfigurator/?ucel=${k}`} class="btn btn-sm !pl-1.5 no-underline">
-                  <img src={`/images/purposes/${PURPOSE_INFO[k]!.img}.webp`} alt="" width="28" height="28" class="h-7 w-7 rounded-full bg-white" />
-                  {PURPOSE_INFO[k]!.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="mt-7 flex flex-wrap gap-3">
-          <a href="/konfigurator/" class="btn btn-primary h-12 px-6 text-[16px]"><Icon name="plus" size={18} />Sestavit PC</a>
-          <a href="/sestavy/" class="btn h-12 px-6 text-[16px]">Hotové sestavy</a>
-        </div>
+<Base title={`${SITE.name} – srovnání cen komponent a konfigurátor PC`} description={SITE.description} jsonld={jsonld}>
+  <div class="wrap mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <section class="panel relative overflow-hidden p-5 sm:p-8" aria-labelledby="hero-h">
+      <img src="/images/categories/gpu.webp" alt="" width="220" height="220" class="pointer-events-none absolute -right-6 -top-4 hidden h-48 w-48 rotate-12 opacity-90 xl:block" aria-hidden="true" />
+      <p class="badge badge-ok">Zdarma · bez registrace · {all.length.toLocaleString('cs-CZ')} komponent</p>
+      <h1 id="hero-h" class="mt-3 max-w-[22ch] text-[30px] leading-[1.08] sm:text-[40px]">Srovnání cen komponent a konfigurátor PC</h1>
+      <p class="mt-2 max-w-[58ch] text-[15.5px] text-ink-2">Najdi díl, porovnej ceny z {PART_MERCHANTS.length} českých obchodů a slož si počítač, ve kterém všechno do sebe zapadá.</p>
+      <div class="mt-5 max-w-[640px]"><SearchBox client:idle big /></div>
+      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Oblíbená hledání">
+        {quick.map((q) => <li><a href={q.href} class="inline-flex rounded-full border border-line bg-bg px-3 py-1 text-[13px] font-semibold text-ink-2 no-underline hover:border-ink hover:text-ink">{q.label}</a></li>)}
+      </ul>
+      <dl class="mt-6 grid max-w-[640px] grid-cols-3 gap-3 border-t border-line pt-4">
+        {[[all.length.toLocaleString('cs-CZ'), 'komponent'], [String(PART_MERCHANTS.length), 'obchody'], ['20', 'pravidel kompatibility']].map(([v, l]) => <div><dt class="sr-only">{l}</dt><dd class="price text-[22px] leading-none">{v}</dd><dd class="text-[12.5px] text-muted">{l}</dd></div>)}
+      </dl>
+    </section>
+    <aside class="panel flex flex-col p-5" aria-labelledby="build-h">
+      <h2 id="build-h" class="panel-h">Slož si PC</h2>
+      <p class="mt-1 text-[13.5px] text-ink-2">Na co ho budeš používat? Navrhneme kompatibilní sestavu podle rozpočtu.</p>
+      <ul class="mt-3 grid grid-cols-2 gap-2">
+        {heroPurposes.map((k) => (
+          <li><a href={`/konfigurator/?ucel=${k}`} class="flex items-center gap-2 rounded-lg border border-line p-2 text-[13.5px] font-bold no-underline hover:border-cta hover:bg-accent-soft"><img src={`/images/purposes/${PURPOSE_INFO[k]!.img}.webp`} alt="" width="36" height="36" class="h-9 w-9 shrink-0" />{PURPOSE_INFO[k]!.label}</a></li>
+        ))}
+      </ul>
+      <a href="/konfigurator/" class="btn btn-primary mt-auto w-full translate-y-0 pt-0 text-[15px]" style="margin-top:16px"><Icon name="plus" size={17} />Sestavit PC</a>
+      <a href="/konfigurator/volny/" class="btn mt-2 w-full">Volný konfigurátor</a>
+    </aside>
+  </div>
+
+  <section class="wrap mt-4" aria-labelledby="cats-h">
+    <div class="panel p-4 sm:p-5">
+      <div class="flex items-end justify-between gap-3">
+        <h2 id="cats-h" class="panel-h">Kategorie komponent</h2>
+        <a class="link text-[14px]" href="/komponenty/">Všechny kategorie</a>
       </div>
-      <div class="relative mx-auto w-full max-w-[460px]" aria-hidden="true">
-        <div class="grid grid-cols-3 gap-4">
-          {
-            heroTiles.map((t, i) => (
-              <div class="card grid aspect-square place-items-center p-3" style={`transform: rotate(${[-4, 3, -2, 2, -3, 4][i]}deg)`}>
-                <img src={`/images/categories/${t}.webp`} alt="" width="120" height="120" class="h-full w-full object-contain" fetchpriority={i < 2 ? 'high' : 'low'} />
-              </div>
-            ))
-          }
-        </div>
-        <div class="card absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-[14px] font-bold">
-          <span class="grid h-6 w-6 place-items-center rounded-full bg-accent text-white"><Icon name="check" size={14} /></span>
-          Všechno do sebe zapadá
-        </div>
-      </div>
+      <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+        {cats.filter(({ n }) => n > 0).map(({ c, n }) => (
+          <li>
+            <a href={`/komponenty/${c.slug}/`} class="flex h-full flex-col items-center rounded-lg border border-line p-3 text-center no-underline transition-colors hover:border-cta hover:bg-accent-soft">
+              <img src={`/images/categories/${c.key}.webp`} alt="" width="64" height="64" loading="lazy" class="h-14 w-14" />
+              <span class="mt-1.5 text-[13.5px] font-bold leading-tight">{c.name}</span>
+              <span class="text-[11.5px] text-muted">{n} produktů</span>
+              <span class="text-[12px] font-bold text-ink-2">od {formatCzk(minPrice(c.key))}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <section class="wrap mt-10" aria-labelledby="how-h">
-    <h2 id="how-h" class="text-[28px] sm:text-[34px]">Jak to funguje</h2>
-    <ol class="mt-6 grid gap-4 md:grid-cols-3">
-      {
-        [
-          ['1', 'Řekni, na co a za kolik', 'Hraní, kancelář, střih videa… a rozpočet. Zbytek necháš na nás.', 'purposes/gaming'],
-          ['2', 'Projdi díly krok po kroku', 'U každého vysvětlíme, proč zrovna on, a nabídneme levnější i lepší variantu.', 'categories/motherboard'],
-          ['3', 'Kup nejvýhodněji a slož', 'Ukážeme nejlevnější obchody a provedeme tě složením počítače.', 'editorial/assembly/06-deska'],
-        ].map(([n, t, d, img]) => (
-          <li class="card flex gap-4 p-5">
-            <img src={`/images/${img}.webp`} alt="" width="88" height="88" loading="lazy" class="h-[88px] w-[88px] shrink-0 rounded-2xl bg-white object-cover" />
-            <div>
-              <span class="grid h-7 w-7 place-items-center rounded-full bg-sun text-[14px] font-extrabold text-[#17201b]">{n}</span>
-              <h3 class="mt-2 text-[18px]">{t}</h3>
-              <p class="mt-1 text-[14.5px] text-ink-2">{d}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-    <div class="card mt-4 flex flex-wrap items-center gap-4 p-5">
-      <img src="/images/categories/ram.webp" alt="" width="64" height="64" loading="lazy" class="h-14 w-14 shrink-0 rounded-2xl bg-white" />
-      <div class="min-w-0 flex-1">
-        <p class="text-[17px] font-extrabold">Raději po svém? Skládej jako stavebnici</p>
-        <p class="text-[14.5px] text-ink-2">Ve volném konfigurátoru vybíráš díly v libovolném pořadí. Co se k sestavě nehodí, schováme.</p>
-      </div>
-      <a class="btn" href="/konfigurator/volny/">Volný konfigurátor</a>
-    </div>
+  <section class="wrap mt-4 grid gap-4 md:grid-cols-3" aria-label="Nástroje">
+    {[
+      ['/konfigurator/', 'Průvodce sestavou', 'Účel + rozpočet → kompatibilní sestava s vysvětlením každého dílu.', 'purposes/gaming', 'bg-accent-soft', 'Spustit průvodce'],
+      ['/konfigurator/volny/', 'Volný konfigurátor', 'Skládej jako stavebnici. Co se nehodí, schováme.', 'categories/motherboard', 'bg-sun-soft', 'Skládat volně'],
+      ['/navod/jak-slozit-pc/', 'Návod na složení', '12 kroků s obrázky od procesoru po Windows.', 'editorial/assembly/06-deska', 'bg-bg-3', 'Číst návod'],
+    ].map(([href, t, d, img, bg, cta]) => (
+      <a href={href} class={`panel flex items-center gap-4 overflow-hidden p-4 no-underline ${bg} transition-shadow hover:shadow-[var(--shadow-hover)]`}>
+        <img src={`/images/${img}.webp`} alt="" width="96" height="96" loading="lazy" class="h-20 w-20 shrink-0 rounded-xl bg-white object-cover" />
+        <span class="min-w-0">
+          <span class="block text-[17px] font-extrabold text-ink">{t}</span>
+          <span class="mt-0.5 block text-[13.5px] text-ink-2">{d}</span>
+          <span class="mt-1.5 inline-flex items-center gap-1 text-[13.5px] font-bold text-accent-ink">{cta}<Icon name="arrow-right" size={14} /></span>
+        </span>
+      </a>
+    ))}
   </section>
+
+  {[
+    { id: 'spread', title: 'Největší rozdíl cen mezi obchody', sub: 'Stejný produkt, jiná cena: tady se srovnání vyplatí nejvíc.', items: bySpread.map((x) => x.p), href: '/komponenty/' },
+    { id: 'gpu', title: 'Nejlevnější grafiky podle čipu', sub: 'Pro každý čip nejlevnější karta z porovnávaných obchodů.', items: gpuByChip, href: `/komponenty/${CAT.gpu.slug}/`, label: (p: (typeof all)[number]) => `Nejlevnější ${p.specs.gpuChip}` },
+    { id: 'shops', title: 'Nejvíc nabídek', sub: 'Produkty, které prodává nejvíc obchodů.', items: byShops, href: '/komponenty/' },
+  ].filter((s) => s.items.length >= 4).map((s) => (
+    <section class="wrap mt-4" aria-labelledby={`${s.id}-h`}>
+      <div class="panel p-4 sm:p-5">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id={`${s.id}-h`} class="panel-h">{s.title}</h2>
+            <p class="text-[13.5px] text-muted">{s.sub}</p>
+          </div>
+          <a class="link text-[14px]" href={s.href}>Zobrazit vše</a>
+        </div>
+        <ul class="hscroll mt-3 [grid-auto-columns:minmax(190px,1fr)] sm:[grid-auto-columns:minmax(210px,calc((100%-36px)/4))] xl:[grid-auto-columns:calc((100%-60px)/6)]">
+          {s.items.map((p) => <li><ProductTile p={p} label={s.label ? s.label(p) : undefined} /></li>)}
+        </ul>
+      </div>
+    </section>
+  ))}
 
   {
     presets.length > 0 && (
-      <section class="wrap mt-16" aria-labelledby="builds-h">
+      <section class="wrap mt-4" aria-labelledby="builds-h">
+<div class="panel p-4 sm:p-5">
         <div class="flex items-end justify-between gap-3">
           <div>
-            <h2 id="builds-h" class="text-[28px] sm:text-[34px]">Hotové sestavy</h2>
+            <h2 id="builds-h" class="panel-h">Hotové sestavy</h2>
             <p class="mt-1 text-ink-2">Skládáme je každý den znovu z aktuálních cen. Klikni a uprav si je.</p>
           </div>
           <a class="link hidden text-[15px] sm:inline" href="/sestavy/">Všechny sestavy</a>
@@ -126,48 +162,31 @@ const jsonld = [
         <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {presets.slice(0, 8).map(({ preset, result }) => (
             <li>
-              <a href={`/sestavy/${preset.slug}/`} class="card card-hover flex h-full flex-col p-5 no-underline">
+              <a href={`/sestavy/${preset.slug}/`} class="flex h-full flex-col rounded-lg border border-line p-4 no-underline transition-colors hover:border-cta">
                 <img src={`/images/purposes/${presetImg(preset.slug)}.webp`} alt="" width="72" height="72" loading="lazy" class="h-16 w-16" />
                 <span class="mt-3 text-[17px] font-extrabold">{preset.name}</span>
                 <span class="mt-1 line-clamp-2 text-[13.5px] text-muted">
                   {[result.picks.find((x) => x.slot === 'cpu')?.cand.n, result.picks.find((x) => x.slot === 'gpu')?.cand.sp.gpuChip].filter(Boolean).join(' · ')}
                 </span>
-                <span class="num mt-auto pt-4 text-[22px] font-extrabold">{formatCzk(result.total)}</span>
+                <span class="mt-auto pt-3"><span class="text-[12px] text-muted">celkem od </span><span class="price text-[21px]">{formatCzk(result.total)}</span></span>
               </a>
             </li>
           ))}
         </ul>
-      </section>
+      </div>
+</section>
     )
   }
 
-  <section class="wrap mt-16" aria-labelledby="cats-h">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <h2 id="cats-h" class="text-[28px] sm:text-[34px]">Komponenty</h2>
-      <div class="w-full max-w-[360px]"><SearchBox client:idle /></div>
-    </div>
-    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {
-        cats.map(({ c, n }) => (
-          <li>
-            <a href={`/komponenty/${c.slug}/`} class="card card-hover flex h-full flex-col items-center p-4 text-center no-underline">
-              <img src={`/images/categories/${c.key}.webp`} alt="" width="96" height="96" loading="lazy" class="h-20 w-20" />
-              <span class="mt-2 font-bold leading-tight">{c.name}</span>
-              <span class="text-[13px] text-muted">{n} produktů</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 
   {
     drops.length > 0 && (
-      <section class="wrap mt-16" aria-labelledby="drops-h">
-        <h2 id="drops-h" class="text-[28px] sm:text-[34px]">Zlevnilo od minulé aktualizace</h2>
+      <section class="wrap mt-4" aria-labelledby="drops-h">
+<div class="panel p-4 sm:p-5">
+        <h2 id="drops-h" class="panel-h">Zlevnilo od minulé aktualizace</h2>
         <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {drops.map((d) => (
-            <li class="card flex items-center gap-3 p-4">
+            <li class="flex items-center gap-3 rounded-lg border border-line p-3">
               {d.p.img && <img src={imgAt(d.p.img, 100)} alt="" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" class="h-16 w-16 rounded-xl bg-white object-contain" />}
               <div class="min-w-0">
                 <a class="line-clamp-2 text-[14px] font-bold hover:underline" href={productUrl(d.p)}>
@@ -180,50 +199,20 @@ const jsonld = [
             </li>
           ))}
         </ul>
-      </section>
+      </div>
+</section>
     )
   }
 
-  <section class="wrap mt-16 grid gap-4 lg:grid-cols-3" aria-label="Proč SložPC">
-    {
-      [
-        ['circle-check', 'Kontrola kompatibility', 'Patice, paměti, rozměry skříně, konektory zdroje. U každého výsledku vidíš porovnané hodnoty. Když údaj chybí, napíšeme to.', '/metodika-kompatibility/', 'Co kontrolujeme'],
-        ['store', `Ceny ze ${PART_MERCHANTS.length} obchodů`, `${multi.toLocaleString('cs-CZ')} komponent porovnáváme ve více obchodech, některé i s cenou dopravy. Pořadí určuje cena, nikdy provize.`, '/metodika-cen/', 'Jak porovnáváme'],
-        ['chart-line', 'Historie cen', 'U každého produktu zaznamenáváme nejnižší cenu dne. Jen skutečně naměřená data.', '/historie-cen/', 'Historie cen'],
-      ].map(([icon, t, d, href, l]) => (
-        <div class="card p-6">
-          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
-            <Icon name={icon as 'store'} size={22} />
-          </span>
-          <h3 class="mt-4 text-[19px]">{t}</h3>
-          <p class="mt-1 text-[15px] text-ink-2">{d}</p>
-          <a class="link mt-3 inline-block text-[14.5px]" href={href}>
-            {l}
-          </a>
-        </div>
-      ))
-    }
-  </section>
 
-  <section class="wrap mt-16" aria-labelledby="guide-h">
-    <div class="card grid gap-6 overflow-hidden p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
-      <div>
-        <h2 id="guide-h" class="text-[26px] sm:text-[30px]">Složit počítač zvládneš i poprvé</h2>
-        <p class="mt-2 max-w-[56ch] text-ink-2">12 kroků s obrázky — od vložení procesoru po instalaci systému. S tipy a chybami, kterých se lidé dopouštějí nejčastěji.</p>
-        <a class="btn btn-primary mt-5" href="/navod/jak-slozit-pc/">Návod na složení PC<Icon name="arrow-right" size={16} /></a>
-      </div>
-      <div class="grid grid-cols-3 gap-2" aria-hidden="true">
-        {['02-procesor', '04-pamet', '08-grafika'].map((s) => <img src={`/images/editorial/assembly/${s}.webp`} alt="" width="140" height="140" loading="lazy" class="h-28 w-28 rounded-2xl object-cover sm:h-36 sm:w-36" />)}
-      </div>
-    </div>
-  </section>
 
-  <section class="wrap mt-16" aria-labelledby="shops-h">
-    <h2 id="shops-h" class="text-[24px]">Zapojené obchody</h2>
+  <section class="wrap mt-4" aria-labelledby="shops-h">
+<div class="panel p-4 sm:p-5">
+    <h2 id="shops-h" class="panel-h">Zapojené obchody</h2>
     <ul class="mt-4 flex flex-wrap gap-3">
       {
         MERCHANTS.map((m) => (
-          <li class="card flex items-center gap-3 px-4 py-3">
+          <li class="flex items-center gap-3 rounded-lg border border-line px-3 py-2">
             <ShopLogo id={m.id} />
             <span class="text-[14px] text-muted">{m.role === 'prebuilt' ? 'hotové počítače' : `${all.filter((p) => p.offers.some((o) => o.shop === m.id)).length.toLocaleString('cs-CZ')} produktů`}</span>
           </li>
@@ -231,13 +220,15 @@ const jsonld = [
       }
     </ul>
     <p class="mt-3 text-[13px] text-muted">Ceny aktualizovány {czDate(catalog().lastImport)}. <a class="link" href="/obchody/">O obchodech</a></p>
-  </section>
+  </div>
+</section>
 
   {
     articles.length > 0 && (
-      <section class="wrap mt-16" aria-labelledby="art-h">
+      <section class="wrap mt-4" aria-labelledby="art-h">
+<div class="panel p-4 sm:p-5">
         <div class="flex items-end justify-between gap-3">
-          <h2 id="art-h" class="text-[28px] sm:text-[34px]">Poradna</h2>
+          <h2 id="art-h" class="panel-h">Poradna</h2>
           <a class="link text-[15px]" href="/poradna/">
             Všechny články
           </a>
@@ -245,14 +236,15 @@ const jsonld = [
         <ul class="mt-6 grid gap-4 md:grid-cols-3">
           {articles.map((a) => (
             <li>
-              <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col p-5 no-underline">
+              <a href={`/poradna/${a.id}/`} class="flex h-full flex-col rounded-lg border border-line p-4 no-underline transition-colors hover:border-cta">
                 <span class="text-[17px] font-extrabold">{a.data.title}</span>
                 <span class="mt-2 text-[14px] text-muted">{a.data.description}</span>
               </a>
             </li>
           ))}
         </ul>
-      </section>
+      </div>
+</section>
     )
   }
 </Base>

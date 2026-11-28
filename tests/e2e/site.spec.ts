@@ -11,7 +11,7 @@ const cspErrors = (page: Page) => {
 test('homepage: CTA, categories, fixture banner, no CSP violations', async ({ page }) => {
   const errs = cspErrors(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Slož si počítač');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Srovnání cen komponent');
   await expect(page.getByRole('link', { name: 'Sestavit PC' }).first()).toBeVisible();
   await expect(page.getByText('Testovací sestavení')).toBeVisible();
   await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();

@@ -21,6 +21,7 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
 const counts = categoryCounts();
 const cats = CATEGORIES.filter((c) => counts[c.key] > 0);
 const updated = czDate(catalog().lastImport);
+---
 
 <div data-site class="hidden border-b border-line bg-bg-2 text-[12.5px] text-muted md:block">
   <div class="wrap flex h-8 items-center gap-5">
