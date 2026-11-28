@@ -58,6 +58,11 @@ jobs:
         env:
           STATE_KEY: ${{ secrets.STATE_KEY }}
           GH_TOKEN: ${{ github.token }}
+      - name: Relayed feeds (encrypted, for sources that block cloud IPs)
+        run: scripts/feed-relay.sh pull
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
       - name: Import limits
         run: npx tsx scripts/check-import-limits.ts
       - name: Import (Smarty feed + Allegro via CJ)

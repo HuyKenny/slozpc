@@ -1,5 +1,6 @@
 // Google feed of a "prebuilt" shop (HPmarket.cz): only desktop PCs in stock, specs read from the shop's description
 // (processor, graphics, memory, disk). The description itself is never stored or published.
+import { createReadStream, existsSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
 import { affiliateLink } from '../../src/lib/affiliate/links';
@@ -11,10 +12,17 @@ import type { MerchantInfo } from '../../src/lib/merchants';
 export const isDesktopPc = (productType: string) => /^Počítače\b/i.test(productType.trim());
 
 export async function importGooglePrebuilt(m: MerchantInfo, feedUrl: string, log: (s: string) => void): Promise<{ items: number; prebuilt: Prebuilt[] }> {
-  const res = await fetch(feedUrl, { headers: { 'User-Agent': 'SlozPC-import/1.0 (+https://slozpc.cz/zdroje-dat/)' }, signal: AbortSignal.timeout(10 * 60_000) });
-  if (!res.ok || !res.body) throw new Error(`${m.id} feed HTTP ${res.status}`);
+  const res = await fetch(feedUrl, { headers: { 'User-Agent': 'SlozPC-import/1.0 (+https://slozpc.cz/zdroje-dat/)' }, signal: AbortSignal.timeout(10 * 60_000) }).catch((e: Error) => e);
+  // AffiliatePort refuses cloud runners (HTTP 403): fall back to the encrypted relay copy (scripts/feed-relay.sh).
+  const relay = `data/state/feeds/${m.id}.xml`;
+  let stream: Readable;
+  if (!(res instanceof Error) && res.ok && res.body) stream = Readable.fromWeb(res.body as unknown as WebReadableStream);
+  else if (existsSync(relay)) {
+    log(`${m.id}: direct download failed (${res instanceof Error ? res.message : `HTTP ${res.status}`}) — using the relay copy`);
+    stream = createReadStream(relay);
+  } else throw new Error(`${m.id} feed ${res instanceof Error ? res.message : `HTTP ${res.status}`}, no relay copy`);
   const prebuilt: Prebuilt[] = [];
-  const { items } = await parseGoogleFeed(Readable.fromWeb(res.body as unknown as WebReadableStream), {
+  const { items } = await parseGoogleFeed(stream, {
     shopDomain: m.domain,
     keepDescription: true,
     onItem: (it) => {
