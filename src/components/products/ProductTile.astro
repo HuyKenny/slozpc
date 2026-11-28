@@ -20,7 +20,7 @@ const chips = specRows(p.cat, p.specs)
   .filter(([, v]) => v !== NA)
   .slice(0, 3)
   .map(([, v]) => v);
-const plural = (n: number) => (n === 1 ? 'obchodě' : 'obchodech');
+const plural = (n: number) => (n === 1 ? 'obchod' : n < 5 ? 'obchody' : 'obchodů');
 ---
 
 <div class="panel group relative flex h-full flex-col p-3 transition-shadow hover:shadow-[var(--shadow-hover)]">
@@ -40,7 +40,7 @@ const plural = (n: number) => (n === 1 ? 'obchodě' : 'obchodech');
     </p>
     <p class="text-[12px]">
       {stock ? <span class="dot-ok font-bold text-ok">Skladem</span> : <span class="text-muted">dostupnost dle obchodu</span>}
-      <span class="text-muted"> · v {shops.length} {plural(shops.length)}</span>
+      <span class="text-muted"> · {shops.length} {plural(shops.length)}</span>
     </p>
     <div class="mt-2 flex items-center gap-1">
       {shops.slice(0, 2).map((s) => <ShopLogo id={s.shop} size="sm" />)}

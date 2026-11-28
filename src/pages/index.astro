@@ -35,12 +35,14 @@ const heroPurposes = ['gaming', 'office', 'study', 'video', 'streaming', 'dev'];
 const presetImg = (slug: string) => (slug.startsWith('herni') || slug.includes('mini-itx') || slug.includes('tiche') ? 'gaming' : slug.includes('kancel') ? 'office' : slug.includes('student') ? 'study' : slug.includes('strih') ? 'video' : slug.includes('program') ? 'dev' : '3d');
 const minPrice = (k: (typeof cats)[number]['c']['key']) => Math.min(...byCat(k).map((p) => p.offers[0]?.price ?? Infinity));
 const priced = all.filter((p) => p.offers.length);
+const SPREAD_CATS = new Set(['cpu', 'gpu', 'motherboard', 'ram', 'ssd', 'psu', 'case', 'cooler', 'aio']);
 const bySpread = priced
+  .filter((p) => SPREAD_CATS.has(p.cat) && p.img && p.offers[0]!.price <= 4_000_000 && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(p.specs.gpuChip ?? ''))
   .map((p) => ({ p, d: spread(p.offers) }))
   .filter((x): x is { p: (typeof all)[number]; d: number } => x.d != null)
   .sort((a, b) => b.d - a.d)
   .slice(0, 12);
-const byShops = [...priced].sort((a, b) => perShop(b.offers).length - perShop(a.offers).length || (a.offers[0]!.price - b.offers[0]!.price)).slice(0, 12);
+const byShops = priced.filter((p) => p.img).sort((a, b) => perShop(b.offers).length - perShop(a.offers).length || (a.offers[0]!.price - b.offers[0]!.price)).slice(0, 12);
 const gpuCount = new Map<string, number>();
 for (const p of byCat('gpu')) if (p.specs.gpuChip && p.offers.length && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(p.specs.gpuChip)) gpuCount.set(p.specs.gpuChip, (gpuCount.get(p.specs.gpuChip) ?? 0) + 1);
 const topChips = [...gpuCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([c]) => c);

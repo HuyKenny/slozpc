@@ -12,14 +12,15 @@ export function perShop(offers: Pick<Offer, 'shop' | 'price' | 'dispatchDays'>[]
 }
 
 /** Difference between the most and the least expensive shop (haléře), only for 2+ shops and a plausible spread
- * (≤ 60 % of the low price — a bigger gap is more likely a mismatched variant than a real price difference). */
+ * (≥ 200 Kč and 5 %, ≤ 60 % of the low price — a bigger gap is more likely a mismatched variant than a real price difference). */
 export function spread(offers: Pick<Offer, 'shop' | 'price' | 'dispatchDays'>[]): number | null {
   const s = perShop(offers);
   if (s.length < 2) return null;
   const lo = s[0]!.price;
   const hi = s[s.length - 1]!.price;
   const d = hi - lo;
-  return d >= 10000 && d <= lo * 0.6 ? d : null;
+  // Shown only when it matters: at least 200 Kč and 5 % of the price.
+  return d >= Math.max(20000, lo * 0.05) && d <= lo * 0.6 ? d : null;
 }
 
 export const inStock = (offers: Pick<Offer, 'dispatchDays'>[]) => offers.some((o) => o.dispatchDays === 0);

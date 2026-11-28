@@ -18,6 +18,7 @@ import { deriveBuild, useRows } from './build/useBuild';
 import { ActiveChips, FilterPanel } from './filters/FilterPanel';
 import { loadCategory } from './data';
 import { I, ShopLogo, StatusChip } from './ui';
+import { spread } from '@/lib/catalog/priceFacts';
 
 const PER = 24;
 
@@ -29,6 +30,25 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
   const [msg, setMsg] = useState('');
   const dlg = useRef<HTMLDialogElement>(null);
   const locked = Object.keys(preset ?? {});
+  // Grid or list (per-viewer convenience, not shared state): list on wide screens by default.
+  const [view, setViewRaw] = useState<'list' | 'grid'>('grid');
+  useEffect(() => {
+    let v: string | null = null;
+    try {
+      v = localStorage.getItem('slozpc:view');
+    } catch {
+      /* ignore */
+    }
+    setViewRaw(v === 'grid' || v === 'list' ? v : matchMedia('(min-width: 1024px)').matches ? 'list' : 'grid');
+  }, []);
+  const setView = (v: 'list' | 'grid') => {
+    setViewRaw(v);
+    try {
+      localStorage.setItem('slozpc:view', v);
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     setSt(parseHash(location.hash, defs));
@@ -131,36 +151,107 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
   return (
     <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside class="hidden lg:block" aria-label="Filtry">
-        <div class="card sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-4">
+        <div class="panel sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto p-4">
           {search}
           {panel}
         </div>
       </aside>
       <div class="min-w-0">
-        <div class="mb-3 flex flex-wrap items-center gap-2">
+        <div class="panel mb-3 flex flex-wrap items-center gap-2 p-2">
           <button type="button" class="btn btn-sm lg:hidden" onClick={() => dlg.current?.showModal()}>
             <I n="sliders-horizontal" size={15} />
             Filtry{active ? ' (aktivní)' : ''}
           </button>
-          <label class="flex items-center gap-2 text-[14px]">
-            <span class="text-muted">Řadit:</span>
-            <select class="field !w-auto !py-1.5 text-[14px]" value={st.sort} onChange={(e) => set({ ...st, sort: (e.target as HTMLSelectElement).value, page: 1 })}>
-              {sorts.map((x) => (
-                <option value={x.key}>{x.label}</option>
-              ))}
-            </select>
-          </label>
-          <span class="ml-auto text-[14px] text-muted" aria-live="polite">
+          <div class="flex min-w-0 flex-1 gap-1 overflow-x-auto" role="group" aria-label="Řazení">
+            {sorts.map((x) => (
+              <button type="button" aria-pressed={st.sort === x.key} class={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[13.5px] font-bold ${st.sort === x.key ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-3'}`} onClick={() => set({ ...st, sort: x.key, page: 1 })}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+          <span class="text-[13.5px] font-semibold text-muted" aria-live="polite">
             {count}
           </span>
+          <div class="hidden gap-0.5 rounded-lg bg-bg-3 p-0.5 sm:flex" role="group" aria-label="Zobrazení">
+            <button type="button" aria-pressed={view === 'list'} title="Seznam" class={`rounded-md px-2 py-1 ${view === 'list' ? 'bg-bg shadow-sm' : 'text-muted'}`} onClick={() => setView('list')}>
+              <I n="list" size={16} />
+            </button>
+            <button type="button" aria-pressed={view === 'grid'} title="Mřížka" class={`rounded-md px-2 py-1 ${view === 'grid' ? 'bg-bg shadow-sm' : 'text-muted'}`} onClick={() => setView('grid')}>
+              <I n="blocks" size={16} />
+            </button>
+          </div>
         </div>
         <ActiveChips defs={defs} st={st} set={set} locked={locked} onClear={clear} />
 
-        <ul class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+        {view === 'list' ? (
+          <ul class="grid gap-2">
+            {shown.map((r) => {
+              const shops = [...new Set(r.o.map((o) => o[0]))];
+              const diff = spread(r.o.map(([shop, price, dispatchDays]) => ({ shop, price, dispatchDays })));
+              const rows = specRows(cat, r.sp).filter(([, v]) => v !== NA).slice(0, 6);
+              const st2 = statusOf ? statusOf(r) : null;
+              return (
+                <li key={r.id} class="panel relative grid grid-cols-[88px_minmax(0,1fr)] gap-3 p-3 transition-shadow hover:shadow-[var(--shadow-hover)] sm:grid-cols-[120px_minmax(0,1fr)_230px] sm:gap-4">
+                  <div class="grid aspect-square place-items-center overflow-hidden rounded-lg bg-white p-1.5">
+                    {r.img ? <img src={imgAt(r.img, 300) ?? ''} alt="" width={120} height={120} loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain" /> : <span class="text-[11px] text-muted">bez fotky</span>}
+                  </div>
+                  <div class="min-w-0">
+                    <a href={href(r)} class="line-clamp-2 text-[15.5px] font-extrabold leading-snug text-ink no-underline hover:underline">
+                      {r.n}
+                    </a>
+                    <ul class="mt-1.5 grid gap-x-4 gap-y-0.5 text-[12.5px] sm:grid-cols-2">
+                      {rows.map(([l, v]) => (
+                        <li class="truncate">
+                          <span class="text-muted">{l}:</span> <span class="font-semibold text-ink-2">{v}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                      {r.d === 0 && <span class="dot-ok text-[12.5px] font-bold text-ok">Skladem</span>}
+                      {diff != null && <span class="badge badge-sun">Rozdíl cen až {formatCzk(diff)}</span>}
+                      {pricePerGb(r, cat) != null && <span class="badge bg-bg-3 text-ink-2">{(pricePerGb(r, cat)! / 100).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč/GB</span>}
+                      {st2 && st2 !== 'COMPATIBLE' && <StatusChip status={st2} />}
+                    </div>
+                  </div>
+                  <div class="col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 sm:col-span-1 sm:flex-col sm:items-stretch sm:justify-start sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                    <div class="sm:text-right">
+                      <p class="flex items-baseline gap-1 sm:justify-end">
+                        {shops.length > 1 && <span class="text-[12.5px] font-semibold text-muted">od</span>}
+                        <span class="price text-[22px] leading-none">{formatCzk(r.p)}</span>
+                      </p>
+                      <p class="mt-0.5 text-[12.5px] text-muted">
+                        v <strong class="text-ink">{shops.length}</strong> {shops.length === 1 ? 'obchodě' : 'obchodech'}
+                      </p>
+                      <div class="mt-1 flex items-center gap-1 sm:justify-end">
+                        {shops.slice(0, 2).map((x) => (
+                          <ShopLogo id={x} size="sm" />
+                        ))}
+                        {shops.length > 2 && <span class="chip">+{shops.length - 2}</span>}
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 sm:mt-2">
+                      <a href={`${href(r)}#nabidky`} class="btn btn-primary btn-sm flex-1">
+                        Porovnat ceny
+                      </a>
+                      <button type="button" class="btn btn-sm !px-2.5" title="Přidat do sestavy" aria-label={`Přidat do sestavy: ${r.n}`} onClick={() => (addToCurrent({ slot: CAT[cat].slot, id: r.id, qty: 1 }, SLOT[CAT[cat].slot].multi), setMsg(`Přidáno do sestavy: ${r.n}`))}>
+                        <I n="plus" size={15} />
+                      </button>
+                      <button type="button" class="btn btn-sm !px-2.5" aria-label={`Porovnat ${r.n}`} title="Porovnat parametry" onClick={() => (addCompare(cat, r.id), setMsg(`Přidáno do porovnání: ${r.n}`))}>
+                        <I n="scale" size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+            {!shown.length && <li class="panel p-8 text-center text-muted">Filtrům neodpovídá žádný produkt.</li>}
+          </ul>
+        ) : (
+        <ul class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {shown.map((r) => {
             const shops = [...new Set(r.o.map((o) => o[0]))];
             return (
-              <li key={r.id} class="card card-hover relative flex flex-col p-3 sm:p-4">
+              <li key={r.id} class="panel relative flex flex-col p-3 transition-shadow hover:shadow-[var(--shadow-hover)]">
                 <div class="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white p-2">
                   {r.img ? <img src={imgAt(r.img, 300) ?? ''} alt="" width={300} height={300} loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain" /> : <span class="text-[12px] text-muted">bez fotky</span>}
                 </div>
@@ -207,6 +298,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
           })}
           {!shown.length && <li class="col-span-full p-8 text-center text-muted">Filtrům neodpovídá žádný produkt.</li>}
         </ul>
+        )}
         {pages > 1 && (
           <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Stránkování">
             <button type="button" class="btn btn-sm" disabled={page <= 1} onClick={() => (set({ ...st, page: page - 1 }), scrollTo({ top: 0 }))}>
