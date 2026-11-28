@@ -1,0 +1,25 @@
+---
+// Mark: four component slots, the last one clicks into place (accent). Readable at 16 px (see /favicon.svg).
+interface Props {
+  size?: number;
+  wordmark?: boolean;
+}
+const { size = 26, wordmark = true } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2 text-ink">
+  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
+    <rect x="1.75" y="1.75" width="28.5" height="28.5" rx="6.5" fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+    <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="1.5" fill="currentColor"></rect>
+    <rect x="17" y="7.5" width="7.5" height="7.5" rx="1.5" fill="currentColor"></rect>
+    <rect x="7.5" y="17" width="7.5" height="7.5" rx="1.5" fill="currentColor"></rect>
+    <rect x="17" y="17" width="7.5" height="7.5" rx="1.5" fill="var(--accent)"></rect>
+  </svg>
+  {
+    wordmark && (
+      <span class="text-[19px] font-semibold tracking-[-0.03em] leading-none">
+        Slož<span class="text-accent">PC</span>
+      </span>
+    )
+  }
+</span>

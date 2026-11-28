@@ -1,0 +1,85 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BuildTable from '@/components/products/BuildTable.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { encodeBuild } from '@/lib/validation/share';
+import { formatCzk } from '@/lib/pricing';
+import { catalog, productById, productUrl } from '@/lib/data';
+import { SITE, clip, czDate } from '@/lib/site';
+import type { Preset } from '@/lib/recommendation/presets';
+import type { Result } from '@/lib/recommendation';
+
+export function getStaticPaths() {
+  return presetResults()
+    .filter((x) => x.result.ok)
+    .map((x) => ({ params: { slug: x.preset.slug }, props: x }));
+}
+const { preset, result } = Astro.props as { preset: Preset; result: Result };
+const link = `/konfigurator/?b=${encodeBuild(result.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 })))}`;
+const others = presetResults().filter((x) => x.result.ok && x.preset.slug !== preset.slug);
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: preset.name,
+    itemListElement: result.picks.map((p, i) => {
+      const prod = productById(p.cand.id);
+      return { '@type': 'ListItem', position: i + 1, name: p.cand.n, ...(prod ? { url: new URL(productUrl(prod), SITE.url).href } : {}) };
+    }),
+  },
+];
+---
+
+<Base title={`${preset.name} – sestava za ${formatCzk(result.total)}`} description={clip(`${preset.lead} Aktuální sestava za ${formatCzk(result.total)} s kontrolou kompatibility a vysvětlením výběru každé komponenty.`)} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Doporučené sestavy', href: '/sestavy/' }, { name: preset.name, href: `/sestavy/${preset.slug}/` }]} />
+    <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div>
+        <h1 class="text-[28px] font-semibold">{preset.name}</h1>
+        <p class="mt-1 text-ink-2">{preset.lead}</p>
+        <div class="mt-6"><BuildTable picks={result.picks} /></div>
+        {
+          result.notes.length > 0 && (
+            <ul class="mt-4 grid gap-1 text-[13px] text-muted">
+              {result.notes.map((n) => (
+                <li>{n}</li>
+              ))}
+            </ul>
+          )
+        }
+        <section class="prose-sp mt-8">
+          <h2>Jak sestavu skládáme</h2>
+          <p>
+            Rozpočet rozdělíme mezi komponenty podle účelu počítače. U procesoru a grafické karty vybereme nejvyšší model, jehož nejlevnější nabídka se vejde do jeho části rozpočtu; ostatní díly bereme nejlevnější, které s nimi prošly kontrolou kompatibility. Výkon ve hrách neodhadujeme — nemáme k dispozici ověřená měření, která bychom smět zveřejnit.
+          </p>
+          <p>Sestava se mění každý den podle cen. Pokud by se do rozpočtu přestala vejít, stránku skryjeme.</p>
+        </section>
+      </div>
+      <aside class="lg:sticky lg:top-[72px] lg:self-start">
+        <div class="card p-4">
+          <p class="eyebrow">Cena sestavy</p>
+          <p class="num mt-1 text-[30px] font-semibold">{formatCzk(result.total)}</p>
+          <p class="text-[12px] text-muted">nejnižší ceny k {czDate(catalog().lastImport)}, bez dopravy</p>
+          <a class="btn btn-primary mt-4 w-full" href={link}>Upravit v konfigurátoru <Icon name="arrow-right" size={16} /></a>
+        </div>
+        <nav class="card mt-4 p-4" aria-label="Další sestavy">
+          <p class="text-[14px] font-medium">Další sestavy</p>
+          <ul class="mt-2 grid gap-1 text-[14px]">
+            {
+              others.map((o) => (
+                <li class="flex justify-between gap-2">
+                  <a class="hover:underline" href={`/sestavy/${o.preset.slug}/`}>
+                    {o.preset.name}
+                  </a>
+                  <span class="num text-muted">{formatCzk(o.result.total)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</Base>

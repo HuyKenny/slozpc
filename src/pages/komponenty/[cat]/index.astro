@@ -1,0 +1,70 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import ProductList from '@/components/products/ProductList.astro';
+import CategoryBrowser from '@/islands/CategoryBrowser';
+import { CATEGORIES, type Category } from '@/lib/catalog/categories';
+import { allFacets, byCat, catalog, productUrl } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { SITE, clip, czDate } from '@/lib/site';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { cat: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Category };
+const items = byCat(c.key).filter((p) => p.offers.length);
+const low = items.length ? Math.min(...items.map((p) => p.offers[0]!.price)) : null;
+const facets = allFacets().filter((f) => f.cat === c.key && f.index);
+const title = `${c.name} – srovnání cen${low ? ` od ${formatCzk(low)}` : ''}`;
+const description = clip(`${c.intro} ${items.length} produktů s aktuální cenou v českých obchodech. Filtry podle parametrů, kontrola kompatibility a historie cen.`);
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: c.name,
+    numberOfItems: items.length,
+    itemListElement: items.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(productUrl(p), SITE.url).href, name: p.name })),
+  },
+];
+---
+
+<Base title={title} description={description} jsonld={jsonld} noindex={items.length < 5}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: c.name, href: `/komponenty/${c.slug}/` }]} />
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-[28px] font-semibold">{c.name}</h1>
+        <p class="mt-1 max-w-[70ch] text-ink-2">{c.intro}</p>
+      </div>
+      <a class="btn" href={`/konfigurator/?vybrat=${c.slot}`}>Vybrat v konfigurátoru</a>
+    </div>
+    {
+      facets.length > 0 && (
+        <nav class="mt-4" aria-label="Rychlé výběry">
+          <ul class="flex flex-wrap gap-2">
+            {facets.slice(0, 24).map((f) => (
+              <li>
+                <a class="btn btn-sm" href={`/komponenty/${c.slug}/${f.slug}/`}>
+                  {f.h1.replace(new RegExp(`^${c.name}\\s*`, 'i'), '') || f.h1}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <div class="mt-6">
+      {
+        items.length ? (
+          <>
+            <CategoryBrowser client:idle cat={c.key} />
+            <ProductList id="ssr-list" items={items.slice(0, 30)} />
+          </>
+        ) : (
+          <div class="card p-8 text-center text-muted">V této kategorii zatím nemáme nabídky zapojených obchodů.</div>
+        )
+      }
+    </div>
+    <p class="mt-4 text-[12px] text-muted">Ceny aktualizujeme jednou denně, naposledy {czDate(catalog().lastImport)}. Pořadí neovlivňuje výše provize.</p>
+  </div>
+</Base>

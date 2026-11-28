@@ -1,0 +1,39 @@
+---
+import Page from '@/layouts/Page.astro';
+import { RULES } from '@/lib/compatibility';
+import { ALLOWANCE, HEADROOM } from '@/lib/compatibility/power';
+---
+
+<Page title="Jak kontrolujeme kompatibilitu komponent" h1="Kontrola kompatibility" description="Pevná pravidla, čtyři výsledné stavy a zdroje údajů: jak SložPC ověřuje, že komponenty do sebe zapadnou, a kde má kontrola hranice." updated="28. 11. 2026">
+  <p>
+    Kompatibilitu nerozhoduje umělá inteligence, ale pevná pravidla, která porovnávají konkrétní hodnoty z parametrů komponent. U každého výsledku ukážeme porovnané hodnoty, zdroj údajů a doporučení.
+  </p>
+  <h2>Čtyři výsledné stavy</h2>
+  <ul>
+    <li><strong>Kompatibilní</strong> — podle dostupných údajů díly do sebe zapadnou.</li>
+    <li><strong>Upozornění</strong> — kombinace je možná, ale s podmínkou (např. aktualizace BIOSu, redukce napájení, těsný prostor).</li>
+    <li><strong>Nekompatibilní</strong> — údaje dokládají konflikt (např. jiná patice, DDR4 v desce pro DDR5).</li>
+    <li><strong>Nelze ověřit</strong> — chybí údaj, který pravidlo potřebuje. Chybějící údaj nikdy nepovažujeme za kompatibilní.</li>
+  </ul>
+  <h2>Co kontrolujeme ({RULES.length} pravidel)</h2>
+  <ul>
+    {RULES.map((r) => <li>{r.title}</li>)}
+  </ul>
+  <h2>Odkud jsou údaje</h2>
+  <p>
+    Technické parametry přebíráme z produktových feedů obchodů (strukturované parametry jako patice, formát desky, maximální délka grafiky ve skříni). Příkon grafických čipů bereme z oficiálních specifikací výrobců (NVIDIA, AMD, Intel) — u každé hodnoty je odkaz na zdroj. Pokud obchod parametr neuvádí, výsledek je „Nelze ověřit“.
+  </p>
+  <h2 id="spotreba">Odhad spotřeby a doporučený zdroj</h2>
+  <p>
+    Odhad = TDP procesoru + příkon grafického čipu podle výrobce + paušál za ostatní díly (deska {ALLOWANCE.base} W, modul paměti {ALLOWANCE.ramPerModule} W, SSD {ALLOWANCE.ssd} W, HDD {ALLOWANCE.hdd} W, ventilátor {ALLOWANCE.fan} W, čerpadlo vodního chlazení {ALLOWANCE.aioPump} W). Doporučený zdroj = odhad × {HEADROOM} (rezerva {Math.round((HEADROOM - 1) * 100)} %), zaokrouhleno nahoru na 50 W; pokud výrobce grafické karty doporučuje víc, použijeme jeho hodnotu.
+  </p>
+  <p>Je to orientační odhad, nikoli měření. Skutečná spotřeba závisí na zátěži, nastavení a konkrétních dílech.</p>
+  <h2>Hranice kontroly</h2>
+  <ul>
+    <li>Nekontrolujeme kolize, které parametry nepopisují: chladič a vysoké paměti, umístění konektorů, kabeláž.</li>
+    <li>Podporu konkrétního procesoru deskou uvádí výrobce desky v seznamu podporovaných procesorů; my vycházíme z generací, které uvádí obchod.</li>
+    <li>Sdílení linek PCIe mezi sloty M.2 a porty SATA zatím nekontrolujeme — údaje k tomu nemáme pro všechny desky.</li>
+    <li>Výkon ve hrách (FPS) a „bottleneck“ neodhadujeme: nemáme ověřená měření, která bychom smět použít.</li>
+  </ul>
+  <p>Našli jste chybu v údajích? <a href="/nahlasit-chybu/">Nahlaste ji</a>.</p>
+</Page>

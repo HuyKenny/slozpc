@@ -1,0 +1,66 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { CAT } from '@/lib/catalog/categories';
+import { catalog, historyOf, productUrl, products } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { czDate } from '@/lib/site';
+const all = products().filter((p) => CAT[p.cat].core);
+const tracked = all.filter((p) => historyOf(p.id).length);
+const firstDay = tracked.map((p) => historyOf(p.id)[0]![0]).sort()[0];
+const changes = all
+  .map((p) => {
+    const h = historyOf(p.id);
+    if (h.length < 2) return null;
+    const first = h[0]![1];
+    const last = h[h.length - 1]![1];
+    return { p, first, last, pct: Math.round(((last - first) / first) * 100), since: h[0]![0] };
+  })
+  .filter((x): x is NonNullable<typeof x> => !!x && x.pct !== 0)
+  .sort((a, b) => a.pct - b.pct);
+---
+
+<Base title="Historie cen počítačových komponent" description="Vývoj cen procesorů, grafických karet a dalších komponent v českých obchodech. Jen skutečně zaznamenaná data, aktualizovaná denně.">
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Historie cen', href: '/historie-cen/' }]} />
+    <h1 class="mt-4 text-[28px] font-semibold">Historie cen</h1>
+    <p class="mt-1 max-w-[72ch] text-ink-2">
+      Každý den zaznamenáváme nejnižší cenu každého produktu v zapojených obchodech. Graf najdete na stránce produktu. Ceny sledujeme od {czDate(firstDay)} u {tracked.length} komponent; poslední aktualizace {czDate(catalog().lastImport)}.
+    </p>
+    {
+      changes.length ? (
+        <div class="mt-6 card overflow-x-auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Produkt</th>
+                <th>Od začátku sledování</th>
+                <th>Nyní</th>
+                <th>Změna</th>
+              </tr>
+            </thead>
+            <tbody>
+              {changes.slice(0, 40).map((c) => (
+                <tr>
+                  <td>
+                    <a class="hover:underline" href={productUrl(c.p)}>
+                      {c.p.name}
+                    </a>
+                  </td>
+                  <td class="num">{formatCzk(c.first)}</td>
+                  <td class="num">{formatCzk(c.last)}</td>
+                  <td class:list={['num', c.pct < 0 ? 'text-ok' : 'text-bad']}>
+                    {c.pct > 0 ? '+' : ''}
+                    {c.pct} %
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="mt-6 card p-6 text-[14px] text-muted">Sledování cen právě začalo. Změny se tu objeví, jakmile budou zaznamenané alespoň dva dny s rozdílnou cenou.</p>
+      )
+    }
+  </div>
+</Base>

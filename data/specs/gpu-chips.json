@@ -1,0 +1,459 @@
+{
+  "_doc": "Official board power per GPU chip (reference spec) for the power estimate. Every value has a source URL on the manufacturer's site; null = not confirmed. Verified 2026-11-28. boardPowerW = NVIDIA 'Total Graphics Power'/'Graphics Card Power' (GeForce) or 'Max Power Consumption' (RTX PRO/workstation), AMD 'Typical Board Power (Desktop)'/'Total Board Power', Intel 'TBP'. psuW = manufacturer's required/minimum recommended system power supply; null where the page publishes none. Exception: GT 730 and GT 710 have srcArchived=true - NVIDIA deleted those pages, so src is a Wayback Machine snapshot of NVIDIA's own geforce.com spec page (srcOriginal = original URL). Drop them if only live pages are acceptable. MATCHING: normalize the product's chip name to lowercase, replace every run of non-alphanumeric characters with one space, trim (e.g. 'GeForce RTX 5070 Ti' -> 'geforce rtx 5070 ti', 'Max-Q' -> 'max q'). An entry matches when the name contains at least one 'match' substring AND none of its 'exclude' substrings (so 'rtx 5070' excludes 'rtx 5070 ti'). Entries are also ordered more-specific-first, so first match wins is safe too. VARIANTS: several entries can share one 'chip' (RTX 3050, GT 1030, GT 730, RX 9060 XT). Pick the entry whose vramGb (or memType/busWidthBit) equals the product's; if that cannot be decided, use the variant with the HIGHEST boardPowerW (safe for PSU sizing) - never average. An entry without vramGb applies to every memory size of that chip.",
+  "chips": [
+    {
+      "chip": "GeForce RTX 5090",
+      "match": [
+        "rtx 5090"
+      ],
+      "exclude": [
+        "laptop"
+      ],
+      "boardPowerW": 575,
+      "psuW": 1000,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 5080",
+      "match": [
+        "rtx 5080"
+      ],
+      "exclude": [
+        "rtx 5080 super",
+        "laptop"
+      ],
+      "boardPowerW": 360,
+      "psuW": 850,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 5070 Ti",
+      "match": [
+        "rtx 5070 ti"
+      ],
+      "exclude": [
+        "rtx 5070 ti super",
+        "laptop"
+      ],
+      "boardPowerW": 300,
+      "psuW": 750,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 5070",
+      "match": [
+        "rtx 5070"
+      ],
+      "exclude": [
+        "rtx 5070 ti",
+        "rtx 5070 super",
+        "laptop"
+      ],
+      "boardPowerW": 250,
+      "psuW": 650,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 5060 Ti",
+      "match": [
+        "rtx 5060 ti"
+      ],
+      "exclude": [
+        "laptop"
+      ],
+      "boardPowerW": 180,
+      "psuW": 600,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA lists one value for both the 16 GB and 8 GB versions."
+    },
+    {
+      "chip": "GeForce RTX 5060",
+      "match": [
+        "rtx 5060"
+      ],
+      "exclude": [
+        "rtx 5060 ti",
+        "laptop"
+      ],
+      "boardPowerW": 145,
+      "psuW": 550,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 5050",
+      "match": [
+        "rtx 5050"
+      ],
+      "exclude": [
+        "laptop"
+      ],
+      "boardPowerW": 130,
+      "psuW": 550,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5050/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 3060",
+      "match": [
+        "rtx 3060"
+      ],
+      "exclude": [
+        "rtx 3060 ti",
+        "laptop"
+      ],
+      "boardPowerW": 170,
+      "psuW": 550,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA lists one value for the 12 GB and 8 GB versions."
+    },
+    {
+      "chip": "GeForce RTX 3050",
+      "match": [
+        "rtx 3050"
+      ],
+      "exclude": [
+        "rtx 3050 ti",
+        "laptop"
+      ],
+      "vramGb": 8,
+      "boardPowerW": 130,
+      "psuW": 550,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce RTX 3050",
+      "match": [
+        "rtx 3050"
+      ],
+      "exclude": [
+        "rtx 3050 ti",
+        "laptop"
+      ],
+      "vramGb": 6,
+      "boardPowerW": 70,
+      "psuW": 300,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "GeForce GT 1030",
+      "match": [
+        "gt 1030"
+      ],
+      "vramGb": 2,
+      "memType": "GDDR5",
+      "boardPowerW": 30,
+      "psuW": 300,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/gt-1030/specifications/",
+      "checked": "2026-11-28",
+      "note": "psuW = NVIDIA 'Minimum Recommended System Power'."
+    },
+    {
+      "chip": "GeForce GT 1030",
+      "match": [
+        "gt 1030"
+      ],
+      "vramGb": 2,
+      "memType": "DDR4",
+      "boardPowerW": 20,
+      "psuW": 300,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/gt-1030/specifications/",
+      "checked": "2026-11-28",
+      "note": "psuW = NVIDIA 'Minimum Recommended System Power'."
+    },
+    {
+      "chip": "GeForce GT 730",
+      "match": [
+        "gt 730"
+      ],
+      "memType": "DDR3",
+      "busWidthBit": 128,
+      "srcArchived": true,
+      "srcOriginal": "https://www.geforce.com/hardware/desktop-gpus/geforce-gt-730/specifications",
+      "boardPowerW": 49,
+      "psuW": 300,
+      "src": "https://web.archive.org/web/20180109040739/https://www.geforce.com/hardware/desktop-gpus/geforce-gt-730/specifications",
+      "checked": "2026-11-28",
+      "note": "Reference card 1 GB DDR3 128-bit. NVIDIA removed the page; value is from NVIDIA's own spec page as archived by the Wayback Machine."
+    },
+    {
+      "chip": "GeForce GT 730",
+      "match": [
+        "gt 730"
+      ],
+      "memType": "DDR3",
+      "busWidthBit": 64,
+      "srcArchived": true,
+      "srcOriginal": "https://www.geforce.com/hardware/desktop-gpus/geforce-gt-730/specifications",
+      "boardPowerW": 23,
+      "psuW": 300,
+      "src": "https://web.archive.org/web/20180109040739/https://www.geforce.com/hardware/desktop-gpus/geforce-gt-730/specifications",
+      "checked": "2026-11-28",
+      "note": "Reference card 2 GB DDR3 64-bit. Archived NVIDIA page (see above)."
+    },
+    {
+      "chip": "GeForce GT 730",
+      "match": [
+        "gt 730"
+      ],
+      "memType": "GDDR5",
+      "busWidthBit": 64,
+      "srcArchived": true,
+      "srcOriginal": "https://www.geforce.com/hardware/desktop-gpus/geforce-gt-730/specifications",
+      "boardPowerW": 25,
+      "psuW": 300,
+      "src": "https://web.archive.org/web/20180109040739/https://www.geforce.com/hardware/desktop-gpus/geforce-gt-730/specifications",
+      "checked": "2026-11-28",
+      "note": "Reference card 1 GB GDDR5 64-bit. Archived NVIDIA page (see above)."
+    },
+    {
+      "chip": "GeForce GT 710",
+      "match": [
+        "gt 710"
+      ],
+      "srcArchived": true,
+      "srcOriginal": "https://www.geforce.com/hardware/desktop-gpus/geforce-gt-710/specifications",
+      "boardPowerW": 19,
+      "psuW": 300,
+      "src": "https://web.archive.org/web/20180109235231/https://www.geforce.com/hardware/desktop-gpus/geforce-gt-710/specifications",
+      "checked": "2026-11-28",
+      "note": "NVIDIA removed the page; value is from NVIDIA's own spec page as archived by the Wayback Machine. psuW = 'Minimum System Power Requirement'."
+    },
+    {
+      "chip": "Radeon RX 9070 XT",
+      "match": [
+        "rx 9070 xt"
+      ],
+      "boardPowerW": 304,
+      "psuW": 750,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "Radeon RX 9070 GRE",
+      "match": [
+        "rx 9070 gre"
+      ],
+      "boardPowerW": 220,
+      "psuW": 650,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070-gre.html",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "Radeon RX 9070",
+      "match": [
+        "rx 9070"
+      ],
+      "exclude": [
+        "rx 9070 xt",
+        "rx 9070 gre"
+      ],
+      "boardPowerW": 220,
+      "psuW": 650,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "Radeon RX 9060 XT",
+      "match": [
+        "rx 9060 xt"
+      ],
+      "exclude": [
+        "rx 9060 xt lp"
+      ],
+      "vramGb": 16,
+      "boardPowerW": 160,
+      "psuW": 450,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "Radeon RX 9060 XT",
+      "match": [
+        "rx 9060 xt"
+      ],
+      "exclude": [
+        "rx 9060 xt lp"
+      ],
+      "vramGb": 8,
+      "boardPowerW": 150,
+      "psuW": 450,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt-8gb.html",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "Radeon RX 7600",
+      "match": [
+        "rx 7600"
+      ],
+      "exclude": [
+        "rx 7600 xt"
+      ],
+      "boardPowerW": 165,
+      "psuW": 550,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600.html",
+      "checked": "2026-11-28"
+    },
+    {
+      "chip": "RTX PRO 6000",
+      "match": [
+        "rtx pro 6000"
+      ],
+      "exclude": [
+        "max q",
+        "server",
+        "laptop"
+      ],
+      "boardPowerW": 600,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/",
+      "checked": "2026-11-28",
+      "note": "Workstation Edition. NVIDIA 'Max Power Consumption'; no PSU figure published."
+    },
+    {
+      "chip": "RTX PRO 5000",
+      "match": [
+        "rtx pro 5000"
+      ],
+      "exclude": [
+        "max q",
+        "server",
+        "laptop"
+      ],
+      "boardPowerW": 300,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA 'Max Power Consumption', same for 48 GB and 72 GB; no PSU figure published."
+    },
+    {
+      "chip": "RTX PRO 4500",
+      "match": [
+        "rtx pro 4500"
+      ],
+      "exclude": [
+        "server",
+        "laptop"
+      ],
+      "boardPowerW": 200,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4500/",
+      "checked": "2026-11-28",
+      "note": "Workstation Edition. NVIDIA 'Max Power Consumption'; no PSU figure published."
+    },
+    {
+      "chip": "RTX PRO 4000",
+      "match": [
+        "rtx pro 4000"
+      ],
+      "exclude": [
+        "sff",
+        "laptop"
+      ],
+      "boardPowerW": 145,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA 'Max Power Consumption'; SFF Edition excluded (different power). No PSU figure published."
+    },
+    {
+      "chip": "RTX PRO 2000",
+      "match": [
+        "rtx pro 2000"
+      ],
+      "exclude": [
+        "laptop"
+      ],
+      "boardPowerW": 70,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA 'Max Power Consumption'; no PSU figure published."
+    },
+    {
+      "chip": "RTX 2000 Ada",
+      "match": [
+        "rtx 2000 ada"
+      ],
+      "exclude": [
+        "rtx 2000e",
+        "laptop"
+      ],
+      "boardPowerW": 70,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA 'Max Power Consumption'; RTX 2000E Ada excluded. No PSU figure published."
+    },
+    {
+      "chip": "RTX A400",
+      "match": [
+        "rtx a400"
+      ],
+      "exclude": [
+        "rtx a4000"
+      ],
+      "boardPowerW": 50,
+      "psuW": null,
+      "src": "https://www.nvidia.com/en-us/products/workstations/rtx-a400/",
+      "checked": "2026-11-28",
+      "note": "NVIDIA 'Max Power Consumption'; no PSU figure published."
+    },
+    {
+      "chip": "Radeon AI PRO R9700",
+      "match": [
+        "ai pro r9700",
+        "radeon pro r9700"
+      ],
+      "exclude": [
+        "r9700s"
+      ],
+      "boardPowerW": 300,
+      "psuW": 750,
+      "src": "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html",
+      "checked": "2026-11-28",
+      "note": "AMD 'Total Board Power (TBP)'."
+    },
+    {
+      "chip": "Intel Arc Pro B50",
+      "match": [
+        "arc pro b50"
+      ],
+      "boardPowerW": 70,
+      "psuW": 280,
+      "src": "https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html",
+      "checked": "2026-11-28",
+      "note": "Intel 'TBP'; psuW = 'Minimum Power Supply Unit'."
+    },
+    {
+      "chip": "Intel Arc Pro B60",
+      "match": [
+        "arc pro b60"
+      ],
+      "boardPowerW": 200,
+      "psuW": null,
+      "src": "https://www.intel.com/content/www/us/en/products/sku/243916/intel-arc-pro-b60-graphics/specifications.html",
+      "checked": "2026-11-28",
+      "note": "Intel 'TBP' 200 W; Intel also lists 'TBP - LP' 120-200 W for partner boards. No PSU figure published."
+    },
+    {
+      "chip": "Intel Arc Pro B70",
+      "match": [
+        "arc pro b70"
+      ],
+      "boardPowerW": 230,
+      "psuW": null,
+      "src": "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html",
+      "checked": "2026-11-28",
+      "note": "Intel 'TBP' 230 W; Intel also lists 'TBP - LP' 160-290 for partner boards. No PSU figure published."
+    }
+  ]
+}

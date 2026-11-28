@@ -1,0 +1,15 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import PowerCalculator from '@/islands/PowerCalculator';
+---
+
+<Base title="Kalkulačka zdroje – jaký výkon zdroje potřebuji" description="Spočítejte odhad spotřeby počítače a doporučený výkon zdroje podle procesoru, grafické karty a dalších dílů. TDP a příkon podle údajů výrobců.">
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Nástroje', href: '/nastroje/' }, { name: 'Kalkulačka zdroje', href: '/nastroje/kalkulacka-zdroje/' }]} />
+    <h1 class="mt-4 text-[28px] font-semibold">Kalkulačka zdroje</h1>
+    <p class="mt-1 mb-6 max-w-[72ch] text-ink-2">Vyberte procesor a grafickou kartu z katalogu. Odhad používá TDP procesoru a příkon grafického čipu podle výrobce; je orientační, nejde o měření.</p>
+    <PowerCalculator client:visible />
+    <p class="mt-6 text-[14px]"><a class="link" href="/poradna/jak-vybrat-zdroj/">Jak vybrat zdroj: výkon, konektory, účinnost</a></p>
+  </div>
+</Base>

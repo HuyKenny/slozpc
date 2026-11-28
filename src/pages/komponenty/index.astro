@@ -1,0 +1,49 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { CATEGORIES } from '@/lib/catalog/categories';
+import { byCat } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import type { IconName } from '@/lib/icons';
+const cats = CATEGORIES.map((c) => {
+  const items = byCat(c.key).filter((p) => p.offers.length);
+  return { c, n: items.length, low: items.length ? Math.min(...items.map((p) => p.offers[0]!.price)) : null };
+});
+---
+
+<Base title="Počítačové komponenty – srovnání cen" description="Procesory, grafické karty, základní desky, paměti, disky, zdroje, skříně, chlazení a periferie s parametry a cenami z českých obchodů.">
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }]} />
+    <h1 class="mt-4 text-[28px] font-semibold">Komponenty</h1>
+    <p class="mt-1 max-w-[70ch] text-ink-2">Díly pro stavbu počítače i periferie. U každého produktu vidíte parametry důležité pro kompatibilitu a nejnižší cenu v zapojených obchodech.</p>
+    {
+      [true, false].map((core) => (
+        <section class="mt-8">
+          <h2 class="eyebrow mb-3">{core ? 'Díly počítače' : 'Periferie a software'}</h2>
+          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {cats
+              .filter((x) => x.c.core === core)
+              .map(({ c, n, low }) => (
+                <li>
+                  <a href={`/komponenty/${c.slug}/`} class="card flex h-full items-center gap-3 p-4 no-underline hover:border-line-2">
+                    {c.key !== 'os' ? (
+                      <img src={`/images/categories/${c.key}.webp`} alt="" width="52" height="52" loading="lazy" class="h-13 w-13 shrink-0 rounded-md bg-white" />
+                    ) : (
+                      <span class="grid h-13 w-13 shrink-0 place-items-center rounded-md bg-bg-3 text-ink-2">
+                        <Icon name={c.icon as IconName} size={22} />
+                      </span>
+                    )}
+                    <span class="min-w-0">
+                      <span class="block font-medium">{c.name}</span>
+                      <span class="block text-[13px] text-muted">{n ? `${n} produktů · od ${formatCzk(low)}` : 'zatím bez nabídek'}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>

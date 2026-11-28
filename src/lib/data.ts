@@ -1,0 +1,45 @@
+// Build-time access to the generated catalog (src/data/gen/catalog.json, written by scripts/generation/catalog.ts).
+import { existsSync, readFileSync } from 'node:fs';
+import { CATEGORIES, CAT, type CategoryKey } from '@/lib/catalog/categories';
+import type { PricePoint, Product } from '@/types/catalog';
+import { IS_PROD } from '@/lib/site';
+
+interface CatalogFile {
+  generated: string;
+  lastImport: string | null;
+  source: 'feed' | 'fixture';
+  products: Product[];
+  history: Record<string, PricePoint[]>;
+  feeds: Record<string, { items: number; kept: number; date: string }>;
+}
+
+let cache: CatalogFile | null = null;
+export function catalog(): CatalogFile {
+  if (cache) return cache;
+  const f = 'src/data/gen/catalog.json';
+  if (!existsSync(f)) throw new Error('Catalog missing: run `npm run catalog` (or SP_DATA=fixtures npm run catalog for test data).');
+  cache = JSON.parse(readFileSync(f, 'utf8')) as CatalogFile;
+  if (IS_PROD && cache.source !== 'feed') throw new Error('Refusing to build production with fixture data.');
+  return cache;
+}
+
+export const products = () => catalog().products;
+export const byCat = (k: CategoryKey) => products().filter((p) => p.cat === k);
+export const isFixture = () => catalog().source === 'fixture';
+export const productUrl = (p: Pick<Product, 'cat' | 'slug'>) => `/komponenty/${CAT[p.cat].slug}/${p.slug}/`;
+export const lowPrice = (p: Product) => p.offers[0]?.price ?? null;
+export const shopCount = (p: Product) => new Set(p.offers.map((o) => o.shop)).size;
+export const historyOf = (id: string) => catalog().history[id] ?? [];
+export const categoryCounts = () => Object.fromEntries(CATEGORIES.map((c) => [c.key, byCat(c.key).length])) as Record<CategoryKey, number>;
+export const productById = (() => {
+  let m: Map<string, Product> | null = null;
+  return (id: string) => {
+    m ??= new Map(products().map((p) => [p.id, p]));
+    return m.get(id);
+  };
+})();
+
+import { buildFacets } from '@/lib/catalog/facets';
+let facetCache: ReturnType<typeof buildFacets> | null = null;
+/** All facet landing pages (cached for the whole build). */
+export const allFacets = () => (facetCache ??= buildFacets(products(), new Set(products().map((p) => `${p.cat}/${p.slug}`))));

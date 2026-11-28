@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+/shots/
+*.log
+.DS_Store
+# Generated catalog and import state: never committed (source terms + repo growth). State lives encrypted in the `state` release.
+/data/state/
+/data/raw/
+/src/data/gen/
+/public/data/
+state.tar.gz
+state.enc

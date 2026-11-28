@@ -1,0 +1,104 @@
+name: build
+# Nightly import + build + deploy (real data). Manual run: quick=true skips the import and all slow checks (minutes),
+# fetch=false rebuilds from the stored state. Heavy runs stay at night (00:50 UTC).
+on:
+  schedule:
+    - cron: '50 0 * * *'
+  workflow_dispatch:
+    inputs:
+      fetch:
+        description: 'Import feeds and CJ offers'
+        type: boolean
+        default: true
+      quick:
+        description: 'Quick fix path: no import, no e2e — just rebuild and deploy'
+        type: boolean
+        default: false
+concurrency:
+  group: build
+  cancel-in-progress: false
+permissions:
+  contents: write # release asset with the encrypted state
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: production
+    env:
+      SP_ENV: ${{ vars.SP_ENV || 'staging' }}
+      IMPORT_ENABLED: ${{ vars.IMPORT_ENABLED || 'false' }}
+      DRY_RUN: 'false'
+      MAX_DAILY_CJ_REQUESTS: ${{ vars.MAX_DAILY_CJ_REQUESTS || '50' }}
+      MAX_PRODUCTS_PER_IMPORT: ${{ vars.MAX_PRODUCTS_PER_IMPORT || '1000' }}
+      MAX_IMPORT_MINUTES: ${{ vars.MAX_IMPORT_MINUTES || '40' }}
+      PUBLIC_CF_BEACON: ${{ vars.PUBLIC_CF_BEACON }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 'Cost guard: the repo must stay public (private repos burn the shared free minutes)'
+        run: |
+          p="$(gh api repos/${{ github.repository }} --jq .private)"
+          echo "REPO_PRIVATE=$p" >> "$GITHUB_ENV"
+          [ "$p" = "false" ] || { echo "repo is private - stopping"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Restore import state (encrypted)
+        run: scripts/state.sh pull
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Import limits
+        run: npx tsx scripts/check-import-limits.ts
+      - name: Import (Smarty feed + Allegro via CJ)
+        if: github.event_name == 'schedule' || (inputs.fetch && !inputs.quick)
+        continue-on-error: true # a failed import keeps the last good catalog
+        timeout-minutes: 60
+        run: |
+          node -e 'for (const u of Object.values(JSON.parse(process.env.FEEDS_JSON||"{}"))) console.log("::add-mask::"+u)'
+          npx tsx scripts/imports/run.ts
+        env:
+          CJ_API_KEY: ${{ secrets.CJ_API_KEY }}
+          CJ_CID: ${{ secrets.CJ_CID }}
+          CJ_PID: ${{ secrets.CJ_PID }}
+          FEEDS_JSON: ${{ secrets.FEEDS_JSON }}
+      - name: Catalog + price history
+        run: npx tsx scripts/generation/catalog.ts ${{ inputs.quick == true && '--no-history' || '--update-history' }}
+      - name: Build
+        run: npm run build
+      - name: Zero-cost guard
+        run: npx tsx scripts/check-budget.ts dist
+      - name: SEO audit
+        if: ${{ !inputs.quick }}
+        run: node scripts/validation/seo-audit.mjs dist
+      - name: Secret check (build output)
+        run: node scripts/validation/verify-no-secrets.mjs dist
+        env:
+          CJ_API_KEY: ${{ secrets.CJ_API_KEY }}
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          FEEDS_JSON: ${{ secrets.FEEDS_JSON }}
+      - name: Deploy (static assets only)
+        run: |
+          if [ "$SP_ENV" = "production" ]; then npx wrangler deploy; else npx wrangler deploy --env staging; fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Save import state (encrypted)
+        if: always()
+        run: '[ -f data/state/state.json.gz ] && scripts/state.sh push || echo "no state to save"'
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### SložPC build ($SP_ENV)"
+            npx tsx scripts/check-import-limits.ts 2>&1 | sed 's/^/    /'
+            echo "dist files: $(find dist -type f 2>/dev/null | wc -l)"
+          } >> "$GITHUB_STEP_SUMMARY"

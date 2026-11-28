@@ -1,0 +1,39 @@
+---
+import { SITE } from '@/lib/site';
+export interface Crumb {
+  name: string;
+  href: string;
+}
+interface Props {
+  items: Crumb[];
+}
+const { items } = Astro.props;
+const all = [{ name: 'Úvod', href: '/' }, ...items];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, SITE.url).href })),
+};
+---
+
+<nav aria-label="Drobečková navigace" class="text-[13px] text-muted">
+  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    {
+      all.map((c, i) => (
+        <li class="flex items-center gap-1.5">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {i < all.length - 1 ? (
+            <a href={c.href} class="hover:text-ink">
+              {c.name}
+            </a>
+          ) : (
+            <span aria-current="page" class="text-ink-2">
+              {c.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

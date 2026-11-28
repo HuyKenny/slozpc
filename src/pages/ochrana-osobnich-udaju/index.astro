@@ -1,0 +1,21 @@
+---
+import Page from '@/layouts/Page.astro';
+import { OPERATOR, SITE } from '@/lib/site';
+---
+
+<Page title="Ochrana osobních údajů" description="Jaké údaje SložPC zpracovává: žádné účty, sestavy jen ve vašem prohlížeči, anonymní statistika návštěvnosti bez cookies." updated="28. 11. 2026">
+  <h2>Správce</h2>
+  <p>{OPERATOR.name}, {OPERATOR.address}, IČO {OPERATOR.ico}. Kontakt: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  <h2>Co zpracováváme</h2>
+  <ul>
+    <li><strong>Žádné účty ani formuláře.</strong> Web nevyžaduje registraci.</li>
+    <li><strong>Sestavy a porovnání</strong> se ukládají jen do úložiště vašeho prohlížeče (localStorage). Na server je neposíláme.</li>
+    <li><strong>Statistika návštěvnosti:</strong> pokud je zapnutá, používáme Cloudflare Web Analytics, která nepoužívá cookies a nesleduje návštěvníky napříč weby.</li>
+    <li><strong>Provozní záznamy:</strong> poskytovatel hostingu Cloudflare zpracovává technické údaje (IP adresa, prohlížeč) pro doručení stránky a ochranu před útoky.</li>
+    <li><strong>E-mail:</strong> pokud nám napíšete, použijeme vaši adresu jen k odpovědi.</li>
+  </ul>
+  <h2>Odkazy do obchodů</h2>
+  <p>Po kliknutí na odkaz do obchodu zpracovává vaše údaje daný obchod a partnerská síť podle svých zásad.</p>
+  <h2>Vaše práva</h2>
+  <p>Máte právo na přístup, opravu, výmaz a vznesení námitky. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (uoou.gov.cz).</p>
+</Page>

@@ -1,0 +1,48 @@
+---
+// Server-rendered product list (first page) — what crawlers and no-JS visitors see. The CategoryBrowser island replaces it.
+import { CAT } from '@/lib/catalog/categories';
+import { specSummary } from '@/lib/catalog/specLabels';
+import { imgAt } from '@/lib/catalog/images';
+import { formatCzk } from '@/lib/pricing';
+import { merchantName } from '@/lib/merchants';
+import { productUrl, shopCount } from '@/lib/data';
+import type { Product } from '@/types/catalog';
+interface Props {
+  items: Product[];
+  id?: string;
+}
+const { items, id } = Astro.props;
+---
+
+<div class="card overflow-hidden" id={id}>
+  <ul>
+    {
+      items.map((p) => (
+        <li class="grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-line px-3 py-3 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:px-4">
+          {p.img ? (
+            <img src={imgAt(p.img, 100)} alt="" width="64" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-16 w-16 rounded-md border border-line bg-white object-contain" />
+          ) : (
+            <span class="h-16 w-16 rounded-md border border-line bg-bg-2" />
+          )}
+          <div class="min-w-0">
+            <a href={productUrl(p)} class="text-[15px] font-medium leading-snug text-ink hover:underline">
+              {p.name}
+            </a>
+            <p class="mt-0.5 text-[13px] text-muted">{specSummary(p.cat, p.specs)}</p>
+            <p class="mt-0.5 text-[12px] text-muted">
+              {p.offers[0] ? merchantName(p.offers[0].shop) : 'bez nabídky'}
+              {shopCount(p) > 1 && ` a ${shopCount(p) - 1} další`}
+            </p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 sm:text-right">
+            <span class="num text-[16px] font-semibold">
+              {shopCount(p) > 1 ? 'od ' : ''}
+              {formatCzk(p.offers[0]?.price)}
+            </span>
+            <span class="sr-only">{CAT[p.cat].one}</span>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>

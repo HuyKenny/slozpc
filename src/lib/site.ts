@@ -1,0 +1,40 @@
+export const SITE = {
+  name: 'SložPC',
+  domain: 'slozpc.cz',
+  url: 'https://slozpc.cz',
+  claim: 'Slož si lepší PC za méně peněz.',
+  description:
+    'Nezávislý konfigurátor počítačů: vyberte komponenty, zkontrolujte jejich kompatibilitu a porovnejte ceny v českých obchodech.',
+  email: 'info@slozpc.cz',
+} as const;
+
+/** Operator data — the same identity as the rest of the portfolio (public in ARES). */
+export const OPERATOR = {
+  name: 'Ha Duy Huy',
+  address: 'Bartáková 36, 140 00 Praha',
+  ico: '07876823',
+  vat: 'neplátce DPH',
+  ds: 'dxmsrdt',
+} as const;
+
+/** staging (default) = everything noindex; production = the real site. Set by CI (repo variable SP_ENV). */
+export const ENV = (import.meta.env.SP_ENV ?? process.env.SP_ENV ?? 'staging') as 'staging' | 'production';
+export const IS_PROD = ENV === 'production';
+
+export const AFFILIATE_NOTE =
+  'SložPC může získat provizi z nákupu uskutečněného prostřednictvím partnerského odkazu. Pro vás se cena nákupu nezvyšuje.';
+
+/** Shortens meta text to `max` characters at a word boundary. */
+export function clip(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:–-]$/, '')}…`;
+}
+
+export const czDate = (iso: string | null | undefined) => {
+  if (!iso) return '–';
+  const d = new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso);
+  return `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`;
+};
+
+export const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);

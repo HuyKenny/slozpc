@@ -1,0 +1,97 @@
+---
+import Logo from './Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import SearchBox from '@/islands/SearchBox';
+
+export const NAV = [
+  { href: '/konfigurator/', label: 'Sestavit PC' },
+  { href: '/komponenty/', label: 'Komponenty' },
+  { href: '/sestavy/', label: 'Doporučené sestavy' },
+  { href: '/porovnani/', label: 'Porovnání' },
+  { href: '/historie-cen/', label: 'Historie cen' },
+  { href: '/nastroje/', label: 'Nástroje' },
+  { href: '/poradna/', label: 'Poradna' },
+];
+const path = Astro.url.pathname;
+const active = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header data-site class="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-[6px]">
+  <div class="wrap flex h-14 items-center gap-4">
+    <a href="/" class="shrink-0 no-underline" aria-label="SložPC – úvod"><Logo /></a>
+    <nav aria-label="Hlavní navigace" class="hidden lg:block">
+      <ul class="flex items-center gap-0.5 text-[14px]">
+        {
+          NAV.slice(1).map((n) => (
+            <li>
+              <a href={n.href} class:list={['rounded-md px-2.5 py-1.5 no-underline hover:bg-bg-3', active(n.href) ? 'text-ink font-medium' : 'text-ink-2']} aria-current={active(n.href) ? 'page' : undefined}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      <div class="hidden md:block w-[260px]"><SearchBox client:idle /></div>
+      <a href="/konfigurator/" class="btn btn-primary btn-sm hidden sm:inline-flex"><Icon name="plus" size={16} />Sestavit PC</a>
+      <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Přepnout světlý a tmavý režim" title="Světlý / tmavý režim">
+        <Icon name="moon" size={18} class="theme-moon" /><Icon name="sun" size={18} class="theme-sun hidden" />
+      </button>
+      <details class="relative lg:hidden" data-menu>
+        <summary class="btn btn-ghost btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={20} /></summary>
+        <div class="absolute right-0 mt-2 w-[min(88vw,320px)] card p-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+          <div class="mb-3 md:hidden"><SearchBox client:idle /></div>
+          <ul class="grid gap-0.5 text-[15px]">
+            {
+              NAV.map((n) => (
+                <li>
+                  <a href={n.href} class:list={['block rounded-md px-3 py-2 no-underline hover:bg-bg-3', active(n.href) && 'font-medium']}>
+                    {n.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  // Theme: system preference by default; an explicit choice is remembered (per-browser convenience only).
+  const root = document.documentElement;
+  const get = () => {
+    try {
+      return localStorage.getItem('slozpc:theme');
+    } catch {
+      return null;
+    }
+  };
+  const apply = (t: string | null) => {
+    if (t === 'dark' || t === 'light') root.dataset.theme = t;
+    else delete root.dataset.theme;
+    const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.querySelectorAll('.theme-moon').forEach((el) => el.classList.toggle('hidden', dark));
+    document.querySelectorAll('.theme-sun').forEach((el) => el.classList.toggle('hidden', !dark));
+  };
+  apply(get());
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = dark ? 'light' : 'dark';
+    try {
+      localStorage.setItem('slozpc:theme', next);
+    } catch {
+      /* private mode */
+    }
+    apply(next);
+  });
+  // Close the mobile menu on outside click / Escape.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  document.addEventListener('click', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) menu.open = false;
+  });
+</script>

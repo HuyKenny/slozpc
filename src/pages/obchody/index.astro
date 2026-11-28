@@ -1,0 +1,27 @@
+---
+import Page from '@/layouts/Page.astro';
+import { MERCHANTS } from '@/lib/merchants';
+import { catalog, products } from '@/lib/data';
+import { czDate } from '@/lib/site';
+const all = products();
+const feeds = catalog().feeds;
+---
+
+<Page title="Zapojené obchody" description="Obchody, jejichž nabídky SložPC porovnává, počet produktů a datum poslední aktualizace." updated={czDate(catalog().lastImport)}>
+  <table>
+    <thead><tr><th>Obchod</th><th>Produktů</th><th>Aktualizace</th><th>Poznámka</th></tr></thead>
+    <tbody>
+      {
+        MERCHANTS.map((m) => (
+          <tr>
+            <td>{m.name}</td>
+            <td class="num">{all.filter((p) => p.offers.some((o) => o.shop === m.id)).length}</td>
+            <td>{m.id === 'allegro' ? 'průběžně, max. 7 dní' : czDate(feeds[m.id]?.date)}</td>
+            <td>{m.note ?? ''}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>Další obchody přidáme, jakmile získáme přístup k jejich produktovým datům. Pořadí obchodů ve výsledcích určuje cena.</p>
+</Page>

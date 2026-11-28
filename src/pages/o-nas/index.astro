@@ -1,0 +1,19 @@
+---
+import Page from '@/layouts/Page.astro';
+import { OPERATOR, SITE } from '@/lib/site';
+---
+
+<Page title="O nás" description="SložPC je nezávislý český konfigurátor počítačů a srovnávač cen komponent. Kdo za ním stojí a jak funguje." updated="28. 11. 2026">
+  <p>{SITE.name} pomáhá složit počítač z komponent, které do sebe zapadnou, a najít, kde je koupit nejlevněji. Zboží neprodáváme — nákup probíhá v obchodě, na který odkážeme.</p>
+  <h2>Na čem stavíme</h2>
+  <ul>
+    <li>Ceny a parametry z produktových dat obchodů, aktualizované jednou denně (<a href="/zdroje-dat/">zdroje dat</a>).</li>
+    <li>Kontrola kompatibility podle pevných pravidel s vysvětlením (<a href="/metodika-kompatibility/">metodika</a>).</li>
+    <li>Pořadí nabídek podle ceny, ne podle provize (<a href="/metodika-cen/">jak porovnáváme ceny</a>).</li>
+    <li>Žádné vymyšlené recenze, hodnocení ani výkonové testy.</li>
+  </ul>
+  <h2>Jak se web financuje</h2>
+  <p>Odkazy do obchodů jsou partnerské. Pokud přes ně nakoupíte, můžeme dostat provizi; pro vás se cena nemění. <a href="/affiliate/">Více o affiliate spolupráci</a>.</p>
+  <h2>Provozovatel</h2>
+  <p>{OPERATOR.name}, {OPERATOR.address}, IČO {OPERATOR.ico}, {OPERATOR.vat}. Kontakt: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+</Page>

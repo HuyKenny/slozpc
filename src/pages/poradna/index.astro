@@ -1,0 +1,23 @@
+---
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { czDate } from '@/lib/site';
+const items = (await getCollection('poradna')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'cs'));
+---
+
+<Page title="Poradna – jak vybrat komponenty do PC" h1="Poradna" description="Články o výběru a kompatibilitě komponent: patice, paměti DDR4 a DDR5, zdroje, kapacita RAM. Se zdroji a datem aktualizace.">
+  <p>Krátké praktické články k výběru komponent. Každý uvádí zdroje a datum poslední aktualizace.</p>
+  <ul class="!list-none !pl-0 grid gap-3 sm:grid-cols-2">
+    {
+      items.map((a) => (
+        <li class="card !m-0 p-4">
+          <a class="!no-underline font-medium !text-ink hover:!underline" href={`/poradna/${a.id}/`}>
+            {a.data.title}
+          </a>
+          <p class="!mb-0 mt-1 text-[14px]">{a.data.description}</p>
+          <p class="!mb-0 mt-1 text-[12px] text-muted">Aktualizováno {czDate(a.data.updated)}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Page>

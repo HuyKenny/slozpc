@@ -1,0 +1,58 @@
+// Segmented XML sitemaps: only indexable, canonical URLs with real content.
+import { getCollection } from 'astro:content';
+import { CATEGORIES, CAT } from '@/lib/catalog/categories';
+import { allFacets, byCat, catalog, productUrl, products } from '@/lib/data';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { SITE } from '@/lib/site';
+
+export interface Url {
+  loc: string;
+  lastmod?: string;
+}
+const abs = (p: string) => new URL(p, SITE.url).href;
+export const PRODUCTS_PER_FILE = 5000;
+
+export async function sitemapSets(): Promise<Record<string, Url[]>> {
+  const day = catalog().lastImport ?? undefined;
+  const pages: Url[] = [
+    '/',
+    '/konfigurator/',
+    '/komponenty/',
+    '/sestavy/',
+    '/porovnani/',
+    '/historie-cen/',
+    '/nastroje/',
+    '/nastroje/kalkulacka-zdroje/',
+    '/nastroje/kalkulacka-spotreby/',
+    '/poradna/',
+    '/slovnik/',
+    '/obchody/',
+    '/o-nas/',
+    '/kontakt/',
+    '/metodika-kompatibility/',
+    '/metodika-cen/',
+    '/zdroje-dat/',
+    '/aktualnost-cen/',
+    '/affiliate/',
+  ].map((p) => ({ loc: abs(p) }));
+  const builds = presetResults()
+    .filter((x) => x.result.ok)
+    .map((x) => ({ loc: abs(`/sestavy/${x.preset.slug}/`), lastmod: day }));
+  const cats: Url[] = [
+    ...CATEGORIES.filter((c) => byCat(c.key).filter((p) => p.offers.length).length >= 5).map((c) => ({ loc: abs(`/komponenty/${c.slug}/`), lastmod: day })),
+    ...allFacets()
+      .filter((f) => f.index)
+      .map((f) => ({ loc: abs(`/komponenty/${CAT[f.cat].slug}/${f.slug}/`), lastmod: day })),
+  ];
+  const guides = (await getCollection('poradna')).map((a) => ({ loc: abs(`/poradna/${a.id}/`), lastmod: a.data.updated }));
+  const prods = products()
+    .filter((p) => p.offers.length)
+    .map((p) => ({ loc: abs(productUrl(p)), lastmod: p.offers[0]?.seen }));
+  const sets: Record<string, Url[]> = { pages: [...pages, ...builds], kategorie: cats, poradna: guides };
+  for (let i = 0; i * PRODUCTS_PER_FILE < prods.length; i++) sets[`produkty-${i + 1}`] = prods.slice(i * PRODUCTS_PER_FILE, (i + 1) * PRODUCTS_PER_FILE);
+  return sets;
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export const urlset = (urls: Url[]) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;

@@ -1,0 +1,12 @@
+---
+import Page from '@/layouts/Page.astro';
+import { SITE } from '@/lib/site';
+const subject = encodeURIComponent('Chyba v datech SložPC');
+const body = encodeURIComponent('Odkaz na produkt:\n\nCo je špatně (cena, parametr, fotografie, kompatibilita):\n\nSprávný údaj a zdroj (např. odkaz na web výrobce):\n');
+---
+
+<Page title="Nahlásit chybu v datech" description="Našli jste špatnou cenu, parametr nebo výsledek kontroly kompatibility? Dejte nám vědět." updated="28. 11. 2026">
+  <p>Parametry přebíráme od obchodů a i ty se mohou mýlit. Pokud najdete chybu, pošlete nám odkaz na produkt a správný údaj ideálně se zdrojem (web výrobce).</p>
+  <p><a class="btn btn-primary !text-white !no-underline" href={`mailto:${SITE.email}?subject=${subject}&body=${body}`}>Napsat e-mail</a></p>
+  <p>Opravené údaje mají přednost před daty z feedu. Ceny a dostupnost opravit nemůžeme — ty určuje obchod.</p>
+</Page>

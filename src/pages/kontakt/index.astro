@@ -1,0 +1,11 @@
+---
+import Page from '@/layouts/Page.astro';
+import { OPERATOR, SITE } from '@/lib/site';
+---
+
+<Page title="Kontakt" description="Kontakt na provozovatele SložPC." updated="28. 11. 2026">
+  <p>E-mail: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <p>Provozovatel: {OPERATOR.name}, {OPERATOR.address}<br />IČO {OPERATOR.ico}, {OPERATOR.vat}, datová schránka {OPERATOR.ds}</p>
+  <p>Dotazy k objednávce, dopravě nebo reklamaci řeší obchod, ve kterém jste nakoupili — SložPC zboží neprodává.</p>
+  <p>Chybu v ceně nebo parametrech produktu nám pošlete přes stránku <a href="/nahlasit-chybu/">Nahlásit chybu v datech</a>.</p>
+</Page>

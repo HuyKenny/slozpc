@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistLatinExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url';
+import '@/styles/global.css';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { IS_PROD, SITE } from '@/lib/site';
+import { isFixture } from '@/lib/data';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article' | 'product';
+  jsonld?: Record<string, unknown>[];
+  /** Canonical path override (e.g. for paginated or filtered variants). */
+  canonicalPath?: string;
+}
+const { title, description, noindex = false, ogImage = '/images/social/og-default.png', ogType = 'website', jsonld = [], canonicalPath } = Astro.props;
+const fixture = isFixture();
+const robotsNoindex = noindex || !IS_PROD || fixture;
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).href;
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const og = new URL(ogImage, Astro.site).href;
+const beacon = import.meta.env.PUBLIC_CF_BEACON as string | undefined;
+const speculation = JSON.stringify({
+  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/konfigurator/*', '/porovnani/*'] } }] }, eagerness: 'moderate' }],
+});
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {[geistLatin, geistLatinExt].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:type" content={ogType === 'product' ? 'website' : ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="speculationrules" set:html={speculation} />
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body class="min-h-dvh">
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    {
+      fixture && (
+        <div class="bg-warn-soft text-warn border-b border-line text-[13px]">
+          <p class="wrap py-2">Testovací sestavení: ceny a produkty na této stránce jsou ukázková data, nikoli skutečné nabídky.</p>
+        </div>
+      )
+    }
+    <Header />
+    <main id="obsah">
+      <slot />
+    </main>
+    <Footer />
+    {beacon && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />}
+  </body>
+</html>

@@ -1,0 +1,364 @@
+---
+// One route for product detail pages and the selected facet landing pages of a category (both live under /komponenty/<cat>/).
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import ProductList from '@/components/products/ProductList.astro';
+import PriceChart from '@/components/charts/PriceChart.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ProductActions from '@/islands/ProductActions';
+import CategoryBrowser from '@/islands/CategoryBrowser';
+import { CAT } from '@/lib/catalog/categories';
+import type { Facet } from '@/lib/catalog/facets';
+import { NA, specRows } from '@/lib/catalog/specLabels';
+import { imgAt } from '@/lib/catalog/images';
+import { alternatives, compatibleWith } from '@/lib/catalog/related';
+import { allFacets, catalog, historyOf, productUrl, products, shopCount } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { MERCHANT, merchantName } from '@/lib/merchants';
+import { AFFILIATE_NOTE, SITE, clip, czDate } from '@/lib/site';
+import type { Product } from '@/types/catalog';
+
+export function getStaticPaths() {
+  const all = products();
+  const productPaths = all.map((p) => ({ params: { cat: CAT[p.cat].slug, slug: p.slug }, props: { kind: 'product' as const, product: p } }));
+  const facetPaths = allFacets().map((f) => ({ params: { cat: CAT[f.cat].slug, slug: f.slug }, props: { kind: 'facet' as const, facet: f } }));
+  return [...productPaths, ...facetPaths];
+}
+
+type Props = { kind: 'product'; product: Product } | { kind: 'facet'; facet: Facet & { products: Product[]; index: boolean } };
+const props = Astro.props as Props;
+const today = catalog().lastImport ?? new Date().toISOString().slice(0, 10);
+
+// ---------------------------------------------------------------- product
+let product: Product | null = null;
+let jsonld: Record<string, unknown>[] = [];
+let title = '';
+let description = '';
+let rows: Array<[string, string]> = [];
+let hist = historyOf('');
+let compat: ReturnType<typeof compatibleWith> = [];
+let alts: Product[] = [];
+if (props.kind === 'product') {
+  const p = (product = props.product);
+  const low = p.offers[0]?.price;
+  rows = specRows(p.cat, p.specs);
+  hist = historyOf(p.id);
+  compat = compatibleWith(p, products());
+  alts = alternatives(p, products());
+  title = `${p.name}${low ? ` od ${formatCzk(low)}` : ''}`;
+  description = clip(
+    `${p.name}: ${rows
+      .filter(([, v]) => v !== NA)
+      .slice(0, 4)
+      .map(([l, v]) => `${l.toLowerCase()} ${v}`)
+      .join(', ')}. ${low ? `Nejnižší cena ${formatCzk(low)} v ${shopCount(p) > 1 ? `${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`,
+  );
+  const offers = p.offers.map((o) => ({
+    '@type': 'Offer',
+    price: (o.price / 100).toFixed(2),
+    priceCurrency: 'CZK',
+    url: new URL(productUrl(p), SITE.url).href,
+    seller: { '@type': 'Organization', name: merchantName(o.shop) },
+    ...(o.dispatchDays === 0 ? { availability: 'https://schema.org/InStock' } : {}),
+  }));
+  jsonld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.name,
+      ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
+      ...(p.img ? { image: [p.img] } : {}),
+      ...(p.eans[0] ? { gtin13: p.eans[0] } : {}),
+      category: CAT[p.cat].one,
+      ...(offers.length === 1
+        ? { offers: offers[0] }
+        : offers.length > 1
+          ? { offers: { '@type': 'AggregateOffer', priceCurrency: 'CZK', lowPrice: (p.offers[0]!.price / 100).toFixed(2), highPrice: (p.offers[p.offers.length - 1]!.price / 100).toFixed(2), offerCount: offers.length, offers } }
+          : {}),
+    },
+  ];
+}
+// ---------------------------------------------------------------- facet
+const facet = props.kind === 'facet' ? props.facet : null;
+if (facet) {
+  const low = Math.min(...facet.products.map((p) => p.offers[0]?.price ?? Infinity));
+  title = `${facet.title}${Number.isFinite(low) ? ` od ${formatCzk(low)}` : ''}`;
+  description = clip(`${facet.lead} ${facet.products.length} produktů s aktuální cenou v českých obchodech${Number.isFinite(low) ? `, nejlevněji od ${formatCzk(low)}` : ''}. Filtrování podle parametrů a kontrola kompatibility.`);
+  jsonld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: facet.h1,
+      numberOfItems: facet.products.length,
+      itemListElement: facet.products.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(productUrl(p), SITE.url).href, name: p.name })),
+    },
+  ];
+}
+const cat = CAT[product?.cat ?? facet!.cat];
+const histLow = hist.length ? Math.min(...hist.map((h) => h[1])) : null;
+const histHigh = hist.length ? Math.max(...hist.map((h) => h[1])) : null;
+const daysTracked = hist.length ? Math.round((Date.parse(today) - Date.parse(hist[0]![0])) / 86_400_000) : 0;
+const siblingFacets = facet ? allFacets().filter((f) => f.cat === facet.cat && f.slug !== facet.slug && f.index) : [];
+const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && f.products.some((x) => x.id === product!.id) && f.index) : [];
+---
+
+<Base title={title} description={description} jsonld={jsonld} noindex={facet ? !facet.index : !product?.offers.length} ogType={product ? 'product' : 'website'}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: cat.name, href: `/komponenty/${cat.slug}/` }, { name: product?.name ?? facet!.h1, href: Astro.url.pathname }]} />
+  </div>
+
+  {
+    product && (
+      <article class="wrap mt-4">
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+          <div class="card grid aspect-square place-items-center overflow-hidden bg-white p-6">
+            {product.img ? (
+              <img
+                src={imgAt(product.img, 600)}
+                srcset={`${imgAt(product.img, 300)} 300w, ${imgAt(product.img, 600)} 600w`}
+                sizes="(min-width: 1024px) 420px, 92vw"
+                alt={product.name}
+                width="600"
+                height="600"
+                fetchpriority="high"
+                referrerpolicy="no-referrer"
+                class="h-full w-full object-contain"
+              />
+            ) : (
+              <span class="text-muted">Fotografie není k dispozici</span>
+            )}
+          </div>
+          <div class="min-w-0">
+            <p class="eyebrow">{cat.one}</p>
+            <h1 class="mt-1 text-[26px] font-semibold sm:text-[30px]">{product.name}</h1>
+            <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
+              <div class="flex gap-1">
+                <dt>Výrobce:</dt>
+                <dd class="text-ink-2">{product.brand ?? NA}</dd>
+              </div>
+              {product.eans[0] && (
+                <div class="flex gap-1">
+                  <dt>EAN:</dt>
+                  <dd class="num text-ink-2">{product.eans.join(', ')}</dd>
+                </div>
+              )}
+            </dl>
+            <div class="mt-5 card p-4">
+              {product.offers.length ? (
+                <>
+                  <p class="eyebrow">Nejnižší cena</p>
+                  <p class="num mt-1 text-[32px] font-semibold leading-none">{formatCzk(product.offers[0]!.price)}</p>
+                  <p class="mt-1 text-[13px] text-muted">
+                    {merchantName(product.offers[0]!.shop)} · ceny ověřeny {czDate(product.offers[0]!.seen)}
+                  </p>
+                  <a href={product.offers[0]!.url} rel="sponsored noopener" target="_blank" class="btn btn-primary mt-4">
+                    Přejít do obchodu {merchantName(product.offers[0]!.shop)}
+                    <Icon name="external-link" size={16} />
+                  </a>
+                </>
+              ) : (
+                <p class="text-[14px]">Produkt momentálně žádný zapojený obchod nenabízí.</p>
+              )}
+            </div>
+            <div class="mt-4">
+              <ProductActions client:visible id={product.id} cat={product.cat} />
+            </div>
+          </div>
+        </div>
+
+        <section class="mt-10" aria-labelledby="offers-h">
+          <h2 id="offers-h" class="text-[20px] font-semibold">
+            Nabídky obchodů
+          </h2>
+          <div class="mt-3 overflow-x-auto card">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Obchod</th>
+                  <th>Cena</th>
+                  <th>Dostupnost</th>
+                  <th>Doprava</th>
+                  <th>Ověřeno</th>
+                  <th>
+                    <span class="sr-only">Odkaz</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {product.offers.map((o) => (
+                  <tr>
+                    <td>
+                      <span class="font-medium">{merchantName(o.shop)}</span>
+                      {MERCHANT[o.shop]?.marketplace && <span class="block text-[12px] text-muted">tržiště, prodává třetí strana</span>}
+                    </td>
+                    <td class="num font-semibold">{formatCzk(o.price)}</td>
+                    <td class="text-[13px]">{o.dispatchDays == null ? 'neuvedeno' : o.dispatchDays === 0 ? 'skladem' : `do ${o.dispatchDays} dnů`}</td>
+                    <td class="text-[13px] text-muted">{o.shipping == null ? 'neuvedena' : formatCzk(o.shipping)}</td>
+                    <td class="text-[13px] text-muted">{czDate(o.seen)}</td>
+                    <td class="text-right">
+                      <a href={o.url} rel="sponsored noopener" target="_blank" class="btn btn-sm">
+                        Přejít do obchodu
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-[12px] text-muted">
+            Řazeno podle ceny. {AFFILIATE_NOTE} Cena a dostupnost platí v obchodě v okamžiku nákupu. <a class="link" href="/metodika-cen/">Jak porovnáváme ceny</a>
+          </p>
+        </section>
+
+        <div class="mt-10 grid gap-10 lg:grid-cols-2">
+          <section aria-labelledby="spec-h">
+            <h2 id="spec-h" class="text-[20px] font-semibold">
+              Technické parametry
+            </h2>
+            {rows.length > 0 && (
+              <table class="tbl mt-3">
+                <tbody>
+                  {rows.map(([l, v]) => (
+                    <tr>
+                      <th scope="row" class="w-[45%] !text-[13px] !font-normal">
+                        {l}
+                      </th>
+                      <td class:list={['text-[14px]', v === NA && 'text-muted']}>{v}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {product.params.length > 0 && (
+              <details class="mt-3 text-[14px]">
+                <summary class="cursor-pointer text-muted">Všechny parametry od obchodu ({product.params.length})</summary>
+                <table class="tbl mt-2">
+                  <tbody>
+                    {product.params.map(([k, v]) => (
+                      <tr>
+                        <th scope="row" class="w-[45%] !text-[13px] !font-normal first-letter:uppercase">
+                          {k}
+                        </th>
+                        <td class="text-[13px]">{v}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            )}
+            <p class="mt-2 text-[12px] text-muted">
+              Zdroj: parametry z produktového feedu obchodu {merchantName(product.offers.find((o) => o.shop !== 'allegro')?.shop ?? product.offers[0]?.shop ?? '')}
+              {product.specSrc.boardPowerW && (
+                <>
+                  ; příkon čipu podle{' '}
+                  <a class="link" href={product.specSrc.boardPowerW} rel="noopener" target="_blank">
+                    specifikace výrobce
+                  </a>
+                </>
+              )}
+              . Před nákupem ověřte údaje na webu výrobce{product.brand ? ` ${product.brand}` : ''}. <a class="link" href="/nahlasit-chybu/">Nahlásit chybu</a>
+            </p>
+          </section>
+
+          <section aria-labelledby="hist-h">
+            <h2 id="hist-h" class="text-[20px] font-semibold">
+              Historie ceny
+            </h2>
+            {hist.length ? (
+              <>
+                <dl class="mt-3 grid grid-cols-3 gap-3 text-[13px]">
+                  <div class="card p-3">
+                    <dt class="text-muted">Aktuálně</dt>
+                    <dd class="num text-[16px] font-semibold">{formatCzk(product.offers[0]?.price)}</dd>
+                  </div>
+                  <div class="card p-3">
+                    <dt class="text-muted">Nejnižší</dt>
+                    <dd class="num text-[16px] font-semibold">{formatCzk(histLow)}</dd>
+                  </div>
+                  <div class="card p-3">
+                    <dt class="text-muted">Nejvyšší</dt>
+                    <dd class="num text-[16px] font-semibold">{formatCzk(histHigh)}</dd>
+                  </div>
+                </dl>
+                {daysTracked >= 2 ? (
+                  <div class="mt-3 card p-3">
+                    <PriceChart points={hist} days={daysTracked >= 90 ? 90 : 30} today={today} />
+                  </div>
+                ) : null}
+                <p class="mt-2 text-[12px] text-muted">Nejnižší cena ze zapojených obchodů jednou denně. Sledujeme od {czDate(hist[0]![0])}.</p>
+              </>
+            ) : (
+              <p class="mt-3 text-[14px] text-muted">Cenu začínáme sledovat. Graf se objeví, jakmile budou k dispozici skutečná data z více dnů.</p>
+            )}
+          </section>
+        </div>
+
+        {compat.length > 0 && (
+          <section class="mt-10" aria-labelledby="compat-h">
+            <h2 id="compat-h" class="text-[20px] font-semibold">
+              Kompatibilní komponenty
+            </h2>
+            <p class="mt-1 text-[13px] text-muted">Nejlevnější díly, u kterých kontrola podle dostupných parametrů nenašla konflikt ani chybějící údaj.</p>
+            <div class="mt-3 grid gap-6 lg:grid-cols-2">
+              {compat.map((g) => (
+                <div>
+                  <h3 class="mb-2 text-[15px] font-medium">{CAT[g.cat].name}</h3>
+                  <ProductList items={g.items} />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {alts.length > 0 && (
+          <section class="mt-10" aria-labelledby="alt-h">
+            <h2 id="alt-h" class="text-[20px] font-semibold">
+              Alternativy v podobné ceně
+            </h2>
+            <div class="mt-3">
+              <ProductList items={alts} />
+            </div>
+          </section>
+        )}
+        {ownFacets.length > 0 && (
+          <p class="mt-8 flex flex-wrap gap-2 text-[13px]">
+            {ownFacets.map((f) => (
+              <a class="btn btn-sm" href={`/komponenty/${cat.slug}/${f.slug}/`}>
+                {f.h1}
+              </a>
+            ))}
+          </p>
+        )}
+      </article>
+    )
+  }
+
+  {
+    facet && (
+      <div class="wrap mt-4">
+        <h1 class="text-[28px] font-semibold">{facet.h1}</h1>
+        <p class="mt-2 max-w-[70ch] text-ink-2">
+          {facet.lead} {facet.products.length} produktů s aktuální nabídkou. <a class="link" href={`/komponenty/${cat.slug}/`}>Všechny {cat.name.toLowerCase()}</a>
+        </p>
+        <div class="mt-6">
+          <CategoryBrowser client:idle cat={facet.cat} preset={{ [facet.key]: facet.value }} />
+          <ProductList id="ssr-list" items={facet.products.slice(0, 30)} />
+        </div>
+        {siblingFacets.length > 0 && (
+          <nav class="mt-10" aria-label="Další výběry">
+            <h2 class="text-[16px] font-semibold">Další výběry: {cat.name.toLowerCase()}</h2>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {siblingFacets.map((f) => (
+                <li>
+                  <a class="btn btn-sm" href={`/komponenty/${cat.slug}/${f.slug}/`}>
+                    {f.h1}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+    )
+  }
+</Base>

@@ -1,0 +1,26 @@
+---
+// Text page (methodology, legal, about) with breadcrumbs and a readable measure.
+import Base from './Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+interface Props {
+  title: string;
+  description: string;
+  h1?: string;
+  crumbs?: Array<{ name: string; href: string }>;
+  updated?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+}
+const { title, description, h1, crumbs, updated, noindex, jsonld } = Astro.props;
+---
+
+<Base title={title} description={description} noindex={noindex} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={crumbs ?? [{ name: h1 ?? title, href: Astro.url.pathname }]} />
+    <article class="mt-4">
+      <h1 class="text-[28px] font-semibold">{h1 ?? title}</h1>
+      {updated && <p class="mt-1 text-[13px] text-muted">Aktualizováno {updated}</p>}
+      <div class="prose-sp mt-6"><slot /></div>
+    </article>
+  </div>
+</Base>

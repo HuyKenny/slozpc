@@ -1,0 +1,23 @@
+# Compatibility engine
+
+Deterministic rules in `src/lib/compatibility/rules.ts`; no AI. Each rule compares concrete spec values and returns results with a status, a Czech message containing the compared values, advice and the data source.
+
+| Status | Meaning |
+|---|---|
+| COMPATIBLE | the documented values agree |
+| WARNING | possible with a condition (BIOS update, adapter, tight fit, 4×DDR5, mixed kits, SFX in ATX case) |
+| INCOMPATIBLE | documented conflict |
+| UNKNOWN | a required value is missing — never treated as compatible |
+
+Summary severity: INCOMPATIBLE > UNKNOWN > WARNING > COMPATIBLE.
+
+## Rules
+cpu-socket, cpu-generation (BIOS), ram-type-board, ram-type-cpu, ram-slots (+4×DDR5, mixed kits), ram-capacity, board-case, gpu-length (<10 mm spare = warning), cooler-height (<5 mm = warning), aio-radiator, cooler-socket, cooler-tdp, cpu-cooler-missing, display-output (no iGPU and no GPU), psu-gpu-recommended, psu-connectors (16-pin / 8-pin / adapter), psu-length, psu-format, storage-m2, storage-sata.
+
+Not checked (no reliable data): PCIe lane sharing between M.2 and SATA, cooler vs. RAM height clearance, exact BIOS versions, connector positions.
+
+## Power estimate (`power.ts`)
+CPU TDP (shop parameter) + GPU board power (official manufacturer value from `data/specs/gpu-chips.json`, with source URL) + allowances (board 50 W, RAM 5 W/module, SSD 7 W, HDD 9 W, fan 3 W, AIO pump 5 W). Recommended PSU = estimate × 1.35 rounded up to 50 W, or the GPU vendor's recommendation if higher. When CPU or GPU power is unknown, no estimate is shown.
+
+## Data
+Specs are parsed from Heureka PARAM values in the Smarty feed (`src/lib/catalog/params.ts`); missing values stay undefined. Tests: `tests/unit/compatibility.test.ts`, `params.test.ts`.

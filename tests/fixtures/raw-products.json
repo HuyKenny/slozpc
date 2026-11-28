@@ -1,0 +1,556 @@
+{
+ "_doc": "TEST FIXTURES ONLY — fictional products for CI and e2e. Never published to production (catalog.ts refuses SP_DATA=fixtures with SP_ENV=production; pages show a 'testovací sestavení' banner and noindex).",
+ "raw": {
+  "smarty": [
+   {
+    "shop": "smarty",
+    "itemId": "c1",
+    "title": "Ukázkový procesor X6 (AM5)",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-c1",
+    "img": null,
+    "price": 499000,
+    "ean": "0730143315593",
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "cpu",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "socket": "AM5",
+     "cores": 6,
+     "threads": 12,
+     "tdpW": 65,
+     "igpu": true,
+     "memoryTypes": [
+      "DDR5"
+     ],
+     "coolerIncluded": true,
+     "cpuGeneration": "AMD Ryzen 9000"
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "c2",
+    "title": "Ukázkový procesor Y14 (LGA1700)",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-c2",
+    "img": null,
+    "price": 459000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "cpu",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "socket": "LGA1700",
+     "cores": 10,
+     "threads": 16,
+     "tdpW": 65,
+     "igpu": false,
+     "memoryTypes": [
+      "DDR4",
+      "DDR5"
+     ],
+     "coolerIncluded": false,
+     "cpuGeneration": "Intel 14. generace"
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "m1",
+    "title": "Ukázková deska B650M (AM5)",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-m1",
+    "img": null,
+    "price": 299000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "motherboard",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "socket": "AM5",
+     "chipset": "B650",
+     "formFactor": "mATX",
+     "memoryType": "DDR5",
+     "memorySlots": 4,
+     "maxMemoryGb": 192,
+     "m2Slots": 2,
+     "sataPorts": 4,
+     "cpuGenerations": [
+      "Ryzen - řada 7000",
+      "Ryzen - řada 9000"
+     ],
+     "wifi": true
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "m2",
+    "title": "Ukázková deska B760 DDR4 (LGA1700)",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-m2",
+    "img": null,
+    "price": 279000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "motherboard",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "socket": "LGA1700",
+     "chipset": "B760",
+     "formFactor": "ATX",
+     "memoryType": "DDR4",
+     "memorySlots": 4,
+     "maxMemoryGb": 128,
+     "m2Slots": 2,
+     "sataPorts": 4,
+     "cpuGenerations": [
+      "Intel - 13. generace",
+      "Intel - 14. generace"
+     ],
+     "wifi": false
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "r1",
+    "title": "Ukázková paměť DDR5 32 GB (2x16GB)",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-r1",
+    "img": null,
+    "price": 249000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "ram",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "memoryType": "DDR5",
+     "ramFormat": "DIMM",
+     "ramModules": 2,
+     "ramModuleGb": 16,
+     "ramTotalGb": 32,
+     "ramSpeedMts": 6000
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "r2",
+    "title": "Ukázková paměť DDR4 16 GB (2x8GB)",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-r2",
+    "img": null,
+    "price": 99000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "ram",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "memoryType": "DDR4",
+     "ramFormat": "DIMM",
+     "ramModules": 2,
+     "ramModuleGb": 8,
+     "ramTotalGb": 16,
+     "ramSpeedMts": 3200
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "g1",
+    "title": "Ukázková grafická karta GeForce RTX 5060 8GB",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-g1",
+    "img": null,
+    "price": 849000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "gpu",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "gpuChip": "GeForce RTX 5060",
+     "gpuVendor": "NVIDIA",
+     "vramGb": 8,
+     "gpuLengthMm": 250,
+     "gpuRecommendedPsuW": 550,
+     "gpuPower": "1x 8pin"
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "g2",
+    "title": "Ukázková grafická karta Radeon RX 9070 XT 16GB",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-g2",
+    "img": null,
+    "price": 1799000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "gpu",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "gpuChip": "Radeon RX 9070 XT",
+     "gpuVendor": "AMD",
+     "vramGb": 16,
+     "gpuLengthMm": 340,
+     "gpuRecommendedPsuW": 750,
+     "gpuPower": "2x 8pin"
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "s1",
+    "title": "Ukázkový SSD 1 TB NVMe",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-s1",
+    "img": null,
+    "price": 149000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "ssd",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "storageType": "SSD",
+     "storageInterface": "NVMe PCIe 4.0",
+     "storageFormat": "M.2 2280",
+     "capacityGb": 1000
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "s2",
+    "title": "Ukázkový SSD 2 TB NVMe",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-s2",
+    "img": null,
+    "price": 269000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "ssd",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "storageType": "SSD",
+     "storageInterface": "NVMe PCIe 4.0",
+     "storageFormat": "M.2 2280",
+     "capacityGb": 2000
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "h1",
+    "title": "Ukázkový HDD 4 TB",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-h1",
+    "img": null,
+    "price": 219000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "hdd",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "storageType": "HDD",
+     "storageInterface": "SATA",
+     "storageFormat": "3.5\"",
+     "capacityGb": 4000
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "p1",
+    "title": "Ukázkový zdroj 650 W Bronze",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-p1",
+    "img": null,
+    "price": 139000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "psu",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "psuW": 650,
+     "psuFormat": "ATX",
+     "psuEfficiency": "80 PLUS Bronze",
+     "psu8pin": 2,
+     "psu16pin": 0,
+     "psuLengthMm": 140
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "p2",
+    "title": "Ukázkový zdroj 850 W Gold ATX 3.1",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-p2",
+    "img": null,
+    "price": 249000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "psu",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "psuW": 850,
+     "psuFormat": "ATX",
+     "psuEfficiency": "80 PLUS Gold",
+     "psu8pin": 4,
+     "psu16pin": 1,
+     "psuLengthMm": 150
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "k1",
+    "title": "Ukázková skříň Midi ATX",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-k1",
+    "img": null,
+    "price": 159000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "case",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "caseFormFactors": [
+      "ATX",
+      "mATX",
+      "ITX"
+     ],
+     "caseMaxGpuMm": 380,
+     "caseMaxCoolerMm": 165,
+     "caseMaxPsuMm": 180,
+     "caseRadiatorsMm": [
+      120,
+      240,
+      360
+     ],
+     "caseSize": "Mid Tower",
+     "caseFansIncluded": 3
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "k2",
+    "title": "Ukázková skříň Mini-ITX",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-k2",
+    "img": null,
+    "price": 199000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "case",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "caseFormFactors": [
+      "ITX"
+     ],
+     "caseMaxGpuMm": 300,
+     "caseMaxCoolerMm": 70,
+     "caseMaxPsuMm": 130,
+     "caseRadiatorsMm": [
+      120
+     ],
+     "caseSize": "Mini Tower",
+     "caseFansIncluded": 1
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "a1",
+    "title": "Ukázkový chladič věžový 155 mm",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-a1",
+    "img": null,
+    "price": 69000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "cooler",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "coolerType": "air",
+     "coolerSockets": [
+      "AM5",
+      "AM4",
+      "LGA1700",
+      "LGA1851"
+     ],
+     "coolerHeightMm": 155,
+     "coolerTdpW": 220
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "o1",
+    "title": "Ukázkový monitor 27\" QHD 165 Hz",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-o1",
+    "img": null,
+    "price": 549000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "monitor",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "screenInch": 27,
+     "resolution": "2560 x 1440",
+     "refreshHz": 165,
+     "panel": "IPS"
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "b1",
+    "title": "Ukázková klávesnice",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-b1",
+    "img": null,
+    "price": 59000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "keyboard",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "wireless": false
+    },
+    "dispatchDays": 0
+   },
+   {
+    "shop": "smarty",
+    "itemId": "y1",
+    "title": "Ukázková myš",
+    "url": "https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=1651aa06&desturl=https%3A%2F%2Fwww.smarty.cz%2Ftest-y1",
+    "img": null,
+    "price": 39000,
+    "ean": null,
+    "mpn": null,
+    "brand": "Ukázka",
+    "cat": "mouse",
+    "params": [
+     [
+      "poznámka",
+      "testovací data"
+     ]
+    ],
+    "specs": {
+     "wireless": true
+    },
+    "dispatchDays": 0
+   }
+  ]
+ },
+ "allegro": {
+  "0730143315593": {
+   "checked": "2099-01-01",
+   "offer": {
+    "shop": "allegro",
+    "price": 470000,
+    "url": "https://www.tkqlhce.com/click-101944984-test",
+    "dispatchDays": null,
+    "shipping": null,
+    "seen": "2099-01-01",
+    "title": "Ukázková nabídka tržiště"
+   }
+  }
+ }
+}

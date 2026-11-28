@@ -1,0 +1,20 @@
+---
+import Page from '@/layouts/Page.astro';
+import { OPERATOR, SITE } from '@/lib/site';
+---
+
+<Page title="Podmínky používání" description="Podmínky používání webu SložPC." updated="28. 11. 2026">
+  <p>Web {SITE.domain} provozuje {OPERATOR.name}, IČO {OPERATOR.ico} (dále „provozovatel“). Používání webu je zdarma a nevyžaduje registraci.</p>
+  <h2>Povaha služby</h2>
+  <p>SložPC je nezávislý konfigurátor a srovnávač nabídek. Zboží neprodává ani nezprostředkovává jeho prodej. Kupní smlouvu uzavíráte přímo s obchodem.</p>
+  <h2>Údaje a jejich přesnost</h2>
+  <p>
+    Ceny, dostupnost a parametry přebíráme od obchodů a výrobců a aktualizujeme jednou denně. Přesto mohou být neaktuální nebo chybné. Výsledky kontroly kompatibility a odhady spotřeby jsou informativní a nenahrazují ověření ve specifikacích výrobce. Provozovatel neodpovídá za škodu vzniklou použitím těchto údajů.
+  </p>
+  <h2>Sestavy</h2>
+  <p>Vaše sestavy se ukládají jen ve vašem prohlížeči. Sdílený odkaz obsahuje pouze kódy produktů.</p>
+  <h2>Zakázané použití</h2>
+  <p>Nesmíte web automaticky stahovat ve velkém rozsahu, obcházet jeho ochranu ani narušovat jeho provoz.</p>
+  <h2>Kontakt</h2>
+  <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+</Page>

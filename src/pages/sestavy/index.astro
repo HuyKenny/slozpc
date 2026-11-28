@@ -1,0 +1,38 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BudgetWizard from '@/islands/BudgetWizard';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { formatCzk } from '@/lib/pricing';
+import { catalog } from '@/lib/data';
+import { czDate } from '@/lib/site';
+const ok = presetResults().filter((x) => x.result.ok);
+---
+
+<Base title="Doporučené sestavy PC podle rozpočtu" description="Herní, kancelářské i pracovní sestavy počítačů složené z aktuálních nabídek českých obchodů s kontrolou kompatibility. Nebo si nechte navrhnout vlastní sestavu podle rozpočtu.">
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Doporučené sestavy', href: '/sestavy/' }]} />
+    <h1 class="mt-4 text-[28px] font-semibold">Doporučené sestavy</h1>
+    <p class="mt-1 max-w-[72ch] text-ink-2">
+      Sestavy skládáme každý den znovu z aktuálních nabídek. Zveřejníme jen takovou, u které kontrola kompatibility nenašla konflikt ani chybějící údaj a která se vejde do rozpočtu. Ceny k {czDate(catalog().lastImport)}.
+    </p>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        ok.map(({ preset, result }) => (
+          <li>
+            <a href={`/sestavy/${preset.slug}/`} class="card flex h-full flex-col p-4 no-underline hover:border-line-2">
+              <span class="font-medium">{preset.name}</span>
+              <span class="mt-1 text-[13px] text-muted">{preset.lead}</span>
+              <span class="num mt-auto pt-3 text-[18px] font-semibold">{formatCzk(result.total)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <section class="mt-14" aria-labelledby="wiz-h">
+      <h2 id="wiz-h" class="text-[22px] font-semibold">Navrhni mi počítač</h2>
+      <p class="mt-1 mb-4 max-w-[72ch] text-ink-2">Zadejte rozpočet a k čemu počítač potřebujete. Návrh složí pravidla nad aktuálními nabídkami a u každé komponenty vysvětlí, proč ji vybrala.</p>
+      <BudgetWizard client:visible />
+    </section>
+  </div>
+</Base>

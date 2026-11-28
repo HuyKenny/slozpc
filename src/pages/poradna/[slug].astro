@@ -1,0 +1,58 @@
+---
+import Page from '@/layouts/Page.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { SITE, czDate } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('poradna');
+  return all.map((a) => ({ params: { slug: a.id }, props: { a, all } }));
+}
+const { a, all } = Astro.props as { a: CollectionEntry<'poradna'>; all: CollectionEntry<'poradna'>[] };
+const { Content } = await render(a);
+const related = all.filter((x) => a.data.related.includes(x.id));
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.data.title,
+    description: a.data.description,
+    datePublished: a.data.published,
+    dateModified: a.data.updated,
+    inLanguage: 'cs',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    mainEntityOfPage: new URL(`/poradna/${a.id}/`, SITE.url).href,
+  },
+];
+---
+
+<Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} updated={czDate(a.data.updated)} jsonld={jsonld}>
+  <Content />
+  <h2>Zdroje</h2>
+  <ul>
+    {
+      a.data.sources.map((s) => (
+        <li>
+          <a href={s.url} rel="noopener" target="_blank">
+            {s.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    related.length > 0 && (
+      <>
+        <h2>Související články</h2>
+        <ul>
+          {related.map((r) => (
+            <li>
+              <a href={`/poradna/${r.id}/`}>{r.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  <p class="text-[13px] text-muted">Našli jste chybu? <a href="/nahlasit-chybu/">Napište nám</a>.</p>
+</Page>

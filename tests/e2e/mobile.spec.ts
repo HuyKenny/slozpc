@@ -1,0 +1,17 @@
+import { expect, test } from '@playwright/test';
+
+for (const path of ['/', '/konfigurator/', '/komponenty/procesory/', '/sestavy/', '/metodika-kompatibility/']) {
+  test(`no horizontal scroll at 320 px: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test('mobile menu opens and links work', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Menu').click();
+  await page.getByRole('link', { name: 'Komponenty' }).last().click();
+  await expect(page).toHaveURL(/\/komponenty\/$/);
+});

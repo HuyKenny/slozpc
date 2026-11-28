@@ -1,0 +1,31 @@
+---
+import Page from '@/layouts/Page.astro';
+import { MERCHANTS } from '@/lib/merchants';
+import { catalog } from '@/lib/data';
+import { czDate } from '@/lib/site';
+const feeds = catalog().feeds;
+---
+
+<Page title="Zdroje produktových dat" h1="Zdroje dat" description="Odkud SložPC bere ceny, parametry a fotografie produktů, jak často data aktualizuje a co z nich nepřebírá." updated="28. 11. 2026">
+  <h2>Obchody a sítě</h2>
+  <ul>
+    {
+      MERCHANTS.map((m) => (
+        <li>
+          <strong>{m.name}</strong> — {m.network === 'cj' ? 'partnerská síť CJ Affiliate (produktové API)' : 'partnerská síť eHub (produktový XML feed obchodu)'}
+          {feeds[m.id] && `, naposledy ${czDate(feeds[m.id]!.date)}`}.
+        </li>
+      ))
+    }
+  </ul>
+  <h2>Co přebíráme</h2>
+  <ul>
+    <li>Název, cenu, dostupnost, odkaz a fotografii produktu, kód EAN a technické parametry, které obchod uvádí.</li>
+    <li>Popisy produktů nepřebíráme.</li>
+    <li>Fotografie zobrazujeme z webu obchodu (nekopírujeme je k sobě). Neukazujeme ilustrační fotografie, které by produkt nepředstavovaly.</li>
+  </ul>
+  <h2>Výrobci</h2>
+  <p>Příkon grafických čipů a doporučený zdroj bereme z oficiálních specifikací NVIDIA, AMD a Intel; odkaz na zdroj je u každého produktu.</p>
+  <h2>Co nezveřejňujeme</h2>
+  <p>Žádné vymyšlené ceny, hodnocení, recenze ani výsledky výkonových testů. Pokud údaj nemáme, napíšeme „Údaj není k dispozici“.</p>
+</Page>

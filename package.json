@@ -1,0 +1,52 @@
+{
+  "name": "slozpc",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "SložPC – nezávislý konfigurátor PC a srovnávač cen komponent pro český trh",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4321",
+    "check": "astro check",
+    "lint": "eslint src tests scripts",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "import": "tsx scripts/imports/run.ts",
+    "catalog": "tsx scripts/generation/catalog.ts",
+    "budget": "tsx scripts/check-budget.ts",
+    "import-limits": "tsx scripts/check-import-limits.ts"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.6",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@nanostores/preact": "^1.1.1",
+    "astro": "^7.4.13",
+    "lucide-static": "^1.83.0",
+    "nanostores": "^1.5.5",
+    "preact": "^10.27.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/sax": "^1.2.7",
+    "eslint": "^10.14.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-astro": "^0.14.1",
+    "sax": "^1.6.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.160.0"
+  }
+}

@@ -1,0 +1,31 @@
+---
+import Page from '@/layouts/Page.astro';
+const terms: Array<[string, string]> = [
+  ['AIO', 'Uzavřené vodní chlazení (all-in-one): čerpadlo, radiátor a hadice tvoří jeden celek.'],
+  ['ATX, Micro-ATX, Mini-ITX', 'Formáty základních desek od největší po nejmenší. Určují, do jaké skříně se deska vejde.'],
+  ['BOX / TRAY', 'Balení procesoru: BOX v krabici (často s chladičem), TRAY bez krabice a obvykle bez chladiče.'],
+  ['Čipová sada (chipset)', 'Řadič na základní desce, který určuje její výbavu, např. AMD B650 nebo Intel Z890.'],
+  ['DDR4, DDR5', 'Generace operačních pamětí. Nejsou vzájemně zaměnitelné.'],
+  ['DIMM, SO-DIMM', 'Paměťové moduly pro stolní počítače (DIMM) a pro notebooky (SO-DIMM).'],
+  ['EXPO, XMP', 'Profily přetaktování pamětí od AMD a Intelu, které se zapínají v BIOSu.'],
+  ['M.2, NVMe', 'M.2 je formát disku zasouvaného do desky; NVMe je rychlé rozhraní přes PCI Express.'],
+  ['Patice (socket)', 'Konektor procesoru na desce, např. AM5 nebo LGA1851. Procesor a deska musí mít stejnou.'],
+  ['PCIe', 'Sběrnice pro grafické karty a disky NVMe. Novější verze jsou zpětně kompatibilní.'],
+  ['TDP', 'Tepelný výkon, se kterým výrobce počítá při chlazení procesoru. Slouží jako orientační údaj o spotřebě.'],
+  ['12V-2x6 (12VHPWR)', '16pinový napájecí konektor pro výkonné grafické karty, součást specifikace ATX 3.x.'],
+  ['80 PLUS', 'Certifikace účinnosti zdrojů: Bronze, Silver, Gold, Platinum, Titanium.'],
+];
+---
+
+<Page title="Slovník pojmů – počítačové komponenty" h1="Slovník pojmů" description="Vysvětlení pojmů, se kterými se setkáte při výběru komponent: patice, DDR5, M.2, TDP, 12V-2x6 a další." updated="28. 11. 2026">
+  <dl>
+    {
+      terms.map(([t, d]) => (
+        <div class="mb-4">
+          <dt class="font-semibold text-ink">{t}</dt>
+          <dd>{d}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</Page>

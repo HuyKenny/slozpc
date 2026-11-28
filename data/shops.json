@@ -1,0 +1,24 @@
+{
+  "_doc": "Merchants in the comparison. No secrets: CJ advertiser ids and eHub a_bid are public (they are in every affiliate link). feedKey = key in the FEEDS_JSON secret (URL with a token, kept only in credentials/ and GitHub secrets). Shipping: only what the shop publishes on its own page; null = not published in the data, never guessed.",
+  "merchants": [
+    {
+      "id": "smarty",
+      "name": "Smarty.cz",
+      "domain": "smarty.cz",
+      "imgDomain": "smarty.cz",
+      "network": "ehub",
+      "networkId": "1651aa06",
+      "feedKey": "eh_smarty",
+      "marketplace": false
+    },
+    {
+      "id": "allegro",
+      "name": "Allegro.cz",
+      "domain": "allegro.cz",
+      "network": "cj",
+      "networkId": "6464420",
+      "marketplace": true,
+      "note": "Tržiště: nabídku prodává konkrétní prodejce na Allegru, ne Allegro samo."
+    }
+  ]
+}

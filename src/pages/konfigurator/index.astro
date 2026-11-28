@@ -1,0 +1,20 @@
+---
+import Base from '@/layouts/Base.astro';
+import Configurator from '@/islands/Configurator';
+import { catalog } from '@/lib/data';
+import { czDate } from '@/lib/site';
+---
+
+<Base title="Konfigurátor PC – sestavte si počítač" description="Sestavte si počítač z komponent s cenami z českých obchodů. Kontrola kompatibility, odhad spotřeby, doporučený zdroj a sdílení sestavy bez registrace.">
+  <div class="wrap pt-6">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-[28px] font-semibold">Konfigurátor PC</h1>
+        <p class="mt-1 text-ink-2">Začněte libovolnou komponentou. Kompatibilitu kontrolujeme průběžně podle parametrů od obchodů.</p>
+      </div>
+      <p class="text-[12px] text-muted">Ceny aktualizovány {czDate(catalog().lastImport)}</p>
+    </div>
+    <Configurator client:load />
+    <noscript><p class="card mt-4 p-4">Konfigurátor potřebuje zapnutý JavaScript. Komponenty můžete procházet i bez něj v <a class="link" href="/komponenty/">katalogu</a>.</p></noscript>
+  </div>
+</Base>

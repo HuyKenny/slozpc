@@ -1,0 +1,77 @@
+---
+import Logo from './Logo.astro';
+import { CATEGORIES } from '@/lib/catalog/categories';
+import { OPERATOR, SITE } from '@/lib/site';
+const year = new Date().getFullYear();
+const cols = [
+  { title: 'Komponenty', links: CATEGORIES.filter((c) => c.core).slice(0, 9).map((c) => ({ href: `/komponenty/${c.slug}/`, label: c.name })) },
+  {
+    title: 'Nástroje',
+    links: [
+      { href: '/konfigurator/', label: 'Konfigurátor PC' },
+      { href: '/sestavy/', label: 'Doporučené sestavy' },
+      { href: '/porovnani/', label: 'Porovnání komponent' },
+      { href: '/historie-cen/', label: 'Historie cen' },
+      { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
+      { href: '/nastroje/kalkulacka-spotreby/', label: 'Kalkulačka spotřeby' },
+    ],
+  },
+  {
+    title: 'Jak to funguje',
+    links: [
+      { href: '/metodika-kompatibility/', label: 'Kontrola kompatibility' },
+      { href: '/metodika-cen/', label: 'Jak porovnáváme ceny' },
+      { href: '/zdroje-dat/', label: 'Zdroje dat' },
+      { href: '/aktualnost-cen/', label: 'Aktuálnost cen' },
+      { href: '/obchody/', label: 'Zapojené obchody' },
+      { href: '/nahlasit-chybu/', label: 'Nahlásit chybu v datech' },
+    ],
+  },
+  {
+    title: 'O webu',
+    links: [
+      { href: '/o-nas/', label: 'O nás' },
+      { href: '/kontakt/', label: 'Kontakt' },
+      { href: '/affiliate/', label: 'Affiliate spolupráce' },
+      { href: '/podminky/', label: 'Podmínky používání' },
+      { href: '/ochrana-osobnich-udaju/', label: 'Ochrana osobních údajů' },
+      { href: '/cookies/', label: 'Cookies' },
+      { href: '/slovnik/', label: 'Slovník pojmů' },
+    ],
+  },
+];
+---
+
+<footer data-site class="mt-20 border-t border-line bg-bg-2">
+  <div class="wrap grid gap-10 py-12 md:grid-cols-[1.2fr_repeat(4,1fr)]">
+    <div>
+      <Logo />
+      <p class="mt-3 max-w-[30ch] text-[14px] text-muted">{SITE.claim}</p>
+      <p class="mt-4 text-[13px] text-muted">
+        Nezávislý konfigurátor a srovnávač nabídek. Zboží neprodáváme — nákup probíhá v obchodě, na který odkážeme.
+      </p>
+    </div>
+    {
+      cols.map((c) => (
+        <nav aria-label={c.title}>
+          <h2 class="eyebrow mb-3">{c.title}</h2>
+          <ul class="grid gap-1.5 text-[14px]">
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href} class="text-ink-2 no-underline hover:text-ink hover:underline">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="border-t border-line">
+    <div class="wrap flex flex-col gap-2 py-5 text-[12px] text-muted md:flex-row md:justify-between">
+      <p>© {year} {SITE.name} · Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico}</p>
+      <p>Ceny a dostupnost přebíráme od obchodů; platí údaje v obchodě v okamžiku nákupu.</p>
+    </div>
+  </div>
+</footer>
