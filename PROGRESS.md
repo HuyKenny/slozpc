@@ -28,7 +28,7 @@ _Last update: 2026-11-28 evening — status: **LIVE on https://slozpc.cz**, desi
 - Seznam Webmaster: add the site at reporter.seznam.cz/wm (needs the owner's Seznam login).
 
 ## Not done / deferred
-- Benchmarks, FPS, bottleneck: no legally usable free data → not published.
+- Benchmarks, bottleneck: not published. FPS only measured values from one review per card (no 1080p numbers for the 1440p/4K cards, no RTX 3050 / 5060 Ti 8 GB yet). TechPowerUp blocks automated reading.
 - Shipping costs: not in any feed → optimisation is labelled approximate.
 - Links to official manufacturer spec pages: not in the feeds (product pages tell the visitor to verify with the manufacturer).
 - More shops: only Smarty + Allegro marketplace. Candidates need owner consent (eHub: inComputer.cz is listed; own programmes of CZC/Datart/Alza…).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-11-28 — free configurator, FPS, build vs. buy
+- Free configurator /konfigurator/volny/ (slots in any order, inline compatible lists, running summary, start over + undo); mode switch Průvodce / Volně / Tabulka. Product list extracted to `PartList` (shared with the Picker dialog).
+- Guide summary: „Poskládat znovu“ — a different proposal for the same request (skips the current CPU×GPU pair) or start from scratch.
+- Measured game FPS (data/games/fps.json): 14 cards × 12 games from two ComputerBase.de reviews (Ryzen 7 9800X3D, DLSS/FSR Quality), verbatim, matched by chip AND memory size; methodology page /metodika-fps/; CI check `scripts/check-fps-data.ts`.
+- Build vs. buy: prebuilt desktop PCs from the Smarty feed and new partner HPmarket.cz (AffiliatePort offer 1992, role `prebuilt`) compared by GPU chip, processor class (name only) and memory; card with saving in Kč and Windows licence note.
+
 ## 0.3.0 — 2026-11-28 — design v2 „Svěží“
 - Step-by-step build guide at /konfigurator/ (purpose + budget → proposal → 8 steps with why/what to look at, cheaper/better alternatives with parameter differences, budget bar, summary with where to buy); expert table moved to /konfigurator/expert/.
 - Heureka-style category grid + filter sidebar, product page with price range, offer rows with shop logos and cheaper/better variant.

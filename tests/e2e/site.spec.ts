@@ -115,3 +115,42 @@ test('assembly guide has 12 illustrated steps', async ({ page }) => {
   await page.goto('/navod/jak-slozit-pc/');
   await expect(page.locator('main ol > li h2')).toHaveCount(12);
 });
+
+test('guide summary: measured FPS with source, build-vs-buy card, "Poskládat znovu"', async ({ page }) => {
+  await page.goto('/konfigurator/?ucel=gaming');
+  await page.getByRole('button', { name: '30 tis.' }).click();
+  await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
+  await page.getByRole('button', { name: 'Souhrn', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Naměřená FPS s kartou/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'ComputerBase' })).toHaveAttribute('href', /computerbase\.de/);
+  await expect(page.getByText('Složit, nebo koupit hotový?')).toBeVisible();
+  await expect(page.locator('a[href*="test-pc"]').first()).toHaveAttribute('rel', /sponsored/);
+
+  await page.getByRole('button', { name: 'Poskládat znovu' }).first().click();
+  await page.getByRole('button', { name: /Začít úplně od nuly/ }).click();
+  await expect(page.getByRole('button', { name: 'Navrhnout sestavu' })).toBeVisible();
+});
+
+test('free configurator: pick a CPU, boards filtered by socket, running summary', async ({ page }) => {
+  await page.goto('/konfigurator/volny/');
+  await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();
+  await page.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Vybrat' }).click();
+  // Auto-advance to the next empty slot; the LGA1700 board is hidden for an AM5 processor.
+  await expect(page.getByRole('heading', { name: 'Základní deska', level: 2 })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ukázková deska B650M' }).first()).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ukázková deska B760 DDR4' })).toHaveCount(0);
+  await page.getByRole('listitem').filter({ hasText: 'Ukázková deska B650M' }).getByRole('button', { name: 'Vybrat' }).click();
+  await expect(page.locator('#souhrn')).toContainText('Ještě chybí');
+  // Start over and undo.
+  await page.getByRole('button', { name: 'Poskládat znovu' }).click();
+  await expect(page.locator('#souhrn')).toContainText('Zatím prázdná');
+  await page.getByRole('button', { name: 'Vrátit' }).click();
+  await expect(page.getByRole('navigation', { name: 'Komponenty sestavy' })).toContainText('Ukázkový procesor X6');
+});
+
+test('FPS methodology page lists sources', async ({ page }) => {
+  await page.goto('/metodika-fps/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('FPS');
+  await expect(page.locator('a[href*="computerbase.de"]').first()).toBeVisible();
+});
