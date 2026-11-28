@@ -18,7 +18,7 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         "img-src 'self' data: https://doc.smarty.cz https://*.allegroimg.com https://a.allegroimg.com",
-        "font-src 'self'",
+        "font-src 'self' data:",
         "connect-src 'self' https://cloudflareinsights.com",
         "frame-src 'none'",
         "manifest-src 'self'",

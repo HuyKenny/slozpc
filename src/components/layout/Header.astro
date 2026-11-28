@@ -19,7 +19,7 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
   <div class="wrap flex h-16 items-center gap-5">
     <a href="/" class="shrink-0 no-underline" aria-label="SložPC – úvod"><Logo /></a>
     <nav aria-label="Hlavní navigace" class="hidden xl:block">
-      <ul class="flex items-center gap-1 text-[15px] font-semibold">
+      <ul class="flex items-center gap-0.5 whitespace-nowrap text-[15px] font-semibold">
         {
           NAV.map((n) => (
             <li>
@@ -36,7 +36,7 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-2">
-      <div class="hidden w-[240px] md:block"><SearchBox client:idle /></div>
+      <div class="hidden w-[230px] md:block xl:hidden 2xl:block"><SearchBox client:idle /></div>
       <a href="/konfigurator/" class="btn btn-primary btn-sm hidden sm:inline-flex"><Icon name="plus" size={16} />Sestavit PC</a>
       <button type="button" class="btn btn-ghost btn-sm !px-2" data-theme-toggle aria-label="Přepnout světlý a tmavý režim" title="Světlý / tmavý režim">
         <span class="theme-moon"><Icon name="moon" size={18} /></span><span class="theme-sun" hidden><Icon name="sun" size={18} /></span>

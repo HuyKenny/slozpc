@@ -58,7 +58,7 @@ test('category page lists products and filters on the client', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Procesory');
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
   await expect(page.locator('#ssr-list')).toBeHidden(); // replaced by the island once data loaded
-  await page.getByPlaceholder(/Hledat v kategorii/).fill('Y14');
+  await page.getByPlaceholder('Hledat model').first().fill('Y14');
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Ukázkový procesor Y14 (LGA1700)' })).toBeVisible();
 });
@@ -88,7 +88,7 @@ test('staging/fixture build is never indexable', async ({ page, request }) => {
 
 test('guide: purpose + budget → proposal → steps → summary', async ({ page }) => {
   await page.goto('/konfigurator/');
-  await page.getByRole('button', { name: /Hraní/ }).click();
+  await page.getByRole('button', { name: /^Hraní/ }).click();
   await page.getByRole('button', { name: '30 tis.' }).click();
   await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
   await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();

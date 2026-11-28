@@ -106,7 +106,7 @@ function main() {
     if (alg?.offer && daysAgo(alg.offer.seen) <= ALLEGRO_MAX_AGE_DAYS) offers.push(alg.offer);
     offers.sort((a, b) => a.price - b.price);
     // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
-    const specs = primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
+    const specs = !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
     const specSrc: Record<string, string> = {};
     if (primary.cat === 'gpu') {
       const chip = boardPower(specs.gpuChip, specs.vramGb);

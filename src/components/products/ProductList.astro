@@ -19,7 +19,7 @@ const chips = (p: Product) =>
     .map(([, v]) => v);
 ---
 
-<ul id={id} class:list={['grid gap-4', cols === 'grid' ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3']}>
+<ul id={id} class:list={['grid gap-4', cols === 'grid' ? 'grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3']}>
   {
     items.map((p) => {
       const shops = [...new Set(p.offers.map((o) => o.shop))];

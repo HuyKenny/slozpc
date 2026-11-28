@@ -299,7 +299,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
           </span>
         </div>
 
-        <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+        <ul class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
           {shown.map((r) => {
             const shops = [...new Set(r.o.map((o) => o[0]))];
             return (
@@ -327,8 +327,8 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
                     ))}
                     {shops.length > 1 && <span class="text-[12px] text-muted">{shops.length} obchody</span>}
                   </div>
-                  <div class="relative z-10 mt-3 flex gap-1.5">
-                    <button type="button" class="btn btn-sm flex-1 !px-2" onClick={() => (addToCurrent({ slot: CAT[cat].slot, id: r.id, qty: 1 }, SLOT[CAT[cat].slot].multi), setMsg(`Přidáno do sestavy: ${r.n}`))}>
+                  <div class="relative z-10 mt-3 flex flex-wrap gap-1.5">
+                    <button type="button" class="btn btn-sm min-w-0 flex-1 !px-2" onClick={() => (addToCurrent({ slot: CAT[cat].slot, id: r.id, qty: 1 }, SLOT[CAT[cat].slot].multi), setMsg(`Přidáno do sestavy: ${r.n}`))}>
                       <I n="plus" size={14} />
                       Do sestavy
                     </button>
