@@ -22,6 +22,8 @@ import { I, Img, StatusChip } from '../ui';
 type Phase = 'start' | 'step' | 'summary';
 const CORE: CategoryKey[] = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd', 'cooler', 'aio', 'psu', 'case', 'fan'];
 const BUDGETS = [15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000];
+/** Sensible starting budget per purpose (the visitor can change it). */
+const DEFAULT_BUDGET: Record<Purpose, number> = { office: 15000, study: 18000, gaming: 30000, streaming: 40000, video: 45000, '3d': 60000, dev: 30000, server: 20000, ai: 60000 };
 const WHY_KEY = 'slozpc:guide:why:v1';
 
 const readWhy = (): Record<string, string> => {
@@ -45,7 +47,16 @@ export default function Guide() {
   const [phase, setPhase] = useState<Phase>('start');
   const [stepIdx, setStepIdx] = useState(0);
   const [purpose, setPurpose] = useState<Purpose>('gaming');
-  const [budget, setBudget] = useState(30000);
+  const [budget, setBudgetRaw] = useState(30000);
+  const [budgetTouched, setBudgetTouched] = useState(false);
+  const setBudget = (n: number) => {
+    setBudgetTouched(true);
+    setBudgetRaw(n);
+  };
+  const choosePurpose = (p: Purpose) => {
+    setPurpose(p);
+    if (!budgetTouched) setBudgetRaw(DEFAULT_BUDGET[p]);
+  };
   const [res, setRes] = useState<Request['resolution']>('fhd');
   const [cpuBrand, setCpuBrand] = useState<Request['cpuBrand']>('');
   const [gpuVendor, setGpuVendor] = useState<Request['gpuVendor']>('');
@@ -65,7 +76,10 @@ export default function Guide() {
     setWhy(readWhy());
     const u = new URL(location.href);
     const p = u.searchParams.get('ucel');
-    if (p && p in PURPOSES) setPurpose(p as Purpose);
+    if (p && p in PURPOSES) {
+      setPurpose(p as Purpose);
+      setBudgetRaw(DEFAULT_BUDGET[p as Purpose]);
+    }
     const b = Number(u.searchParams.get('rozpocet'));
     if (b >= 10000 && b <= 200000) setBudget(Math.round(b / 1000) * 1000);
     // A shared build (?b=) opens as a new build directly in the summary.
@@ -166,7 +180,7 @@ export default function Guide() {
     <div id="pruvodce" class="scroll-mt-20">
       {phase === 'start' && (
         <StartScreen
-          {...{ purpose, setPurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet }}
+          {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet }}
           busy={busy || !rows}
           fail={fail}
           onPropose={propose}
@@ -630,7 +644,10 @@ function BottomBar(p: BarProps) {
   const over = p.budget != null && p.total > p.budget;
   return (
     <div class="sticky bottom-0 z-30 mt-8 -mx-4 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:border sm:shadow-[0_-6px_24px_rgba(0,0,0,0.06)]">
-      <ol class="flex items-center gap-1 overflow-x-auto pb-2" aria-label="Kroky průvodce">
+      <p class="pb-2 text-[13px] font-bold text-muted sm:hidden">
+        {p.phase === 'summary' ? 'Souhrn sestavy' : `Krok ${p.idx + 1} z ${GUIDE_STEPS.length}: ${GUIDE_STEPS[p.idx]!.title}`}
+      </p>
+      <ol class="hidden items-center gap-1 overflow-x-auto pb-2 sm:flex" aria-label="Kroky průvodce">
         {GUIDE_STEPS.map((s, i) => (
           <li>
             <button

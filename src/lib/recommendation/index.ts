@@ -266,7 +266,9 @@ export function recommend(req: Request, pool: Cand[]): Result {
       if (total > req.budget) continue;
       const report = checkBuild(r.build);
       if (!owned.size && (report.counts.INCOMPATIBLE || report.counts.UNKNOWN)) continue;
-      const score = (gpu?.p ?? 0) * wGpu + (cpu?.p ?? 0) * wCpu;
+      // Office, study and home server: the cheapest build that meets the requirements — spending more buys nothing measurable.
+      const frugal = req.purpose === 'office' || req.purpose === 'study' || req.purpose === 'server';
+      const score = frugal ? -total : (gpu?.p ?? 0) * wGpu + (cpu?.p ?? 0) * wCpu;
       if (!best || score > best.score || (score === best.score && total < best.total)) best = { ...r, total, score };
     }
   }
@@ -275,7 +277,9 @@ export function recommend(req: Request, pool: Cand[]): Result {
     return { ok: false, picks: [], total: 0, reason, notes, ...(Number.isFinite(cheapestTotal) ? { cheapestTotal } : {}) };
   }
   for (const p of best.picks) {
-    if (p.slot === 'cpu')
+    if (p.slot === 'cpu' && (req.purpose === 'office' || req.purpose === 'study' || req.purpose === 'server'))
+      p.why = `Nejlevnější procesor${!prof.gpu ? ' s integrovanou grafikou' : ''}, se kterým celá sestava prošla kontrolou kompatibility. Pro ${PURPOSES[req.purpose].toLowerCase()} vyšší výkon nepotřebujete — ušetřené peníze zůstanou vám.`;
+    else if (p.slot === 'cpu')
       p.why = `Z procesorů${prof.minCores ? ` s alespoň ${prof.minCores} jádry` : ''}${!prof.gpu ? ' s integrovanou grafikou' : ''} jsme vybrali ten, se kterým se celá kompatibilní sestava vešla do rozpočtu a zbylo co nejvíc na ${prof.gpu ? 'grafiku a procesor' : 'procesor'}. Výkon odhadujeme jen podle ceny modelu, ne podle testů; procesor má stát alespoň ${Math.round(minCpuShare * 100)} % ceny grafické karty, aby sestava byla vyvážená.`;
     if (p.slot === 'gpu')
       p.why = `Nejdražší model čipu (${p.cand.sp.gpuChip}, ${p.cand.sp.vramGb} GB), se kterým se celá kompatibilní sestava vešla do rozpočtu; z karet s tímto čipem bereme nejlevnější.${prof.minVram ? ` Pro zvolené použití chceme alespoň ${prof.minVram} GB grafické paměti.` : ''}`;
