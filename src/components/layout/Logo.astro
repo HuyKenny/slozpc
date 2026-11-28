@@ -1,27 +1,20 @@
 ---
-// Mark: a processor with a check mark — "it fits". Concept from Canva (media MAHcOK_Z7TU), redrawn as clean SVG. Readable at 16 px.
+// Mark: green rounded tile with a rounded-stroke "S" (Slož). Same shape as /favicon.svg (scripts/generation/make-brand.py). Readable at 16 px.
 interface Props {
   size?: number;
   wordmark?: boolean;
 }
-const { size = 30, wordmark = true } = Astro.props;
+const { size = 32, wordmark = true } = Astro.props;
 ---
 
-<span class="inline-flex items-center gap-2 text-ink">
+<span class="inline-flex items-center gap-2.5 text-ink">
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
-    <g>
-      <rect x="10" y="2" width="2.6" height="5" rx="1.2" fill="var(--ink)" /><rect x="14.7" y="2" width="2.6" height="5" rx="1.2" fill="var(--ink)" /><rect x="19.4" y="2" width="2.6" height="5" rx="1.2" fill="var(--ink)" />
-      <rect x="10" y="25" width="2.6" height="5" rx="1.2" fill="var(--ink)" /><rect x="14.7" y="25" width="2.6" height="5" rx="1.2" fill="var(--ink)" /><rect x="19.4" y="25" width="2.6" height="5" rx="1.2" fill="var(--ink)" />
-      <rect x="2" y="10" width="5" height="2.6" rx="1.2" fill="var(--ink)" /><rect x="2" y="14.7" width="5" height="2.6" rx="1.2" fill="var(--ink)" /><rect x="2" y="19.4" width="5" height="2.6" rx="1.2" fill="var(--ink)" />
-      <rect x="25" y="10" width="5" height="2.6" rx="1.2" fill="var(--ink)" /><rect x="25" y="14.7" width="5" height="2.6" rx="1.2" fill="var(--ink)" /><rect x="25" y="19.4" width="5" height="2.6" rx="1.2" fill="var(--ink)" />
-      <rect x="5.5" y="5.5" width="21" height="21" rx="6" fill="var(--ink)" />
-      <rect x="9" y="9" width="14" height="14" rx="3.5" fill="var(--brand)" />
-      <path d="M12.2 16.4l2.6 2.6 5.1-5.6" fill="none" stroke="var(--sun)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
+    <rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
+    <path d="M22 10h-8.5a3.2 3.2 0 0 0 0 6.4h5a3.2 3.2 0 0 1 0 6.4H10" fill="none" stroke="var(--bg)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"></path>
   </svg>
   {
     wordmark && (
-      <span class="text-[21px] font-extrabold leading-none tracking-[-0.04em]">
+      <span class="text-[22px] font-extrabold leading-none tracking-[-0.04em]">
         Slož<span class="text-brand">PC</span>
       </span>
     )

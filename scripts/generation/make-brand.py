@@ -3,7 +3,7 @@
 Run once locally (outputs are committed):  python3 scripts/generation/make-brand.py
 PNG files are rendered by headless Chromium (no Cairo on the Pi).
 
-Symbol = four component slots in a rounded frame; the last slot is the accent ("the part that clicks into place").
+Symbol = green rounded tile with a white rounded-stroke "S" (design 28. 11. 2026, replaces the processor + check mark).
 """
 import io
 import subprocess
@@ -58,21 +58,19 @@ def word(text, size, tracking=-0.03):
     return parts, x - tracking * size
 
 
-def symbol(x, y, size, ink, accent, sun=SUN, stroke=True):
-    """Processor with a check mark (see src/components/layout/Logo.astro)."""
+S_PATH = "M22 10h-8.5a3.2 3.2 0 0 0 0 6.4h5a3.2 3.2 0 0 1 0 6.4H10"
+
+
+def symbol(x, y, size, tile, mark=WHITE, radius=8):
+    """Green rounded tile with a rounded-stroke S (see src/components/layout/Logo.astro). Readable at 16 px."""
     k = size / 32
-    R = lambda a, b, w, h, rx, fill: f'<rect x="{x + a * k:.2f}" y="{y + b * k:.2f}" width="{w * k:.2f}" height="{h * k:.2f}" rx="{rx * k:.2f}" fill="{fill}"/>'
-    out = ""
-    for p in (10, 14.7, 19.4):
-        out += R(p, 2, 2.6, 5, 1.2, ink) + R(p, 25, 2.6, 5, 1.2, ink) + R(2, p, 5, 2.6, 1.2, ink) + R(25, p, 5, 2.6, 1.2, ink)
-    out += R(5.5, 5.5, 21, 21, 6, ink) + R(9, 9, 14, 14, 3.5, accent)
-    pts = [(12.2, 16.4), (14.8, 19.0), (19.9, 13.4)]
-    d = "M" + " L".join(f"{x + px * k:.2f} {y + py * k:.2f}" for px, py in pts)
-    out += f'<path d="{d}" fill="none" stroke="{sun}" stroke-width="{2.8 * k:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
-    return out
+    return (
+        f'<g transform="translate({x:.2f} {y:.2f}) scale({k:.4f})"><rect width="32" height="32" rx="{radius}" fill="{tile}"/>'
+        f'<path d="{S_PATH}" fill="none" stroke="{mark}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    )
 
 
-def horizontal(ink, accent, bg=None):
+def horizontal(ink, accent, bg=None, mark=WHITE):
     size = 64
     a, wa = word("Slož", size)
     b, wb = word("PC", size)
@@ -84,15 +82,12 @@ def horizontal(ink, accent, bg=None):
     body = "".join(f'<path d="{d}" transform="translate({sym + gap},{base})" fill="{ink}"/>' for d in a)
     body += "".join(f'<path d="{d}" transform="translate({sym + gap + wa},{base})" fill="{accent}"/>' for d in b)
     bgr = f'<rect width="{w:.0f}" height="{h}" fill="{bg}"/>' if bg else ""
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h}" width="{w:.0f}" height="{h}">{bgr}{symbol(0, 4, sym, ink, accent)}{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h}" width="{w:.0f}" height="{h}">{bgr}{symbol(0, 4, sym, accent, mark)}{body}</svg>\n'
 
 
-def square_icon(bg, ink, accent, pad=0.18, size=512, radius=0.22):
-    inner = size * (1 - 2 * pad)
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">'
-        f'<rect width="{size}" height="{size}" rx="{size * radius:.0f}" fill="{bg}"/>{symbol(size * pad, size * pad, inner, ink, accent)}</svg>\n'
-    )
+def square_icon(size=512, radius=8):
+    """App/fav icon: the symbol filling the whole canvas (radius in 32-unit tile space, 0 = square for iOS)."""
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">{symbol(0, 0, size, ACCENT, WHITE, radius)}</svg>\n'
 
 
 def render_png(svg_or_html, out, w, h, html=False):
@@ -112,14 +107,18 @@ def main():
     (PUB / "icons").mkdir(parents=True, exist_ok=True)
     (PUB / "images/social").mkdir(parents=True, exist_ok=True)
     (PUB / "brand/logo.svg").write_text(horizontal(INK, ACCENT))
-    (PUB / "brand/logo-dark.svg").write_text(horizontal(DARK_INK, "#3DDC97"))
+    (PUB / "brand/logo-dark.svg").write_text(horizontal(DARK_INK, "#3DDC97", mark=DARK_BG))
     (PUB / "brand/logo-mono.svg").write_text(horizontal(INK, INK))
-    (PUB / "brand/logo-mono-white.svg").write_text(horizontal(WHITE, WHITE))
-    (PUB / "brand/app-icon.svg").write_text(square_icon(WHITE, INK, ACCENT))
-    icon = square_icon(WHITE, INK, ACCENT)
-    for name, px in [("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180), ("favicon-32.png", 32)]:
-        svg = icon.replace('width="512" height="512"', f'width="{px}" height="{px}"')
-        render_png(svg, PUB / "icons" / name, px, px)
+    (PUB / "brand/logo-mono-white.svg").write_text(horizontal(WHITE, WHITE, mark=INK))
+    (PUB / "brand/symbol.svg").write_text(square_icon(32))
+    (PUB / "brand/app-icon.svg").write_text(square_icon())
+    (PUB / "favicon.svg").write_text(square_icon(32))
+    for name, px, r in [("icon-512.png", 512, 7), ("icon-192.png", 192, 7), ("apple-touch-icon.png", 180, 0), ("favicon-32.png", 32, 8), ("favicon-48.png", 48, 8), ("favicon-16.png", 16, 7)]:
+        render_png(square_icon(px, r), PUB / "icons" / name, px, px)
+    from PIL import Image  # favicon.ico for clients that ignore <link rel=icon> (16/32/48)
+    ico = [Image.open(PUB / "icons" / f"favicon-{n}.png").convert("RGBA") for n in (48, 32, 16)]
+    ico[0].save(PUB / "favicon.ico", sizes=[(48, 48), (32, 32), (16, 16)], append_images=ico[1:])
+    (PUB / "icons/favicon-16.png").unlink()
     # OG image 1200×630: logo, claim, optional Canva illustration on the right.
     tiles = ["gpu", "cpu", "motherboard", "ram", "case", "ssd"]
     rot = [-4, 3, -2, 2, -3, 4]

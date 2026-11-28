@@ -17,8 +17,9 @@ import type { CatalogRow } from '@/types/catalog';
 import { $store, currentBuild, initStore, newBuild, setItems } from '../buildStore';
 import { loadCategory, rowOffers, toPart } from '../data';
 import { Picker } from '../Picker';
-import { I, Img, ShopLogo, StatusChip } from '../ui';
-import { IssuesList, PlansCard } from '../build/BuildCards';
+import { I, Img, StatusChip } from '../ui';
+import { IssuesList, PartShop, PlansCard } from '../build/BuildCards';
+import { applyPrefs, usePrefs } from '../shopPrefs';
 import { BuildExtras } from '../build/BuildExtras';
 
 type Phase = 'start' | 'step' | 'summary';
@@ -128,10 +129,12 @@ export default function Guide() {
     return b;
   }, [rows, encodeBuild(items)]);
   const report = useMemo(() => checkBuild(partsBuild), [partsBuild]);
-  const lines: Line[] = items.flatMap((it) => {
+  const prefs = usePrefs();
+  const allLines: Line[] = items.flatMap((it) => {
     const hit = rows?.get(it.id);
     return hit ? [{ id: it.id, name: hit.row.n, qty: it.qty, offers: rowOffers(hit.row) }] : [];
   });
+  const lines = applyPrefs(allLines, prefs);
   const total = buildPrice(lines).total;
 
   const flash = (m: string) => {
@@ -222,7 +225,7 @@ export default function Guide() {
         />
       )}
 
-      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} why={why} flash={flash} res={res} purpose={purpose} onAgain={() => propose(true)} onScratch={startOver} />}
+      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} allLines={allLines} why={why} flash={flash} res={res} purpose={purpose} onAgain={() => propose(true)} onScratch={startOver} />}
 
       {phase !== 'start' && (
         <BottomBar
@@ -719,6 +722,7 @@ interface SummaryProps {
   items: ShareItem[];
   rows: StepProps['rows'];
   lines: Line[];
+  allLines: Line[];
   why: Record<string, string>;
   flash: (m: string) => void;
   res: Request['resolution'];
@@ -726,7 +730,7 @@ interface SummaryProps {
   onAgain: () => void;
   onScratch: () => void;
 }
-function Summary({ build, items, rows, lines, why, flash, res, purpose, onAgain, onScratch }: SummaryProps) {
+function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose, onAgain, onScratch }: SummaryProps) {
   const [again, setAgain] = useState(false);
   const report = checkBuild(build);
   const power = estimatePower(build);
@@ -779,9 +783,8 @@ function Summary({ build, items, rows, lines, why, flash, res, purpose, onAgain,
           {sorted.map((it) => {
             const hit = rows.get(it.id);
             if (!hit) return null;
-            const o = hit.row.o[0];
             return (
-              <li class="card flex gap-4 p-4">
+              <li class="card flex flex-wrap gap-x-4 gap-y-3 p-4">
                 <Img src={imgAt(hit.row.img, 100)} alt="" size={64} />
                 <div class="min-w-0 flex-1">
                   <p class="eyebrow">{SLOT[it.slot].name}</p>
@@ -790,18 +793,7 @@ function Summary({ build, items, rows, lines, why, flash, res, purpose, onAgain,
                   </a>
                   {why[it.id] && <p class="mt-1 text-[13px] text-muted">{why[it.id]}</p>}
                 </div>
-                <div class="shrink-0 text-right">
-                  <p class="price text-[18px]">{formatCzk(hit.row.p != null ? hit.row.p * it.qty : null)}</p>
-                  {o && (
-                    <a class="mt-2 inline-flex items-center gap-2 no-underline" href={o[3]} rel="sponsored noopener" target="_blank" title={`Do obchodu ${merchantName(o[0])}`}>
-                      <ShopLogo id={o[0]} size="sm" />
-                      <span class="btn btn-primary btn-sm">
-                        Koupit
-                        <I n="external-link" size={13} />
-                      </span>
-                    </a>
-                  )}
-                </div>
+                <PartShop id={it.id} name={hit.row.n} qty={it.qty} offers={rowOffers(hit.row)} />
               </li>
             );
           })}
@@ -841,7 +833,7 @@ function Summary({ build, items, rows, lines, why, flash, res, purpose, onAgain,
             <dd class="num text-right">{power.recommendedPsuW ? `${power.recommendedPsuW} W` : '–'}</dd>
           </dl>
         </div>
-        <PlansCard lines={lines} />
+        <PlansCard lines={lines} all={allLines} />
         <BuildExtras build={build} total={price.total} complete={!report.missing.length} resolution={res} games={purpose === 'gaming' || purpose === 'streaming' || !!build.gpu?.length} />
         <div class="card grid gap-2 p-5">
           <button type="button" class="btn btn-primary" onClick={() => void copy()}>

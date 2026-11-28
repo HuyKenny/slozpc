@@ -11,11 +11,11 @@ import { merchantName } from '@/lib/merchants';
 import { decodeBuild, encodeBuild, type ShareItem } from '@/lib/validation/share';
 import type { CatalogRow } from '@/types/catalog';
 import { newBuild, setItems } from '../buildStore';
-import { toPart } from '../data';
+import { rowOffers, toPart } from '../data';
 import { PartList } from '../PartList';
 import { I, Img, StatusChip } from '../ui';
 import { useBuild } from '../build/useBuild';
-import { IssuesList, PlansCard } from '../build/BuildCards';
+import { IssuesList, PartShop, PlansCard } from '../build/BuildCards';
 import { BuildExtras } from '../build/BuildExtras';
 
 const ALL_CATS: CategoryKey[] = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd', 'cooler', 'aio', 'psu', 'case', 'fan', 'os', 'monitor', 'keyboard', 'mouse', 'headset'];
@@ -26,7 +26,7 @@ const iconOf = (s: SlotKey) => `/images/categories/${ICON[s] ?? SLOT[s].cats[0]}
 const STEP = Object.fromEntries(GUIDE_STEPS.map((s) => [s.slot, s]));
 
 export default function FreeBuilder() {
-  const { store, rows, items, build, lines, report, total } = useBuild(ALL_CATS);
+  const { store, rows, items, build, lines, allLines, report, total } = useBuild(ALL_CATS);
   const [slot, setSlot] = useState<SlotKey>('cpu');
   const [undo, setUndo] = useState<ShareItem[][]>([]);
   const [notice, setNotice] = useState('');
@@ -229,7 +229,7 @@ export default function FreeBuilder() {
                       </button>
                     </span>
                   )}
-                  <span class="num font-extrabold">{formatCzk(hit.row.p != null ? hit.row.p * it.qty : null)}</span>
+                <PartShop id={it.id} name={hit.row.n} qty={it.qty} offers={rowOffers(hit.row)} />
                   <button type="button" class="btn btn-sm btn-ghost" onClick={() => remove(it.id, slot)} aria-label={`Odebrat ${hit.row.n}`}>
                     <I n="trash-2" size={16} />
                   </button>
@@ -282,7 +282,7 @@ export default function FreeBuilder() {
             </div>
           </div>
         )}
-        <PlansCard lines={lines} />
+        <PlansCard lines={lines} all={allLines} />
         <BuildExtras build={build} total={total} complete={!report.missing.length} />
         <div class="card grid gap-2 p-5 text-[14px]">
           <a class="btn btn-sm" href="/konfigurator/#krok-souhrn">

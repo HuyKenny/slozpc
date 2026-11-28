@@ -9,6 +9,7 @@ import { merchantName } from '@/lib/merchants';
 import { encodeBuild, type ShareItem } from '@/lib/validation/share';
 import type { CatalogRow } from '@/types/catalog';
 import { $store, initStore } from '../buildStore';
+import { applyPrefs, usePrefs } from '../shopPrefs';
 import { loadCategory, rowOffers, toPart } from '../data';
 
 export type Rows = Map<string, { row: CatalogRow; cat: CategoryKey }>;
@@ -44,8 +45,10 @@ export function useBuild(cats: CategoryKey[]) {
   const rows = useRows(cats);
   const items = store ? (store.builds[store.current]?.items ?? []) : [];
   const key = encodeBuild(items);
-  const { build, lines } = useMemo(() => deriveBuild(items, rows), [rows, key]);
+  const prefs = usePrefs();
+  const { build, lines: allLines } = useMemo(() => deriveBuild(items, rows), [rows, key]);
+  const lines = useMemo(() => applyPrefs(allLines, prefs), [allLines, prefs]);
   const report = useMemo(() => checkBuild(build), [build]);
   const total = buildPrice(lines).total;
-  return { store, rows, items, build, lines, report, total };
+  return { store, rows, items, build, lines, allLines, report, total };
 }

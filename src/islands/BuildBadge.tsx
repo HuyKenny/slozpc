@@ -7,6 +7,7 @@ import { $store, initStore } from './buildStore';
 import { readCompare } from './compareStore';
 import { loadCategory, rowOffers } from './data';
 import { I } from './ui';
+import { applyPrefs, usePrefs } from './shopPrefs';
 
 export default function BuildBadge() {
   const store = useStore($store);
@@ -21,7 +22,8 @@ export default function BuildBadge() {
     return () => (removeEventListener('storage', on), removeEventListener('focus', on));
   }, []);
   const items = store ? (store.builds[store.current]?.items ?? []) : [];
-  const key = items.map((i) => `${i.id}:${i.qty}`).join();
+  const prefs = usePrefs();
+  const key = items.map((i) => `${i.id}:${i.qty}`).join() + JSON.stringify(prefs);
   useEffect(() => {
     if (!items.length) return setTotal(null);
     const cats = [...new Set(items.flatMap((i) => SLOT[i.slot].cats))] as CategoryKey[];
@@ -31,7 +33,7 @@ export default function BuildBadge() {
         const r = rows.get(i.id);
         return r ? [{ id: i.id, name: r.n, qty: i.qty, offers: rowOffers(r) }] : [];
       });
-      setTotal(buildPrice(lines).total);
+      setTotal(buildPrice(applyPrefs(lines, prefs)).total);
     });
   }, [key]);
   const n = items.reduce((a, i) => a + i.qty, 0);
