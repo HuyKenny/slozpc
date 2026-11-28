@@ -8,6 +8,8 @@ import { specSummary } from '@/lib/catalog/specLabels';
 import { imgAt } from '@/lib/catalog/images';
 import { formatCzk } from '@/lib/pricing';
 import { merchantName } from '@/lib/merchants';
+import { FACETS, emptyFilter, facetInfo, hasActive, passes, type FilterState } from '@/lib/catalog/filters';
+import { FilterPanel } from './filters/FilterPanel';
 import type { CatalogRow } from '@/types/catalog';
 import { loadCategory } from './data';
 import { I, Img, ShopLogo, StatusChip } from './ui';
@@ -61,7 +63,16 @@ export function PartList({ slot, onChoose, statusFor, selected, autoFocus, choos
   const [data, setData] = useState<Array<{ row: CatalogRow; cat: CategoryKey }> | null>(null);
   const [f, setF] = useState<ListFilter>({ q: '', brand: '', cat: '', sort: 'price', showBad: false, max: '' });
   const [limit, setLimit] = useState(PAGE);
+  const [adv, setAdvRaw] = useState<FilterState>(emptyFilter());
+  const [advOpen, setAdvOpen] = useState(false);
   const s = SLOT[slot];
+  // Parameter filters apply to one category: the chosen one, or the slot's only one.
+  const advCat: CategoryKey | '' = f.cat || (s.cats.length === 1 ? s.cats[0]! : '');
+  const defs = advCat ? FACETS[advCat] : [];
+  const setAdv = (x: FilterState) => {
+    setAdvRaw(x);
+    setLimit(PAGE);
+  };
   const set = (p: Partial<ListFilter>) => {
     setF((x) => ({ ...x, ...p }));
     setLimit(PAGE);
@@ -70,13 +81,24 @@ export function PartList({ slot, onChoose, statusFor, selected, autoFocus, choos
   useEffect(() => {
     setData(null);
     setF({ q: '', brand: '', cat: '', sort: 'price', showBad: false, max: '' });
+    setAdvRaw(emptyFilter());
+    setAdvOpen(false);
     setLimit(PAGE);
     Promise.all(s.cats.map(async (c) => (await loadCategory(c)).map((row) => ({ row, cat: c })))).then((x) => setData(x.flat()));
   }, [slot]);
 
   const withStatus = useMemo(() => (data ?? []).map((d) => ({ ...d, ...statusFor(d.row, d.cat) })), [data, statusFor]);
   const brands = useMemo(() => [...new Set(withStatus.map((d) => d.row.b).filter((b): b is string => !!b))].sort((a, b) => a.localeCompare(b, 'cs')), [withStatus]);
-  const list = useMemo(() => filterParts(withStatus, f), [withStatus, f]);
+  const advOn = !!advCat && (hasActive(adv) || adv.stock !== '' || adv.multiShop);
+  const list = useMemo(() => {
+    const base = filterParts(withStatus, f);
+    return advOn ? base.filter((d) => d.cat === advCat && passes(d.row, adv, defs)) : base;
+  }, [withStatus, f, adv, advCat]);
+  const advInfo = useMemo(() => {
+    if (!advCat || !advOpen) return {};
+    const pool = filterParts(withStatus, f).filter((d) => d.cat === advCat).map((d) => d.row);
+    return facetInfo(pool, adv, defs);
+  }, [withStatus, f, adv, advCat, advOpen]);
   const hiddenBad = withStatus.filter((d) => d.status === 'INCOMPATIBLE' && d.row.p != null).length;
 
   return (
@@ -120,6 +142,12 @@ export function PartList({ slot, onChoose, statusFor, selected, autoFocus, choos
               ))}
             </span>
           )}
+          {advCat && (
+            <button type="button" class={`btn btn-sm ${advOn ? 'border-ink' : ''}`} aria-expanded={advOpen} onClick={() => setAdvOpen(!advOpen)}>
+              <I n="sliders-horizontal" size={14} />
+              Další filtry{advOn ? ' (aktivní)' : ''}
+            </button>
+          )}
           <label class="flex items-center gap-2">
             <input type="checkbox" checked={f.showBad} onChange={(e) => set({ showBad: (e.target as HTMLInputElement).checked })} />
             Zobrazit i nekompatibilní{hiddenBad > 0 && !f.showBad ? ` (skryto ${hiddenBad})` : ''}
@@ -129,6 +157,16 @@ export function PartList({ slot, onChoose, statusFor, selected, autoFocus, choos
           </span>
         </div>
       </div>
+      {advOpen && advCat && (
+        <div class={`border-b border-line bg-bg px-4 py-2 ${inline ? '' : 'max-h-[45%] shrink-0 overflow-y-auto'}`}>
+          <FilterPanel defs={defs} info={advInfo} st={adv} set={setAdv} compact />
+          {advOn && (
+            <button type="button" class="mb-2 text-[13px] font-bold text-muted underline" onClick={() => setAdv(emptyFilter())}>
+              Zrušit další filtry
+            </button>
+          )}
+        </div>
+      )}
       <ul class={inline ? '' : 'min-h-0 flex-1 overflow-y-auto'}>
         {list.slice(0, limit).map((d) => {
           const chosen = selected.has(d.row.id);

@@ -154,3 +154,32 @@ test('FPS methodology page lists sources', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('FPS');
   await expect(page.locator('a[href*="computerbase.de"]').first()).toBeVisible();
 });
+
+test('category filters: multi-select, chips, hash survives reload', async ({ page }) => {
+  await page.goto('/komponenty/procesory/');
+  const aside = page.getByRole('complementary', { name: 'Filtry' });
+  await aside.getByRole('checkbox', { name: /^AM5/ }).check();
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor Y14 (LGA1700)' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Zrušit filtr Patice: AM5' })).toBeVisible();
+  expect(page.url()).toContain('f.socket=AM5');
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor Y14 (LGA1700)' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Zrušit filtr Patice: AM5' }).click();
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor Y14 (LGA1700)' })).toBeVisible();
+});
+
+test('category: "only compatible with my build" after adding a processor', async ({ page }) => {
+  await page.goto('/komponenty/procesory/');
+  await page.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Do sestavy' }).click();
+  await page.goto('/komponenty/zakladni-desky/');
+  const aside = page.getByRole('complementary', { name: 'Filtry' });
+  await aside.getByLabel('Jen kompatibilní s mou sestavou').check();
+  await expect(page.getByRole('link', { name: /Ukázková deska B760/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Ukázková deska B650M/ }).first()).toBeVisible();
+});
+
+test('configurator picker: "Další filtry" with parameter facets', async ({ page }) => {
+  await page.goto('/konfigurator/volny/');
+  await page.getByRole('button', { name: /Další filtry/ }).click();
+  await expect(page.getByText('Počet jader').first()).toBeVisible();
+});
