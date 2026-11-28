@@ -5,10 +5,10 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from '../../src/lib/catalog/categories';
-import { ProductSchema, type CatalogRow, type Offer, type PricePoint, type Product } from '../../src/types/catalog';
+import { ProductSchema, type PrebuiltRow, type CatalogRow, type Offer, type PricePoint, type Product } from '../../src/types/catalog';
 import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
-import gpuChips from '../../data/specs/gpu-chips.json';
+import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
 import { extractSpecs } from '../../src/lib/catalog/params';
 import { MERCHANTS } from '../../src/lib/merchants';
 
@@ -39,33 +39,13 @@ export const slugify = (s: string) =>
 const hashId = (key: string) => createHash('sha1').update(key).digest('hex').slice(0, 10);
 const daysAgo = (d: string) => (Date.parse(today()) - Date.parse(d)) / 86_400_000;
 
-interface ChipRow {
-  chip: string;
-  match: string[];
-  exclude?: string[];
-  vramGb?: number | null;
-  boardPowerW: number | null;
-  src: string;
-}
-const CHIPS = ((gpuChips as { chips?: ChipRow[] }).chips ?? []).filter((c) => c.boardPowerW);
-
-function boardPower(chip: string | undefined, vram: number | undefined): ChipRow | undefined {
-  if (!chip) return undefined;
-  // Matching rules documented in data/specs/gpu-chips.json `_doc`: lower-case, non-alphanumerics -> one space, match/exclude substrings.
-  const c = ` ${fold(chip).replace(/[^a-z0-9]+/g, ' ').trim()} `;
-  const hits = CHIPS.filter((x) => x.match.some((m) => c.includes(m)) && !(x.exclude ?? []).some((e) => c.includes(e)));
-  if (!hits.length) return undefined;
-  // Variant rows: the one whose VRAM equals the product's; if undecidable, the HIGHEST board power (safe for PSU sizing), never an average.
-  const sameChip = hits.filter((h) => h.chip === hits[0]!.chip);
-  return sameChip.find((h) => h.vramGb != null && h.vramGb === vram) ?? sameChip.find((h) => h.vramGb == null) ?? [...sameChip].sort((a, b) => (b.boardPowerW ?? 0) - (a.boardPowerW ?? 0))[0];
-}
-
 function loadSource(): { s: State; source: 'feed' | 'fixture' } {
   if (fixtures) {
-    const raw = JSON.parse(readFileSync('tests/fixtures/raw-products.json', 'utf8')) as { raw: Record<string, RawProduct[]>; allegro?: State['allegro'] };
+    const raw = JSON.parse(readFileSync('tests/fixtures/raw-products.json', 'utf8')) as { raw: Record<string, RawProduct[]>; allegro?: State['allegro']; prebuilt?: State['prebuilt'] };
     const s = emptyState();
     s.raw = raw.raw;
     s.allegro = raw.allegro ?? {};
+    s.prebuilt = raw.prebuilt ?? {};
     for (const shop of Object.keys(s.raw)) s.feeds[shop] = { items: s.raw[shop]!.length, kept: s.raw[shop]!.length, date: today() };
     return { s, source: 'fixture' };
   }
@@ -109,7 +89,7 @@ function main() {
     const specs = !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
     const specSrc: Record<string, string> = {};
     if (primary.cat === 'gpu') {
-      const chip = boardPower(specs.gpuChip, specs.vramGb);
+      const chip = boardPowerRow(specs.gpuChip, specs.vramGb);
       if (chip?.boardPowerW) {
         specs.boardPowerW = chip.boardPowerW;
         specSrc.boardPowerW = chip.src;
@@ -192,7 +172,15 @@ function main() {
     counts[c.key] = rows.length;
     writeFileSync(`${OUT_PUB}/c/${c.key}.json`, JSON.stringify({ v: 1, source, rows }));
   }
+  // Prebuilt PCs for the "build vs. buy" comparison: only non-AIO PCs with a recognised processor and memory.
+  const prebuilt: PrebuiltRow[] = Object.values(s.prebuilt ?? {})
+    .flat()
+    .filter((x) => !x.aio && x.cpu && x.ramGb && x.price > 0)
+    .sort((a, b) => a.price - b.price)
+    .map((x) => ({ s: x.shop, n: x.name.slice(0, 140), p: x.price, u: x.url, img: x.img, cpu: x.cpu!, gpu: x.gpu, ram: x.ramGb!, disk: x.storageGb, win: x.windows }));
+  writeFileSync(`${OUT_PUB}/prebuilt.json`, JSON.stringify({ v: 1, source, date: lastImport ?? null, rows: prebuilt }));
   writeFileSync(`${OUT_PUB}/search.json`, JSON.stringify(products.map((p) => [p.id, p.name, p.cat, p.slug, p.offers[0]?.price ?? null])));
+  log(`${prebuilt.length} prebuilt PCs`);
   log(`${products.length} products (${invalid} invalid skipped), source=${source}: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 }
 

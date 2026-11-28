@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { CategoryKey } from '../../src/lib/catalog/categories';
 import type { Offer, PricePoint, Specs } from '../../src/types/catalog';
+import type { Prebuilt } from '../../src/lib/catalog/prebuilt';
 
 export const STATE_FILE = 'data/state/state.json.gz';
 
@@ -60,6 +61,8 @@ export interface State {
   breaker: Record<string, { until: string; reason: string }>;
   runs: ImportRun[];
   queue: ReviewItem[];
+  /** Prebuilt desktop PCs per shop (last good snapshot). */
+  prebuilt: Record<string, Prebuilt[]>;
 }
 
 export const emptyState = (): State => ({
@@ -75,6 +78,7 @@ export const emptyState = (): State => ({
   breaker: {},
   runs: [],
   queue: [],
+  prebuilt: {},
 });
 
 export function loadState(file = STATE_FILE): State {

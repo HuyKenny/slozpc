@@ -1,10 +1,14 @@
 ---
+import { existsSync, readFileSync } from 'node:fs';
 import Page from '@/layouts/Page.astro';
 import { MERCHANTS } from '@/lib/merchants';
 import { catalog, products } from '@/lib/data';
 import { czDate } from '@/lib/site';
 const all = products();
 const feeds = catalog().feeds;
+const pbFile = 'public/data/prebuilt.json';
+const pb: Array<{ s: string }> = existsSync(pbFile) ? (JSON.parse(readFileSync(pbFile, 'utf8')) as { rows: Array<{ s: string }> }).rows : [];
+const prebuiltCount = (id: string) => pb.filter((x) => x.s === id).length;
 ---
 
 <Page title="Zapojené obchody" description="Obchody, jejichž nabídky SložPC porovnává, počet produktů a datum poslední aktualizace." updated={czDate(catalog().lastImport)}>
@@ -15,7 +19,7 @@ const feeds = catalog().feeds;
         MERCHANTS.map((m) => (
           <tr>
             <td>{m.name}</td>
-            <td class="num">{all.filter((p) => p.offers.some((o) => o.shop === m.id)).length}</td>
+            <td class="num">{m.role === 'prebuilt' ? `${prebuiltCount(m.id)} PC` : all.filter((p) => p.offers.some((o) => o.shop === m.id)).length}</td>
             <td>{m.id === 'allegro' ? 'průběžně, max. 7 dní' : czDate(feeds[m.id]?.date)}</td>
             <td>{m.note ?? ''}</td>
           </tr>

@@ -13,7 +13,7 @@ const feeds = catalog().feeds;
     {
       MERCHANTS.map((m) => (
         <li>
-          <strong>{m.name}</strong> — {m.network === 'cj' ? 'partnerská síť CJ Affiliate (produktové API)' : `produktový XML feed obchodu, partnerský odkaz přes ${NETWORK_LABEL[m.network]}`}{m.role === 'specs' ? '; zdroj technických parametrů' : '; nabídky párujeme s katalogem podle EAN'}
+          <strong>{m.name}</strong> — {m.network === 'cj' ? 'partnerská síť CJ Affiliate (produktové API)' : `produktový XML feed obchodu, partnerský odkaz přes ${NETWORK_LABEL[m.network]}`}{m.role === 'specs' ? `; zdroj technických parametrů${m.prebuilt ? ' a hotových počítačů ke srovnání' : ''}` : m.role === 'prebuilt' ? '; jen hotové stolní počítače skladem ke srovnání se složenou sestavou' : '; nabídky párujeme s katalogem podle EAN'}
           {feeds[m.id] && `, naposledy ${czDate(feeds[m.id]!.date)}`}.
         </li>
       ))
@@ -22,11 +22,13 @@ const feeds = catalog().feeds;
   <h2>Co přebíráme</h2>
   <ul>
     <li>Název, cenu, dostupnost, odkaz a fotografii produktu, kód EAN a technické parametry, které obchod uvádí.</li>
-    <li>Popisy produktů nepřebíráme.</li>
+    <li>Popisy produktů nezveřejňujeme. U hotových počítačů z nich čteme jen procesor, grafiku, paměť a disk pro srovnání.</li>
     <li>Fotografie zobrazujeme z webu obchodu (nekopírujeme je k sobě). Neukazujeme ilustrační fotografie, které by produkt nepředstavovaly.</li>
   </ul>
   <h2>Výrobci</h2>
   <p>Příkon grafických čipů a doporučený zdroj bereme z oficiálních specifikací NVIDIA, AMD a Intel; odkaz na zdroj je u každého produktu.</p>
+  <h2>FPS ve hrách</h2>
+  <p>Naměřená FPS přebíráme beze změny z nezávislých testů grafických karet (ComputerBase.de). U každého čísla uvádíme test, procesor a nastavení. <a href="/metodika-fps/">Podrobnosti</a>.</p>
   <h2>Co nezveřejňujeme</h2>
-  <p>Žádné vymyšlené ceny, hodnocení, recenze ani výsledky výkonových testů. Pokud údaj nemáme, napíšeme „Údaj není k dispozici“.</p>
+  <p>Žádné vymyšlené ceny, hodnocení, recenze ani odhadované výsledky výkonových testů. Pokud údaj nemáme, napíšeme „Údaj není k dispozici“.</p>
 </Page>

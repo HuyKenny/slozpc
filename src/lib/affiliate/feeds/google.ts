@@ -2,7 +2,7 @@
 // length-limited, URLs restricted to the shop's domain, descriptions not stored.
 import sax from 'sax';
 import type { Readable } from 'node:stream';
-import { safeHttpUrl } from '@/lib/affiliate/ehub/feed';
+import { safeHttpUrl, stripHtml } from '@/lib/affiliate/ehub/feed';
 
 export interface GoogleItem {
   id: string;
@@ -18,6 +18,8 @@ export interface GoogleItem {
   productType: string;
   /** Cheapest CZ delivery published in the feed, haléře; null = none published. */
   shipping: number | null;
+  /** Plain-text description, only when `keepDescription` is set (used to read prebuilt PC specs; never published). */
+  description?: string;
 }
 
 const clip = (s: string, n = 500) => s.replace(/\s+/g, ' ').trim().slice(0, n);
@@ -26,7 +28,19 @@ const money = (v: string | undefined) => {
   return m?.[1] ? Math.round(Number(m[1]) * 100) : null;
 };
 
-export async function parseGoogleFeed(stream: Readable, opts: { shopDomain: string; onItem: (it: GoogleItem) => void }): Promise<{ items: number }> {
+/** AffiliatePort tracking links in a feed point to the shop through `deep_link`; validate and store the shop URL. */
+export function unwrapTracking(u: string | undefined): string | undefined {
+  if (!u) return u;
+  try {
+    const x = new URL(u.trim());
+    if (x.hostname === 'tracking.affiliateport.eu') return x.searchParams.get('deep_link') ?? undefined;
+  } catch {
+    /* not a URL */
+  }
+  return u;
+}
+
+export async function parseGoogleFeed(stream: Readable, opts: { shopDomain: string; keepDescription?: boolean; onItem: (it: GoogleItem) => void }): Promise<{ items: number }> {
   const parser = sax.createStream(true, { trim: false });
   let items = 0;
   let cur: Record<string, string> | null = null;
@@ -58,7 +72,7 @@ export async function parseGoogleFeed(stream: Readable, opts: { shopDomain: stri
       const c = cur as Record<string, string>;
       cur = null;
       items++;
-      const url = safeHttpUrl(c.link, opts.shopDomain);
+      const url = safeHttpUrl(unwrapTracking(c.link), opts.shopDomain);
       const price = money(c.sale_price) ?? money(c.price);
       const title = clip(c.title ?? '');
       if (!url || !price || !title) return;
@@ -75,6 +89,7 @@ export async function parseGoogleFeed(stream: Readable, opts: { shopDomain: stri
         availability: (c.availability || '').trim().toLowerCase().replace(/\s+/g, '_'),
         productType: clip(c.product_type ?? '', 300),
         shipping: ships.length ? Math.min(...ships) : null,
+        ...(opts.keepDescription && c.description ? { description: stripHtml(c.description).slice(0, 2000) } : {}),
       });
       return;
     }
@@ -89,7 +104,7 @@ export async function parseGoogleFeed(stream: Readable, opts: { shopDomain: stri
       const v = buf;
       field = null;
       if (ship) ship[n] = v;
-      else if (n !== 'description' && !(n in (cur as Record<string, string>))) (cur as Record<string, string>)[n] = v;
+      else if ((n !== 'description' || opts.keepDescription) && !(n in (cur as Record<string, string>))) (cur as Record<string, string>)[n] = v;
     }
   });
   await new Promise<void>((resolve, reject) => {

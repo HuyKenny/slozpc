@@ -5,7 +5,7 @@ import { CAT, type CategoryKey } from '@/lib/catalog/categories';
 import { NA, specRows } from '@/lib/catalog/specLabels';
 import { imgAt } from '@/lib/catalog/images';
 import { formatCzk } from '@/lib/pricing';
-import { MERCHANTS } from '@/lib/merchants';
+import { PART_MERCHANTS } from '@/lib/merchants';
 import type { CatalogRow, Specs } from '@/types/catalog';
 import { loadCategory } from './data';
 import { addToCurrent } from './buildStore';
@@ -242,10 +242,10 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
             </select>
           </label>
         ))}
-      {MERCHANTS.length > 1 && (
+      {PART_MERCHANTS.length > 1 && (
         <fieldset class="grid gap-2 text-[14px]">
           <legend class="mb-1 font-bold">Obchod</legend>
-          {MERCHANTS.map((m) => (
+          {PART_MERCHANTS.map((m) => (
             <label class="flex items-center gap-2">
               <input type="radio" name="obchod" checked={fl.shop === m.id} onChange={() => upd({ shop: m.id })} />
               <ShopLogo id={m.id} size="sm" />

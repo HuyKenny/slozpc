@@ -1,5 +1,5 @@
 {
-  "_doc": "Merchants in the comparison. No secrets: network ids (CJ advertiser id, eHub a_bid, AffiliatePort offer id) are public — they are in every affiliate link. feedKey = key in the FEEDS_JSON secret (feed URL, kept only in credentials/ and GitHub secrets). role: specs = the feed defines catalog products and their parameters; offers = only offers matched to catalog products by EAN. Shipping: only the cheapest delivery the shop publishes in its own feed; null = not published, never guessed.",
+  "_doc": "Merchants in the comparison. No secrets: network ids (CJ advertiser id, eHub a_bid, AffiliatePort offer id) are public — they are in every affiliate link. feedKey = key in the FEEDS_JSON secret (feed URL, kept only in credentials/ and GitHub secrets). role: specs = the feed defines catalog products and their parameters; offers = only offers matched to catalog products by EAN; prebuilt = only prebuilt desktop PCs (compared with custom builds). prebuilt: true = a specs shop whose feed also lists prebuilt PCs. Shipping: only the cheapest delivery the shop publishes in its own feed; null = not published, never guessed.",
   "merchants": [
     {
       "id": "smarty",
@@ -16,7 +16,8 @@
       "logo": "/images/shops/smarty.webp",
       "lw": 360,
       "lh": 77,
-      "logo_src": 18188
+      "logo_src": 18188,
+      "prebuilt": true
     },
     {
       "id": "bscom",
@@ -61,6 +62,23 @@
       "lw": 312,
       "lh": 120,
       "logo_src": 22533
+    },
+    {
+      "id": "hpmarket",
+      "name": "HPmarket.cz",
+      "domain": "hpmarket.cz",
+      "imgDomain": "hpmarket.cz",
+      "network": "affiliateport",
+      "networkId": "1992",
+      "feedKey": "ap_hpmarket",
+      "feedFormat": "google",
+      "role": "prebuilt",
+      "marketplace": false,
+      "note": "Specialista na HP. Bereme jen hotové stolní počítače skladem pro srovnání se složenou sestavou, partnerský odkaz přes AffiliatePort.",
+      "logo": "/images/shops/hpmarket.webp",
+      "lw": 333,
+      "lh": 120,
+      "logo_src": 22506
     }
   ]
 }

@@ -7,7 +7,7 @@ import { CATEGORIES } from '@/lib/catalog/categories';
 import { byCat, catalog, historyOf, productUrl, products } from '@/lib/data';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
-import { MERCHANTS } from '@/lib/merchants';
+import { MERCHANTS, PART_MERCHANTS } from '@/lib/merchants';
 import { imgAt } from '@/lib/catalog/images';
 import { PURPOSE_INFO } from '@/lib/guide/steps';
 import { SITE, czDate } from '@/lib/site';
@@ -103,6 +103,14 @@ const jsonld = [
         ))
       }
     </ol>
+    <div class="card mt-4 flex flex-wrap items-center gap-4 p-5">
+      <img src="/images/categories/ram.webp" alt="" width="64" height="64" loading="lazy" class="h-14 w-14 shrink-0 rounded-2xl bg-white" />
+      <div class="min-w-0 flex-1">
+        <p class="text-[17px] font-extrabold">Raději po svém? Skládej jako stavebnici</p>
+        <p class="text-[14.5px] text-ink-2">Ve volném konfigurátoru vybíráš díly v libovolném pořadí. Co se k sestavě nehodí, schováme.</p>
+      </div>
+      <a class="btn" href="/konfigurator/volny/">Volný konfigurátor</a>
+    </div>
   </section>
 
   {
@@ -180,7 +188,7 @@ const jsonld = [
     {
       [
         ['circle-check', 'Kontrola kompatibility', 'Patice, paměti, rozměry skříně, konektory zdroje. U každého výsledku vidíš porovnané hodnoty. Když údaj chybí, napíšeme to.', '/metodika-kompatibility/', 'Co kontrolujeme'],
-        ['store', `Ceny ze ${MERCHANTS.length} obchodů`, `${multi.toLocaleString('cs-CZ')} komponent porovnáváme ve více obchodech, některé i s cenou dopravy. Pořadí určuje cena, nikdy provize.`, '/metodika-cen/', 'Jak porovnáváme'],
+        ['store', `Ceny ze ${PART_MERCHANTS.length} obchodů`, `${multi.toLocaleString('cs-CZ')} komponent porovnáváme ve více obchodech, některé i s cenou dopravy. Pořadí určuje cena, nikdy provize.`, '/metodika-cen/', 'Jak porovnáváme'],
         ['chart-line', 'Historie cen', 'U každého produktu zaznamenáváme nejnižší cenu dne. Jen skutečně naměřená data.', '/historie-cen/', 'Historie cen'],
       ].map(([icon, t, d, href, l]) => (
         <div class="card p-6">
@@ -217,7 +225,7 @@ const jsonld = [
         MERCHANTS.map((m) => (
           <li class="card flex items-center gap-3 px-4 py-3">
             <ShopLogo id={m.id} />
-            <span class="text-[14px] text-muted">{all.filter((p) => p.offers.some((o) => o.shop === m.id)).length.toLocaleString('cs-CZ')} produktů</span>
+            <span class="text-[14px] text-muted">{m.role === 'prebuilt' ? 'hotové počítače' : `${all.filter((p) => p.offers.some((o) => o.shop === m.id)).length.toLocaleString('cs-CZ')} produktů`}</span>
           </li>
         ))
       }

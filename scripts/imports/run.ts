@@ -6,6 +6,8 @@ import { cjEnv, loadLocalEnv } from './env';
 import { Budget, acquireLock, feedShrank, readLimits } from './guard';
 import { importHeurekaFeed } from './smarty';
 import { importGoogleOffers } from './google';
+import { importGooglePrebuilt } from './prebuilt';
+import type { Prebuilt } from '../../src/lib/catalog/prebuilt';
 import { loadState, saveState, today, type ImportRun, type RawProduct } from './state';
 import { CATEGORY_KEYS } from '../../src/lib/catalog/categories';
 
@@ -34,14 +36,28 @@ async function main() {
         run.feeds[m.id] = { items: 0, kept: 0, status: 'skipped: feed URL missing (FEEDS_JSON)' };
         continue;
       }
+      const savePrebuilt = (list: Prebuilt[]) => {
+        const prev = s.prebuilt[m.id]?.length;
+        if (feedShrank(prev, list.length)) return log(`${m.id}: prebuilt PCs shrank ${prev} → ${list.length} — keeping previous snapshot`);
+        s.prebuilt[m.id] = list;
+      };
       try {
+        if (m.role === 'prebuilt') {
+          const r = await importGooglePrebuilt(m, url, log);
+          savePrebuilt(r.prebuilt);
+          s.feeds[m.id] = { items: r.items, kept: r.prebuilt.length, date: today() };
+          run.feeds[m.id] = { items: r.items, kept: r.prebuilt.length, status: 'ok (prebuilt PCs)' };
+          continue;
+        }
         let res: { items: number; kept: RawProduct[] };
         if (m.feedFormat === 'google') {
           const ref = new Map<string, RawProduct>();
           for (const x of feedShops.filter((y) => y.role === 'specs')) for (const p of s.raw[x.id] ?? []) if (p.ean && !ref.has(p.ean)) ref.set(p.ean, p);
           res = await importGoogleOffers(m, url, ref, s.queue, log);
         } else {
-          res = await importHeurekaFeed(m, url, log);
+          const h = await importHeurekaFeed(m, url, log);
+          if (m.prebuilt) savePrebuilt(h.prebuilt);
+          res = h;
         }
         const { items, kept } = res;
         const prev = s.feeds[m.id]?.kept;

@@ -552,5 +552,57 @@
     "title": "Ukázková nabídka tržiště"
    }
   }
+ },
+ "prebuilt": {
+  "smarty": [
+   {
+    "shop": "smarty",
+    "id": "pc1",
+    "name": "Ukázkový herní počítač RTX 5060",
+    "price": 2899000,
+    "url": "https://tracking.affiliateport.eu/click?o=776&a=5453&deep_link=https%3A%2F%2Fwww.smarty.cz%2Ftest-pc1",
+    "img": null,
+    "cpu": "AMD Ryzen 5 7500F",
+    "gpu": "GeForce RTX 5060",
+    "gpuRaw": "GeForce RTX 5060",
+    "ramGb": 32,
+    "storageGb": 1000,
+    "windows": true,
+    "aio": false,
+    "dispatchDays": 2
+   },
+   {
+    "shop": "smarty",
+    "id": "pc2",
+    "name": "Ukázkový herní počítač RX 9070 XT",
+    "price": 4999000,
+    "url": "https://tracking.affiliateport.eu/click?o=776&a=5453&deep_link=https%3A%2F%2Fwww.smarty.cz%2Ftest-pc2",
+    "img": null,
+    "cpu": "AMD Ryzen 7 9700X",
+    "gpu": "Radeon RX 9070 XT",
+    "gpuRaw": "Radeon RX 9070 XT",
+    "ramGb": 32,
+    "storageGb": 1000,
+    "windows": false,
+    "aio": false,
+    "dispatchDays": 2
+   },
+   {
+    "shop": "smarty",
+    "id": "pc3",
+    "name": "Ukázkový kancelářský počítač",
+    "price": 1299000,
+    "url": "https://tracking.affiliateport.eu/click?o=776&a=5453&deep_link=https%3A%2F%2Fwww.smarty.cz%2Ftest-pc3",
+    "img": null,
+    "cpu": "Intel Core i5-14400",
+    "gpu": null,
+    "gpuRaw": null,
+    "ramGb": 16,
+    "storageGb": 512,
+    "windows": true,
+    "aio": false,
+    "dispatchDays": 2
+   }
+  ]
  }
 }

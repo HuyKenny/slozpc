@@ -2,7 +2,7 @@
 import type { CatalogRow } from '@/types/catalog';
 import { isCategoryKey, type CategoryKey } from '@/lib/catalog/categories';
 import type { Part } from '@/lib/compatibility';
-import type { Offer } from '@/types/catalog';
+import type { Offer, PrebuiltRow } from '@/types/catalog';
 
 const cache = new Map<CategoryKey, Promise<CatalogRow[]>>();
 
@@ -33,3 +33,16 @@ export const toPart = (r: CatalogRow, cat: CategoryKey, qty = 1, shopName?: (id:
   qty,
   src: r.o[0] ? `parametry z feedu ${shopName ? shopName(r.o[0][0]) : r.o[0][0]}` : undefined,
 });
+
+let prebuiltP: Promise<PrebuiltRow[]> | null = null;
+/** Prebuilt PCs for the build-vs-buy comparison (/data/prebuilt.json). */
+export function loadPrebuilt(): Promise<PrebuiltRow[]> {
+  prebuiltP ??= fetch('/data/prebuilt.json')
+    .then((r) => (r.ok ? r.json() : { rows: [] }))
+    .then((j: { rows?: PrebuiltRow[] }) => (Array.isArray(j.rows) ? j.rows : []))
+    .catch(() => {
+      prebuiltP = null;
+      return [];
+    });
+  return prebuiltP;
+}

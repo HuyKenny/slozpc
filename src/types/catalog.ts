@@ -137,7 +137,9 @@ export interface Merchant {
   marketplace?: boolean;
   feedFormat?: 'heureka' | 'google';
   /** specs = defines catalog products with parameters; offers = only EAN-matched offers to existing products. */
-  role?: 'specs' | 'offers';
+  role?: 'specs' | 'offers' | 'prebuilt';
+  /** The shop's feed also lists prebuilt desktop PCs (compared with custom builds, see src/lib/catalog/prebuilt.ts). */
+  prebuilt?: boolean;
 }
 
 /** Compact row used by the configurator and category listings (/data/c/<cat>.json). */
@@ -153,4 +155,18 @@ export interface CatalogRow {
   sp: Specs;
   /** Offers, cheapest first: [shop id, price haléře, dispatch days | null, tracking URL, seen YYYY-MM-DD]. */
   o: Array<[string, number, number | null, string, string]>;
+}
+
+/** Prebuilt PC in /data/prebuilt.json (build-vs-buy comparison). gpu = canonical chip from gpu-chips.json, null = integrated/unknown. */
+export interface PrebuiltRow {
+  s: string; // shop id
+  n: string;
+  p: number; // haléře
+  u: string; // affiliate link
+  img: string | null;
+  cpu: string;
+  gpu: string | null;
+  ram: number; // GB
+  disk: number | null; // GB
+  win: boolean | null; // Windows included
 }
