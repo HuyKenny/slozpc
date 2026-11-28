@@ -42,6 +42,10 @@ describe('classify', () => {
   it('SO-DIMM and notebook parts are excluded', () => {
     expect(classify('Heureka.cz | Elektronika | Počítače a notebooky | Počítačové komponenty | Paměti', 'Kingston 16GB SO-DIMM', { 'provedení paměti ram': 'SO-DIMM' })).toBeNull();
   });
+  it('accessories filed under memory are not RAM', () => {
+    expect(classify('Heureka.cz | Elektronika | Počítače a notebooky | Počítačové komponenty | Paměti', 'HP Quick Release 2', {})).toBeNull();
+    expect(classify('Heureka.cz | Elektronika | Počítače a notebooky | Počítačové komponenty | Paměti', 'Kingston FURY 32GB DDR5', {})).toBe('ram');
+  });
   it('Allegro category paths work', () => {
     expect(classify('Elektronika > Počítače > Počítačové komponenty > CPU', 'AMD Ryzen 5 9600X', {})).toBe('cpu');
     expect(classify('Elektronika > Počítače > Servery a příslušenství > Komponenty serverov > Napájecí zdroje', 'Dell 750W', {})).toBeNull();

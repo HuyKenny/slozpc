@@ -27,6 +27,8 @@ export function classify(path: string, title: string, p: Params): CategoryKey | 
     if (leaf === 'pameti' || leaf === 'pamet ram') {
       const f = p['provedení paměti ram'];
       if ((f && /so-?dimm/i.test(f)) || NOT_DESKTOP.test(t)) return null;
+      // Shops file accessories under "Paměti" too (e.g. HP Quick Release): a memory module has a DDR type.
+      if (!p['typ operační paměti'] && !/\bddr[345]\b/.test(t)) return null;
       return 'ram';
     }
     if (leaf === 'graficke karty') return 'gpu';
