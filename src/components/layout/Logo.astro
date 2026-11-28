@@ -1,22 +1,36 @@
 ---
-// Mark: green rounded tile with a rounded-stroke "S" (Slož). Same shape as /favicon.svg (scripts/generation/make-brand.py). Readable at 16 px.
+// Mark (design v4 „Dílna“): green tile with an ink frame and an "S" drawn as a circuit-board trace with two solder pads.
+// Same shape as /favicon.svg (scripts/generation/make-brand.py, concept from Canva). Fixed brand colours in both themes.
 interface Props {
   size?: number;
   wordmark?: boolean;
 }
-const { size = 32, wordmark = true } = Astro.props;
+const { size = 36, wordmark = true } = Astro.props;
+const S = 'M22 9.5H13.2L10.5 12.2V13.4L13.2 16H18.8L21.5 18.6V19.8L18.8 22.5H10';
 ---
 
-<span class="inline-flex items-center gap-2.5 text-ink">
-  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
-    <rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
-    <path d="M22 10h-8.5a3.2 3.2 0 0 0 0 6.4h5a3.2 3.2 0 0 1 0 6.4H10" fill="none" stroke="var(--bg)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"></path>
+<span class="logo inline-flex items-center gap-2.5 text-ink">
+  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" class="logo-mark shrink-0">
+    <rect x="1" y="1" width="30" height="30" rx="9" fill="#0E8A5F" stroke="#14181F" stroke-width="2"></rect>
+    <path d={S} fill="none" stroke="#14181F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d={S} fill="none" stroke="#FFD23F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="22" cy="9.5" r="2.6" fill="#fff" stroke="#14181F" stroke-width="1.6"></circle>
+    <circle cx="10" cy="22.5" r="2.6" fill="#fff" stroke="#14181F" stroke-width="1.6"></circle>
   </svg>
   {
     wordmark && (
-      <span class="text-[22px] font-extrabold leading-none tracking-[-0.04em]">
-        Slož<span class="text-brand">PC</span>
+      <span class="font-display text-[24px] font-extrabold leading-none tracking-[-0.035em]">
+        Slož<span class="inline-block -rotate-[4deg] text-brand">PC</span>
       </span>
     )
   }
 </span>
+
+<style>
+  .logo-mark {
+    transition: transform 0.2s;
+  }
+  a:hover .logo-mark {
+    transform: rotate(-8deg) scale(1.05);
+  }
+</style>
