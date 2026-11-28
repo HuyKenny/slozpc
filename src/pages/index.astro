@@ -80,7 +80,7 @@ const jsonld = [
         </div>
       </div>
       <div class="relative mx-auto w-full max-w-[520px]">
-        <img src="/images/editorial/hero-880.webp" srcset="/images/editorial/hero-520.webp 520w, /images/editorial/hero-880.webp 880w" sizes="(min-width:1024px) 520px, 92vw" alt="" width="880" height="660" fetchpriority="high" class="h-auto w-full" />
+        <img src="/images/editorial/hero-880.webp" srcset="/images/editorial/hero-520.webp 520w, /images/editorial/hero-880.webp 880w" sizes="(min-width:1024px) 520px, 92vw" alt="" width="880" height="687" fetchpriority="high" class="h-auto w-full" />
         {presets[0] && (
           <a href={`/sestavy/${presets.slice().sort((x, y) => x.result.total - y.result.total)[0]!.preset.slug}/`} class="tag-price absolute -bottom-2 left-2 rotate-[-4deg] !text-[22px] no-underline sm:left-6">
             <small>sestava od</small>{formatCzk(Math.min(...presets.map((x) => x.result.total)))}
