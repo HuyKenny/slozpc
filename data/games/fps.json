@@ -1,5 +1,5 @@
 {
- "_doc": "MEASURED average FPS copied verbatim from published reviews (one review per card, same test system). Never estimated, interpolated or averaged across sources. fps[game] = [1080p, 1440p, 4K], null = not measured in that review. chip = canonical name from data/specs/gpu-chips.json; a build's card matches only with the same chip AND the same vramGb. Collected 2026-11-28 (RTX 5060 Ti 8 GB: Indiana Jones left out, the review ran it with medium textures) by reading the review pages (TechPowerUp refused automated access). Validate with scripts/check-fps-data.ts.",
+ "_doc": "MEASURED average FPS copied verbatim from published reviews (one review per card, same test system). Never estimated, interpolated or averaged across sources. fps[game] = [1080p, 1440p, 4K], null = not measured in that review. chip = canonical name from data/specs/gpu-chips.json; a build's card matches only with the same chip AND the same vramGb. Collected 2026-11-28 (RTX 5060 Ti 8 GB: Indiana Jones left out, the review ran it with medium textures) by reading the review pages (TechPowerUp refused automated access). Validate with scripts/check-fps-data.ts. Images: Steam store header of the game (steamAppId), resized; © publishers.",
  "tests": [
   {
    "id": "cb-gpu-2026",
@@ -50,7 +50,9 @@
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_cyberpunk_2077",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5#abschnitt_cyberpunk_2077",
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_cyberpunk_2077"
-   }
+   },
+   "steamAppId": 1091500,
+   "img": "/images/games/cyberpunk-2077.webp"
   },
   {
    "slug": "call-of-duty-black-ops-7",
@@ -58,7 +60,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4#abschnitt_call_of_duty_black_ops_7",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-4#abschnitt_call_of_duty_black_ops_7"
-   }
+   },
+   "steamAppId": 3606480,
+   "img": "/images/games/call-of-duty-black-ops-7.webp"
   },
   {
    "slug": "battlefield-6",
@@ -66,7 +70,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-4#abschnitt_battlefield_6",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-4#abschnitt_battlefield_6"
-   }
+   },
+   "steamAppId": 2807960,
+   "img": "/images/games/battlefield-6.webp"
   },
   {
    "slug": "hogwarts-legacy",
@@ -74,7 +80,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_hogwarts_legacy",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_hogwarts_legacy"
-   }
+   },
+   "steamAppId": 990080,
+   "img": "/images/games/hogwarts-legacy.webp"
   },
   {
    "slug": "kingdom-come-deliverance-2",
@@ -83,7 +91,9 @@
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_kingdom_come_deliverance_2",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_kingdom_come_deliverance_2",
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_kingdom_come_deliverance_2"
-   }
+   },
+   "steamAppId": 1771300,
+   "img": "/images/games/kingdom-come-deliverance-2.webp"
   },
   {
    "slug": "arc-raiders",
@@ -91,7 +101,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-3#abschnitt_arc_raiders",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-3#abschnitt_arc_raiders"
-   }
+   },
+   "steamAppId": 1808500,
+   "img": "/images/games/arc-raiders.webp"
   },
   {
    "slug": "doom-the-dark-ages",
@@ -99,7 +111,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_doom_the_dark_ages",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5#abschnitt_doom_the_dark_ages"
-   }
+   },
+   "steamAppId": 3017860,
+   "img": "/images/games/doom-the-dark-ages.webp"
   },
   {
    "slug": "indiana-jones-great-circle",
@@ -108,7 +122,9 @@
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_indiana_jones_und_der_grosse_kreis",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_indiana_jones_und_der_grosse_kreis",
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_indiana_jones_und_der_grosse_kreis"
-   }
+   },
+   "steamAppId": 2677660,
+   "img": "/images/games/indiana-jones-great-circle.webp"
   },
   {
    "slug": "f1-25",
@@ -116,7 +132,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_f1_25",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5#abschnitt_f1_25"
-   }
+   },
+   "steamAppId": 3059520,
+   "img": "/images/games/f1-25.webp"
   },
   {
    "slug": "resident-evil-requiem",
@@ -124,7 +142,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-7#abschnitt_resident_evil_requiem",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-7#abschnitt_resident_evil_requiem"
-   }
+   },
+   "steamAppId": 3764200,
+   "img": "/images/games/resident-evil-requiem.webp"
   },
   {
    "slug": "the-last-of-us-part-ii",
@@ -132,7 +152,9 @@
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8#abschnitt_the_last_of_us_part_ii",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-8#abschnitt_the_last_of_us_part_ii"
-   }
+   },
+   "steamAppId": 2531310,
+   "img": "/images/games/the-last-of-us-part-ii.webp"
   },
   {
    "slug": "warhammer-40k-space-marine-2",
@@ -141,112 +163,144 @@
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8#abschnitt_warhammer_40k_space_marine_2",
     "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-8#abschnitt_warhammer_40k_space_marine_2",
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-5#abschnitt_warhammer_40k_space_marine_2"
-   }
+   },
+   "steamAppId": 2183900,
+   "img": "/images/games/warhammer-40k-space-marine-2.webp"
   },
   {
    "slug": "black-myth-wukong",
    "name": "Black Myth: Wukong",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_black_myth_wukong"
-   }
+   },
+   "steamAppId": 2358720,
+   "img": "/images/games/black-myth-wukong.webp"
   },
   {
    "slug": "call-of-duty-black-ops-6",
    "name": "Call of Duty: Black Ops 6",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_cod_black_ops_6"
-   }
+   },
+   "steamAppId": 4384550,
+   "img": "/images/games/call-of-duty-black-ops-6.webp"
   },
   {
    "slug": "f1-24",
    "name": "F1 24",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_f1_24"
-   }
+   },
+   "steamAppId": 2488620,
+   "img": "/images/games/f1-24.webp"
   },
   {
    "slug": "final-fantasy-xvi",
    "name": "Final Fantasy XVI",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_final_fantasy_xvi"
-   }
+   },
+   "steamAppId": 2515020,
+   "img": "/images/games/final-fantasy-xvi.webp"
   },
   {
    "slug": "ghost-of-tsushima",
    "name": "Ghost of Tsushima",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_ghost_of_tsushima"
-   }
+   },
+   "steamAppId": 2215430,
+   "img": "/images/games/ghost-of-tsushima.webp"
   },
   {
    "slug": "god-of-war-ragnarok",
    "name": "God of War: Ragnarök",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_god_of_war_ragnaroek"
-   }
+   },
+   "steamAppId": 2322010,
+   "img": "/images/games/god-of-war-ragnarok.webp"
   },
   {
    "slug": "horizon-forbidden-west",
    "name": "Horizon Forbidden West",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_horizon_forbidden_west"
-   }
+   },
+   "steamAppId": 2420110,
+   "img": "/images/games/horizon-forbidden-west.webp"
   },
   {
    "slug": "silent-hill-2",
    "name": "Silent Hill 2",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-5#abschnitt_silent_hill_2"
-   }
+   },
+   "steamAppId": 2124490,
+   "img": "/images/games/silent-hill-2.webp"
   },
   {
    "slug": "stalker-2-heart-of-chornobyl",
    "name": "Stalker 2: Heart of Chornobyl",
    "urls": {
     "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-5#abschnitt_stalker_2_heart_of_chornobyl"
-   }
+   },
+   "steamAppId": 1643320,
+   "img": "/images/games/stalker-2-heart-of-chornobyl.webp"
   },
   {
    "slug": "counter-strike-2",
    "name": "Counter-Strike 2",
    "urls": {
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_counterstrike_2"
-   }
+   },
+   "steamAppId": 730,
+   "img": "/images/games/counter-strike-2.webp"
   },
   {
    "slug": "diablo-iv",
    "name": "Diablo IV",
    "urls": {
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_diablo_iv"
-   }
+   },
+   "steamAppId": 2344520,
+   "img": "/images/games/diablo-iv.webp"
   },
   {
    "slug": "dota-2",
    "name": "Dota 2",
    "urls": {
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_dota_2"
-   }
+   },
+   "steamAppId": 570,
+   "img": "/images/games/dota-2.webp"
   },
   {
    "slug": "f1-23",
    "name": "F1 23",
    "urls": {
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_f1_23"
-   }
+   },
+   "steamAppId": 2108330,
+   "img": "/images/games/f1-23.webp"
   },
   {
    "slug": "baldurs-gate-3",
    "name": "Baldur's Gate 3",
    "urls": {
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_baldurs_gate_3"
-   }
+   },
+   "steamAppId": 1086940,
+   "img": "/images/games/baldurs-gate-3.webp"
   },
   {
    "slug": "ratchet-clank",
    "name": "Ratchet & Clank",
    "urls": {
     "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_ratchet__clank"
-   }
+   },
+   "steamAppId": 1895880,
+   "img": "/images/games/ratchet-clank.webp"
   }
  ],
  "gpus": [

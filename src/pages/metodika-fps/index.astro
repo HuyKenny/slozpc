@@ -38,6 +38,18 @@ const cards = [...FPS.gpus].sort((a, b) => a.chip.localeCompare(b.chip, 'cs') ||
       <strong>Barvy</strong> jsou jen pevné hranice čísla: pod 30 FPS, 30–59 hratelné, 60–119 plynulé, 120 a víc kompetitivní.
     </li>
   </ul>
+  <h2>Hry v testech</h2>
+  <ul class="not-prose mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4" style="list-style:none;padding:0">
+    {
+      FPS.games.map((g) => (
+        <li class="overflow-hidden rounded-[10px] border border-line bg-bg" style="margin:0">
+          {g.img && <img src={g.img} alt="" width="300" height="140" loading="lazy" class="aspect-[300/140] w-full object-cover" />}
+          <span class="block px-2 py-1.5 text-[13px] font-bold leading-tight text-ink">{g.name}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p>Obrázky her pocházejí ze Steamu, © příslušní vydavatelé.</p>
   <h2>Karty, pro které měření máme</h2>
   <ul>
     {

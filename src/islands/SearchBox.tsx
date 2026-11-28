@@ -1,5 +1,5 @@
 // Component search over a compact static index (/data/search.json), loaded on first focus.
-import { useRef, useState } from 'preact/hooks';
+import { useId, useRef, useState } from 'preact/hooks';
 import { CAT, isCategoryKey } from '@/lib/catalog/categories';
 import { formatCzk } from '@/lib/pricing';
 import { I } from './ui';
@@ -19,12 +19,13 @@ const fold = (s: string) =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 
-export default function SearchBox() {
+export default function SearchBox({ big = false, placeholder }: { big?: boolean; placeholder?: string }) {
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Entry[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
+  const listId = `search-list-${useId()}`;
   const run = async (v: string) => {
     setQ(v);
     const words = fold(v).split(/\s+/).filter(Boolean);
@@ -41,13 +42,15 @@ export default function SearchBox() {
     <div ref={box} class="relative" onFocusOut={(e) => !box.current?.contains(e.relatedTarget as Node) && setOpen(false)}>
       <label class="relative block">
         <span class="sr-only">Hledat komponentu</span>
-        <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted">
-          <I n="search" size={16} />
-        </span>
+        {!big && (
+          <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted">
+            <I n="search" size={16} />
+          </span>
+        )}
         <input
           type="search"
-          class="field h-9 min-h-9 pl-8 text-[14px]"
-          placeholder="Hledat komponentu…"
+          class={big ? 'field h-12 min-h-12 rounded-[12px] border-2 border-cta pl-4 pr-14 text-[15.5px]' : 'field h-9 min-h-9 pl-8 text-[14px]'}
+          placeholder={placeholder ?? (big ? 'Hledat komponentu, např. RTX 5070, Ryzen 7 9800X3D…' : 'Hledat komponentu…')}
           value={q}
           onFocus={() => void load()}
           onInput={(e) => void run((e.target as HTMLInputElement).value)}
@@ -66,18 +69,28 @@ export default function SearchBox() {
           }}
           role="combobox"
           aria-expanded={open && hits.length > 0}
-          aria-controls="search-list"
+          aria-controls={listId}
           aria-autocomplete="list"
           autocomplete="off"
         />
+        {big && (
+          <button
+            type="button"
+            class="absolute right-1.5 top-1/2 grid h-9 w-11 -translate-y-1/2 place-items-center rounded-[9px] bg-cta text-white hover:opacity-90"
+            aria-label="Hledat"
+            onClick={() => (hits[0] ? go(hits[0]) : void run(q))}
+          >
+            <I n="search" size={18} />
+          </button>
+        )}
       </label>
       {open && q && (
-        <ul id="search-list" role="listbox" class="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[60vh] overflow-auto card py-1 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+        <ul id={listId} role="listbox" class="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[60vh] overflow-auto card py-1 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
           {hits.map((e, i) => (
             <li role="option" aria-selected={i === active}>
               <a href={isCategoryKey(e[2]) ? `/komponenty/${CAT[e[2]].slug}/${e[3]}/` : '#'} class={`flex items-center justify-between gap-3 px-3 py-2 text-[13px] no-underline hover:bg-bg-3 ${i === active ? 'bg-bg-3' : ''}`}>
                 <span class="min-w-0">
-                  <span class="line-clamp-1 text-ink">{e[1]}</span>
+                  <span class={`line-clamp-1 text-ink ${big ? 'text-[14px] font-semibold' : ''}`}>{e[1]}</span>
                   <span class="text-[11px] text-muted">{isCategoryKey(e[2]) ? CAT[e[2]].one : ''}</span>
                 </span>
                 <span class="num shrink-0 text-ink-2">{formatCzk(e[4])}</span>

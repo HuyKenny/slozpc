@@ -15,6 +15,8 @@ export interface FpsTest {
 export interface FpsGame {
   slug: string;
   name: string;
+  /** Steam header image (public/images/games), © publisher */
+  img?: string;
   urls: Record<string, string>;
 }
 export interface FpsGpu {
@@ -38,7 +40,7 @@ export const RES = ['1080p', '1440p', '4K'] as const;
 export interface FpsResult {
   gpu: FpsGpu;
   test: FpsTest;
-  games: Array<{ slug: string; name: string; url: string | null; fps: [number | null, number | null, number | null]; note?: string }>;
+  games: Array<{ slug: string; name: string; img?: string; url: string | null; fps: [number | null, number | null, number | null]; note?: string }>;
   /** Resolutions (indexes into RES) with at least one value. */
   resolutions: number[];
 }
@@ -51,7 +53,7 @@ export function fpsFor(gpuChip: string | null | undefined, vramGb: number | null
   if (!gpu || !test) return null;
   const games = d.games
     .filter((g) => gpu.fps[g.slug]?.some((v) => v != null))
-    .map((g) => ({ slug: g.slug, name: g.name, url: g.urls[test.id] ?? null, fps: gpu.fps[g.slug]!, note: gpu.notes?.[g.slug] }));
+    .map((g) => ({ slug: g.slug, name: g.name, img: g.img, url: g.urls[test.id] ?? null, fps: gpu.fps[g.slug]!, note: gpu.notes?.[g.slug] }));
   if (!games.length) return null;
   const resolutions = [0, 1, 2].filter((i) => games.some((g) => g.fps[i] != null));
   return { gpu, test, games, resolutions };

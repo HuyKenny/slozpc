@@ -6,6 +6,7 @@
    yellow only for highlights. Colours chosen for WCAG AA contrast (green text #077A4B = 5.4:1 on white). */
 :root {
   color-scheme: light;
+  --page: #f1f3f0;
   --bg: #ffffff;
   --bg-2: #f6f7f4;
   --bg-3: #eef1ec;
@@ -29,13 +30,17 @@
   --unk: #4f5864;
   --unk-soft: #f1f2f4;
   --focus: #1d6fe0;
-  --shadow: 0 1px 2px rgba(23, 32, 27, 0.06), 0 6px 16px rgba(23, 32, 27, 0.06);
-  --shadow-hover: 0 2px 4px rgba(23, 32, 27, 0.06), 0 14px 30px rgba(23, 32, 27, 0.1);
+  --shadow: 0 1px 2px rgba(23, 32, 27, 0.05);
+  --shadow-hover: 0 4px 14px rgba(23, 32, 27, 0.12);
+  --cta: #0a8f55;
+  --cta-hover: #077a4b;
+  --price: #111813;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0e1411;
+    --page: #090d0b;
+    --bg: #121a15;
     --bg-2: #141c17;
     --bg-3: #1b251f;
     --line: #26322b;
@@ -58,13 +63,17 @@
     --unk: #a3b1c4;
     --unk-soft: #1a2333;
     --focus: #6ea2ff;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.3);
-    --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 30px rgba(0, 0, 0, 0.45);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.5);
+    --cta: #3ddc97;
+    --cta-hover: #7fe8b9;
+    --price: #f2f7f3;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0e1411;
+  --page: #090d0b;
+  --bg: #121a15;
   --bg-2: #141c17;
   --bg-3: #1b251f;
   --line: #26322b;
@@ -87,13 +96,19 @@
   --unk: #a3b1c4;
   --unk-soft: #1a2333;
   --focus: #6ea2ff;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.3);
-  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 30px rgba(0, 0, 0, 0.45);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --cta: #3ddc97;
+  --cta-hover: #7fe8b9;
+  --price: #f2f7f3;
 }
 
 @theme {
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --color-page: var(--page);
+  --color-price: var(--price);
+  --color-cta: var(--cta);
   --color-bg: var(--bg);
   --color-bg-2: var(--bg-2);
   --color-bg-3: var(--bg-3);
@@ -118,21 +133,21 @@
   --color-unk-soft: var(--unk-soft);
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-lg: 12px;
 }
 
 @layer base {
   html {
-    background: var(--bg);
+    background: var(--page);
     color: var(--ink);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
   body {
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
-    background: var(--bg);
+    font-size: 15px;
+    line-height: 1.55;
+    background: var(--page);
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
@@ -204,10 +219,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1.5px solid var(--line-2);
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
     background: var(--bg);
     color: var(--ink);
     font-weight: 700;
@@ -225,8 +240,8 @@
     cursor: not-allowed;
   }
   .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--cta);
+    border-color: var(--cta);
     color: #fff;
   }
   :root[data-theme='dark'] .btn-primary {
@@ -238,8 +253,8 @@
     }
   }
   .btn-primary:hover {
-    background: var(--accent-ink);
-    border-color: var(--accent-ink);
+    background: var(--cta-hover);
+    border-color: var(--cta-hover);
   }
   .btn-sun {
     background: var(--sun);
@@ -250,9 +265,85 @@
     border-color: #17201b;
   }
   .btn-sm {
-    min-height: 36px;
-    padding: 0 14px;
-    font-size: 14px;
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 13.5px;
+    border-radius: 8px;
+  }
+  .btn-pill {
+    border-radius: 999px;
+  }
+  /* White content panel on the grey page (e-shop layout). */
+  .panel {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .panel-h {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .price {
+    color: var(--price);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .badge-ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .badge-sun {
+    background: var(--sun);
+    color: #17201b;
+  }
+  .badge-ink {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .dot-ok::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ok);
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .dot-warn::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #d97706;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .hscroll {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(200px, 1fr);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+  }
+  .hscroll > * {
+    scroll-snap-align: start;
   }
   .btn-ghost {
     border-color: transparent;
@@ -279,8 +370,8 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 10px;
-    border-radius: 999px;
+    padding: 1px 8px;
+    border-radius: 6px;
     background: var(--bg-3);
     color: var(--ink-2);
     font-size: 12.5px;

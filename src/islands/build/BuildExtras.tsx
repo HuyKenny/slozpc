@@ -125,7 +125,7 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
 
 // ---------------------------------------------------------------- games
 
-const BAND_CLASS = { low: 'bg-bad-soft text-bad', ok: 'bg-warn-soft text-warn', smooth: 'bg-ok-soft text-ok', fast: 'bg-accent text-white' } as const;
+const BAND_CLASS = { low: 'bg-[#fdeeec] text-[#b42318]', ok: 'bg-[#fff1c2] text-[#7a4a00]', smooth: 'bg-[#d9f5e6] text-[#066b41]', fast: 'bg-[#0a8f55] text-white' } as const;
 const RES_IDX: Record<Resolution, number> = { fhd: 0, qhd: 1, '4k': 2 };
 
 export function GamesCard({ build, resolution }: { build: Build; resolution?: Resolution }) {
@@ -168,22 +168,26 @@ export function GamesCard({ build, resolution }: { build: Build; resolution?: Re
         ))}
         {want != null && !r.resolutions.includes(want) && <span class="ml-1 text-[12px] text-muted">{RES[want]} test této karty neměřil</span>}
       </div>
-      <ul class="mt-3 grid gap-1.5">
+      <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 2xl:grid-cols-2">
         {r.games.map((g) => {
           const v = g.fps[active];
           return (
-            <li class="flex items-center gap-2 text-[14px]">
-              <span class="min-w-0 flex-1 truncate" title={g.note ? `${g.name}: ${g.note}` : g.name}>
-                {g.name}
-                {g.note && <span class="text-muted"> *</span>}
-              </span>
-              {v == null ? (
-                <span class="text-[12px] text-muted">neměřeno</span>
-              ) : (
-                <span class={`num inline-flex min-w-[64px] justify-center rounded-full px-2 py-0.5 text-[13px] font-extrabold ${BAND_CLASS[band(v)]}`} title={BAND_LABEL[band(v)]}>
-                  {Math.round(v)} FPS
+            <li class="relative overflow-hidden rounded-[10px] bg-ink" title={g.note ? `${g.name}: ${g.note}` : g.name}>
+              {g.img ? <img src={g.img} alt="" width={300} height={140} loading="lazy" class="aspect-[300/140] w-full object-cover opacity-90" /> : <div class="aspect-[300/140] w-full bg-[#26322b]" />}
+              <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-black/70 px-2 py-1.5">
+                <span class="line-clamp-2 text-[11.5px] font-bold leading-tight text-white">
+                  {g.name}
+                  {g.note && ' *'}
                 </span>
-              )}
+                {v == null ? (
+                  <span class="shrink-0 rounded-md bg-white/85 px-1.5 text-[11px] font-bold text-[#17201b]">neměřeno</span>
+                ) : (
+                  <span class={`num shrink-0 rounded-md px-1.5 py-0.5 text-[13px] font-extrabold ${BAND_CLASS[band(v)]}`} title={BAND_LABEL[band(v)]}>
+                    {Math.round(v)}
+                    <span class="text-[10px] font-bold"> FPS</span>
+                  </span>
+                )}
+              </div>
             </li>
           );
         })}
@@ -202,7 +206,7 @@ export function GamesCard({ build, resolution }: { build: Build; resolution?: Re
           {r.test.source}
         </a>{' '}
         ({r.test.date.split('-').reverse().join('/')}) s procesorem {r.test.cpu}. {r.test.settings}
-        {r.games.some((g) => g.note) && ' * U označených her test použil starší FSR 3.1 nebo nižší textury.'}
+        {r.games.some((g) => g.note) && ' * U označených her test použil starší FSR 3.1 nebo nižší textury.'} Obrázky her: Steam, © vydavatelé.
         {!sameCpu && ` Se slabším procesorem může být FPS nižší, hlavně v 1080p.`} <a class="link" href="/metodika-fps/">Jak FPS ukazujeme</a>
       </p>
     </section>
