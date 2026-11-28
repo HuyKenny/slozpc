@@ -1,5 +1,5 @@
 {
- "_doc": "MEASURED average FPS copied verbatim from published reviews (one review per card, same test system). Never estimated, interpolated or averaged across sources. fps[game] = [1080p, 1440p, 4K], null = not measured in that review. chip = canonical name from data/specs/gpu-chips.json; a build's card matches only with the same chip AND the same vramGb. Collected 2026-11-28 by reading the review pages (TechPowerUp refused automated access). Validate with scripts/check-fps-data.ts.",
+ "_doc": "MEASURED average FPS copied verbatim from published reviews (one review per card, same test system). Never estimated, interpolated or averaged across sources. fps[game] = [1080p, 1440p, 4K], null = not measured in that review. chip = canonical name from data/specs/gpu-chips.json; a build's card matches only with the same chip AND the same vramGb. Collected 2026-11-28 (RTX 5060 Ti 8 GB: Indiana Jones left out, the review ran it with medium textures) by reading the review pages (TechPowerUp refused automated access). Validate with scripts/check-fps-data.ts.",
  "tests": [
   {
    "id": "cb-gpu-2026",
@@ -20,6 +20,26 @@
    "cpu": "AMD Ryzen 7 9800X3D",
    "settings": "Rozlišení 1080p, upscaling DLSS/FSR Quality, vysoké až maximální detaily (v některých hrách sníženy), bez generování snímků.",
    "settingsDetail": "1920x1080 only, DLSS/FSR Quality upscaling in all games, presets reduced where needed for RTX 4060 playability (textures kept max; Indiana Jones textures Medium for 8 GB); per-game presets per the review table; no frame generation. Charts used: Cyberpunk 2077: FHD \"DLSS/FSR Quality – Rasterizer\"; Call of Duty: Black Ops 7: FHD \"DLSS/FSR Quality – Rasterizer\"; Battlefield 6: FHD \"DLSS/FSR Quality\"; Hogwarts Legacy: FHD \"DLSS/FSR Quality – Rasterizer\"; Kingdom Come: Deliverance 2: FHD \"DLSS/FSR Quality\"; ARC Raiders: FHD \"DLSS/FSR Quality – Rasterizer\"; Doom: The Dark Ages: FHD \"DLSS/FSR Quality – Raytracing\"; Indiana Jones and the Great Circle: FHD \"DLSS/FSR Quality – Raytracing\"; F1 25: FHD \"DLSS/FSR Quality – Rasterizer\"; Resident Evil Requiem: FHD \"DLSS/FSR Quality – Rasterizer\"; The Last of Us Part II: FHD \"DLSS/FSR Quality\"; Warhammer 40k: Space Marine 2: FHD \"DLSS/FSR Quality\""
+  },
+  {
+   "id": "cb-rx9060xt",
+   "source": "ComputerBase",
+   "title": "AMD Radeon RX 9060 XT im Test",
+   "url": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/",
+   "date": "2025-06",
+   "cpu": "AMD Ryzen 7 9800X3D",
+   "settings": "Vysoké až maximální detaily podle redakce, bez generování snímků. V 1080p většinou s DLSS/FSR Quality, v 1440p v řadě her nativně (bez upscalingu), proto jsou 1440p čísla nižší.",
+   "settingsDetail": "Charts \"FPS, Durchschnitt\", 1.920 × 1.080 and 2.560 × 1.440 only (no 3.840 × 2.160 charts in this article). Per-game presets per ComputerBase table (Grafikdetails), Full HD often with DLSS/FSR Quality while WQHD uses Native. Variants used: Black Myth: Wukong FHD+QHD \"DLSS/FSR Quality\"; COD: Black Ops 6 FHD \"DLSS/FSR Quality\", QHD \"DLSS/FSR Native\"; F1 24 FHD+QHD \"Rasterizer, TAA Native\"; Final Fantasy XVI FHD+QHD \"DLSS/FSR Quality\"; Ghost of Tsushima FHD \"DLSS/FSR Quality\", QHD \"DLSS/FSR Native\"; God of War: Ragnarök FHD \"DLSS/FSR Quality\", QHD \"DLSS/FSR Native\"; Horizon Forbidden West FHD \"DLSS/FSR Quality\", QHD \"DLSS/FSR Native\"; Indiana Jones und der große Kreis FHD+QHD \"TAA Native – Raytracing\" (only RT chart exists; table: FHD Hyper-Preset with Texturpool Ultra, QHD Hyper-Preset; the GeForce RTX 5060 Ti (8 GB) row in both charts carries the chart comment \"Texturstufe Mittel\", i.e. measured with medium textures, not comparable to other cards); Kingdom Come: Deliverance 2 FHD+QHD \"DLSS/FSR Quality\"; Silent Hill 2 FHD+QHD \"DLSS/FSR Quality – Rasterizer\"; Stalker 2 FHD \"DLSS/FSR Quality\", QHD \"DLSS/FSR Native\"; Warhammer 40k: Space Marine 2 FHD \"DLSS/FSR Quality\", QHD \"TAA Native\". RTX 5060 Ti tested with GeForce 575.94. Same 5060 Ti 8 GB values also appear in the RTX 5060 test (92811, 2025-06-02) and FHD values in the RTX 5050 test (93679)."
+  },
+  {
+   "id": "cb-rtx3050",
+   "source": "ComputerBase",
+   "title": "Nvidia GeForce RTX 3050 8 GB vs. 6 GB im Test",
+   "url": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/",
+   "date": "2024-02",
+   "cpu": "AMD Ryzen 9 7900",
+   "settings": "Nativní rozlišení 1080p bez upscalingu a ray tracingu, starší menší test (7 her).",
+   "settingsDetail": "Full HD only, charts \"<Spiel> – FPS & Frametimes\", group \"FPS, Durchschnitt\" (Cyberpunk group labelled \"FSP, Durchschnitt\" on page). Counter-Strike 2: Full HD nativ ohne FSR, Hoch-Preset, Reflex aus; Cyberpunk 2077 Phantom Liberty (Patch 2.11): Full HD nativ ohne FSR, Hoch-Preset, Reflex aus; Diablo IV: Full HD nativ ohne FSR, Mittel-Preset; Dota 2: Full HD, maximale Details, Reflex aus; F1 23: Full HD nativ ohne FSR/DLSS, Hoch-Preset; Baldur's Gate 3: nativ ohne FSR/DLSS, Ultra-Preset (FHD); Ratchet & Clank: Hoch-Preset (resolution not stated in its paragraph; section is Performance-Rating Full HD). No raytracing. Driver for RTX 3050 8 GB: GeForce 551.32. Not the ComputerBase standard test parcours."
   }
  ],
  "games": [
@@ -28,7 +48,8 @@
    "name": "Cyberpunk 2077",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-5#abschnitt_cyberpunk_2077",
-    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5#abschnitt_cyberpunk_2077"
+    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-5#abschnitt_cyberpunk_2077",
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_cyberpunk_2077"
    }
   },
   {
@@ -60,7 +81,8 @@
    "name": "Kingdom Come: Deliverance 2",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_kingdom_come_deliverance_2",
-    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_kingdom_come_deliverance_2"
+    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_kingdom_come_deliverance_2",
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_kingdom_come_deliverance_2"
    }
   },
   {
@@ -84,7 +106,8 @@
    "name": "Indiana Jones and the Great Circle",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-6#abschnitt_indiana_jones_und_der_grosse_kreis",
-    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_indiana_jones_und_der_grosse_kreis"
+    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-6#abschnitt_indiana_jones_und_der_grosse_kreis",
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_indiana_jones_und_der_grosse_kreis"
    }
   },
   {
@@ -116,7 +139,113 @@
    "name": "Warhammer 40k: Space Marine 2",
    "urls": {
     "cb-gpu-2026": "https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/seite-8#abschnitt_warhammer_40k_space_marine_2",
-    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-8#abschnitt_warhammer_40k_space_marine_2"
+    "cb-low-end-2026": "https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/seite-8#abschnitt_warhammer_40k_space_marine_2",
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-5#abschnitt_warhammer_40k_space_marine_2"
+   }
+  },
+  {
+   "slug": "black-myth-wukong",
+   "name": "Black Myth: Wukong",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_black_myth_wukong"
+   }
+  },
+  {
+   "slug": "call-of-duty-black-ops-6",
+   "name": "Call of Duty: Black Ops 6",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_cod_black_ops_6"
+   }
+  },
+  {
+   "slug": "f1-24",
+   "name": "F1 24",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_f1_24"
+   }
+  },
+  {
+   "slug": "final-fantasy-xvi",
+   "name": "Final Fantasy XVI",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-3#abschnitt_final_fantasy_xvi"
+   }
+  },
+  {
+   "slug": "ghost-of-tsushima",
+   "name": "Ghost of Tsushima",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_ghost_of_tsushima"
+   }
+  },
+  {
+   "slug": "god-of-war-ragnarok",
+   "name": "God of War: Ragnarök",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_god_of_war_ragnaroek"
+   }
+  },
+  {
+   "slug": "horizon-forbidden-west",
+   "name": "Horizon Forbidden West",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-4#abschnitt_horizon_forbidden_west"
+   }
+  },
+  {
+   "slug": "silent-hill-2",
+   "name": "Silent Hill 2",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-5#abschnitt_silent_hill_2"
+   }
+  },
+  {
+   "slug": "stalker-2-heart-of-chornobyl",
+   "name": "Stalker 2: Heart of Chornobyl",
+   "urls": {
+    "cb-rx9060xt": "https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9060-xt-test.92929/seite-5#abschnitt_stalker_2_heart_of_chornobyl"
+   }
+  },
+  {
+   "slug": "counter-strike-2",
+   "name": "Counter-Strike 2",
+   "urls": {
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_counterstrike_2"
+   }
+  },
+  {
+   "slug": "diablo-iv",
+   "name": "Diablo IV",
+   "urls": {
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_diablo_iv"
+   }
+  },
+  {
+   "slug": "dota-2",
+   "name": "Dota 2",
+   "urls": {
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_dota_2"
+   }
+  },
+  {
+   "slug": "f1-23",
+   "name": "F1 23",
+   "urls": {
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_f1_23"
+   }
+  },
+  {
+   "slug": "baldurs-gate-3",
+   "name": "Baldur's Gate 3",
+   "urls": {
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_baldurs_gate_3"
+   }
+  },
+  {
+   "slug": "ratchet-clank",
+   "name": "Ratchet & Clank",
+   "urls": {
+    "cb-rtx3050": "https://www.computerbase.de/artikel/grafikkarten/geforce-rtx-3050-6gb-test.86897/seite-2#abschnitt_ratchet__clank"
    }
   }
  ],
@@ -1096,6 +1225,112 @@
     "resident-evil-requiem": "FSR 3.1 (starší upscaling, horší obraz)",
     "the-last-of-us-part-ii": "FSR 3.1 (starší upscaling, horší obraz)",
     "warhammer-40k-space-marine-2": "FSR 3.1 (starší upscaling, horší obraz)"
+   }
+  },
+  {
+   "chip": "GeForce RTX 5060 Ti",
+   "vramGb": 8,
+   "label": "GeForce RTX 5060 Ti (8 GB)",
+   "test": "cb-rx9060xt",
+   "fps": {
+    "black-myth-wukong": [
+     37.2,
+     32.0,
+     null
+    ],
+    "call-of-duty-black-ops-6": [
+     125.6,
+     53.5,
+     null
+    ],
+    "f1-24": [
+     197.3,
+     151.2,
+     null
+    ],
+    "final-fantasy-xvi": [
+     57.7,
+     46.3,
+     null
+    ],
+    "ghost-of-tsushima": [
+     64.5,
+     43.9,
+     null
+    ],
+    "god-of-war-ragnarok": [
+     100.9,
+     66.1,
+     null
+    ],
+    "horizon-forbidden-west": [
+     98.0,
+     50.5,
+     null
+    ],
+    "kingdom-come-deliverance-2": [
+     84.1,
+     67.9,
+     null
+    ],
+    "silent-hill-2": [
+     103.0,
+     75.9,
+     null
+    ],
+    "stalker-2-heart-of-chornobyl": [
+     97.3,
+     53.8,
+     null
+    ],
+    "warhammer-40k-space-marine-2": [
+     120.2,
+     56.6,
+     null
+    ]
+   }
+  },
+  {
+   "chip": "GeForce RTX 3050",
+   "vramGb": 8,
+   "label": "RTX 3050 8 GB, 130 W",
+   "test": "cb-rtx3050",
+   "fps": {
+    "counter-strike-2": [
+     223.2,
+     null,
+     null
+    ],
+    "cyberpunk-2077": [
+     45.5,
+     null,
+     null
+    ],
+    "diablo-iv": [
+     128.8,
+     null,
+     null
+    ],
+    "dota-2": [
+     204.4,
+     null,
+     null
+    ],
+    "f1-23": [
+     127.1,
+     null,
+     null
+    ],
+    "baldurs-gate-3": [
+     61.8,
+     null,
+     null
+    ],
+    "ratchet-clank": [
+     52.0,
+     null,
+     null
+    ]
    }
   }
  ]

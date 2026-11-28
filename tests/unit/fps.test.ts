@@ -8,7 +8,8 @@ describe('measured FPS data', () => {
     expect(fpsFor('GeForce RTX 5070', 12)?.gpu.chip).toBe('GeForce RTX 5070');
     expect(fpsFor('Radeon RX 9060 XT', 16)?.gpu.vramGb).toBe(16);
     expect(fpsFor('GeForce RTX 5070', 16)).toBeNull();
-    expect(fpsFor('GeForce RTX 3050', 8)).toBeNull();
+    expect(fpsFor('GeForce RTX 5060', 16)).toBeNull();
+    expect(fpsFor('GeForce RTX 5060 Ti', 8)?.test.id).toBe('cb-rx9060xt');
     expect(fpsFor(undefined, 8)).toBeNull();
   });
   it('reports only resolutions that were measured', () => {
