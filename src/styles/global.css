@@ -33,6 +33,7 @@
   --shadow: 0 1px 2px rgba(23, 32, 27, 0.05);
   --shadow-hover: 0 4px 14px rgba(23, 32, 27, 0.12);
   --cta: #0a8f55;
+  --on-cta: #ffffff;
   --cta-hover: #077a4b;
   --price: #111813;
 }
@@ -66,6 +67,8 @@
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.5);
     --cta: #3ddc97;
+  --on-cta: #0e1411;
+    --on-cta: #0e1411;
     --cta-hover: #7fe8b9;
     --price: #f2f7f3;
   }
@@ -109,6 +112,7 @@
   --color-page: var(--page);
   --color-price: var(--price);
   --color-cta: var(--cta);
+  --color-on-cta: var(--on-cta);
   --color-bg: var(--bg);
   --color-bg-2: var(--bg-2);
   --color-bg-3: var(--bg-3);

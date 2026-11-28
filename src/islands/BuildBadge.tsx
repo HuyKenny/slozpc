@@ -48,7 +48,7 @@ export default function BuildBadge() {
           <span class="block text-[11px] font-semibold opacity-75">Moje sestava</span>
           <span class="num block text-[14px] font-extrabold">{n ? (total != null ? formatCzk(total) : '…') : 'prázdná'}</span>
         </span>
-        {n > 0 && <span class="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-extrabold text-white">{n}</span>}
+        {n > 0 && <span class="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-extrabold text-on-cta">{n}</span>}
       </a>
     </div>
   );

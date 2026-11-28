@@ -17,7 +17,7 @@ import type { CatalogRow } from '@/types/catalog';
 import { $store, currentBuild, initStore, newBuild, setItems } from '../buildStore';
 import { loadCategory, rowOffers, toPart } from '../data';
 import { Picker } from '../Picker';
-import { I, Img, StatusChip } from '../ui';
+import { I, Img, ShopLogo, StatusChip } from '../ui';
 import { IssuesList, PlansCard } from '../build/BuildCards';
 import { BuildExtras } from '../build/BuildExtras';
 
@@ -791,11 +791,14 @@ function Summary({ build, items, rows, lines, why, flash, res, purpose, onAgain,
                   {why[it.id] && <p class="mt-1 text-[13px] text-muted">{why[it.id]}</p>}
                 </div>
                 <div class="shrink-0 text-right">
-                  <p class="num font-extrabold">{formatCzk(hit.row.p != null ? hit.row.p * it.qty : null)}</p>
+                  <p class="price text-[18px]">{formatCzk(hit.row.p != null ? hit.row.p * it.qty : null)}</p>
                   {o && (
-                    <a class="btn btn-sm mt-2" href={o[3]} rel="sponsored noopener" target="_blank">
-                      {merchantName(o[0])}
-                      <I n="external-link" size={14} />
+                    <a class="mt-2 inline-flex items-center gap-2 no-underline" href={o[3]} rel="sponsored noopener" target="_blank" title={`Do obchodu ${merchantName(o[0])}`}>
+                      <ShopLogo id={o[0]} size="sm" />
+                      <span class="btn btn-primary btn-sm">
+                        Koupit
+                        <I n="external-link" size={13} />
+                      </span>
                     </a>
                   )}
                 </div>

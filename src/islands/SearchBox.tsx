@@ -76,7 +76,7 @@ export default function SearchBox({ big = false, placeholder }: { big?: boolean;
         {big && (
           <button
             type="button"
-            class="absolute right-1.5 top-1/2 grid h-9 w-11 -translate-y-1/2 place-items-center rounded-[9px] bg-cta text-white hover:opacity-90"
+            class="absolute right-1.5 top-1/2 grid h-9 w-11 -translate-y-1/2 place-items-center rounded-[9px] bg-cta text-on-cta hover:opacity-90"
             aria-label="Hledat"
             onClick={() => (hits[0] ? go(hits[0]) : void run(q))}
           >
