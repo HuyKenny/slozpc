@@ -50,8 +50,10 @@ describe('processor class', () => {
     expect(cpuClass('Intel Core i7-13700T')?.mobile).toBe(true);
     expect(cpuClass('Ukázkový procesor X6')).toBeNull();
   });
-  it('similar = same or up to two tiers higher, never a low-power part', () => {
+  it('similar = same or higher tier (7 suffices for 9), never a low-power part', () => {
     expect(similarCpu(cpuClass('Ryzen 5 7600'), cpuClass('Ryzen 7 9700X'))).toBe(true);
+    expect(similarCpu(cpuClass('Intel Core i9-12900KF'), cpuClass('Intel Core Ultra 7 265K'))).toBe(true);
+    expect(similarCpu(cpuClass('Intel Core i9-12900KF'), cpuClass('AMD Ryzen 5 9600X'))).toBe(false);
     expect(similarCpu(cpuClass('Ryzen 7 7700'), cpuClass('Ryzen 5 7600'))).toBe(false);
     expect(similarCpu(cpuClass('Core i5-14400'), cpuClass('Core i7-13700T'))).toBe(false);
   });

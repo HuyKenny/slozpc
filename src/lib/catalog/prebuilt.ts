@@ -105,11 +105,15 @@ export function cpuClass(name: string | null | undefined): CpuClass | null {
   return null;
 }
 
-/** True when processor `b` is in the same or up to two tiers higher class than `a` (and not a low-power part when `a` is not). */
+/**
+ * True when processor `b` is at least in a comparable class to `a`: same or higher tier, where tier 7 already counts as
+ * comparable to a tier 9 (an older i9/Ryzen 9 is not a reason to drop every current i7/Ryzen 7 machine), and not a
+ * low-power part when `a` is not. Coarse, by name only; the table shows both processors.
+ */
 export function similarCpu(a: CpuClass | null, b: CpuClass | null): boolean {
   if (!a || !b) return false;
   if (b.mobile && !a.mobile) return false;
-  return b.tier >= a.tier && b.tier - a.tier <= 2;
+  return b.tier >= Math.min(a.tier, 7);
 }
 
 /** Processor `b` is clearly weaker than `a` (lower tier, or a low-power part). */

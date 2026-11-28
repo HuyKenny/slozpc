@@ -162,7 +162,7 @@ export default function FreeBuilder() {
         </ol>
         <div class="hidden lg:block">
           <p class="eyebrow px-3">Počítač</p>
-          <ol class="mt-1 grid gap-1">
+          <ol class="mt-1 grid grid-cols-1 gap-1">
             {MAIN.map((k) => (
               <li>
                 <SlotButton k={k} />
@@ -170,7 +170,7 @@ export default function FreeBuilder() {
             ))}
           </ol>
           <p class="eyebrow mt-4 px-3">Doplňky</p>
-          <ol class="mt-1 grid gap-1">
+          <ol class="mt-1 grid grid-cols-1 gap-1">
             {EXTRA_SLOTS.map((k) => (
               <li>
                 <SlotButton k={k} />

@@ -103,13 +103,15 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
       </table>
       <ul class="mt-3 grid gap-2 border-t border-line px-5 py-4">
         {cmp.matches.map((m) => (
-          <li class="flex items-center gap-3">
-            <ShopLogo id={m.s} size="sm" />
-            <span class="min-w-0 flex-1 text-[13px] leading-snug">{m.n}</span>
-            <a class="btn btn-sm shrink-0" href={m.u} rel="sponsored noopener" target="_blank">
-              <span class="num">{formatCzk(m.p)}</span>
-              <I n="external-link" size={13} />
-            </a>
+          <li class="grid gap-1.5 border-b border-line pb-2 last:border-0 last:pb-0">
+            <span class="text-[13px] leading-snug">{m.n}</span>
+            <span class="flex items-center justify-between gap-2">
+              <ShopLogo id={m.s} size="sm" />
+              <a class="btn btn-sm" href={m.u} rel="sponsored noopener" target="_blank">
+                <span class="num">{formatCzk(m.p)}</span>
+                <I n="external-link" size={13} />
+              </a>
+            </span>
           </li>
         ))}
       </ul>
