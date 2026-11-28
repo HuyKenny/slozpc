@@ -51,7 +51,7 @@ export function FilterPanel({ defs, info, st, set, locked = [], compact, childre
         <Facet def={d} info={info[d.key]!} st={st} set={set} compact={compact} />
       ))}
       {more.length > 0 && (
-        <details class="group/more border-t border-line pt-2 sm:col-span-2" open={moreActive}>
+        <details class={`group/more border-t border-line pt-2 ${compact ? 'sm:col-span-2' : ''}`} open={moreActive}>
           <summary class="flex cursor-pointer list-none items-center justify-between py-2 text-[14px] font-bold [&::-webkit-details-marker]:hidden">
             Další parametry ({more.length})
             <I n="chevron-down" size={16} class="transition-transform group-open/more:rotate-180" />
@@ -193,7 +193,7 @@ function RangeFacet({ def, info, st, set }: { def: FacetDef; info: FacetInfo; st
         </label>
       </div>
       <p class="text-[12px] text-muted">
-        {fmtN(lo)}–{fmtN(hi)}
+        Rozsah {fmtN(lo)} až {fmtN(hi)}
         {u}
         {info.missing > 0 && ` · ${info.missing} bez údaje (při omezení se skryjí)`}
       </p>
