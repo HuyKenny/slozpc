@@ -12,7 +12,11 @@
       "feedFormat": "heureka",
       "role": "specs",
       "marketplace": false,
-      "note": "Data z produktového feedu obchodu, partnerský odkaz přes AffiliatePort."
+      "note": "Data z produktového feedu obchodu, partnerský odkaz přes AffiliatePort.",
+      "logo": "/images/shops/smarty.webp",
+      "lw": 360,
+      "lh": 77,
+      "logo_src": 18188
     },
     {
       "id": "bscom",
@@ -23,7 +27,11 @@
       "feedKey": "eh_bscom",
       "feedFormat": "google",
       "role": "offers",
-      "marketplace": false
+      "marketplace": false,
+      "logo": "/images/shops/bscom.webp",
+      "lw": 292,
+      "lh": 120,
+      "logo_src": 24684
     },
     {
       "id": "shopcom",
@@ -34,7 +42,11 @@
       "feedKey": "eh_shopcom",
       "feedFormat": "google",
       "role": "offers",
-      "marketplace": false
+      "marketplace": false,
+      "logo": "/images/shops/shopcom.webp",
+      "lw": 331,
+      "lh": 120,
+      "logo_src": 18179
     },
     {
       "id": "allegro",
@@ -44,7 +56,11 @@
       "networkId": "6464420",
       "role": "offers",
       "marketplace": true,
-      "note": "Tržiště: nabídku prodává konkrétní prodejce na Allegru, ne Allegro samo."
+      "note": "Tržiště: nabídku prodává konkrétní prodejce na Allegru, ne Allegro samo.",
+      "logo": "/images/shops/allegro.webp",
+      "lw": 312,
+      "lh": 120,
+      "logo_src": 22533
     }
   ]
 }

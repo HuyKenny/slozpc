@@ -5,6 +5,8 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import ProductList from '@/components/products/ProductList.astro';
 import PriceChart from '@/components/charts/PriceChart.astro';
 import Icon from '@/components/ui/Icon.astro';
+import ShopLogo from '@/components/ui/ShopLogo.astro';
+import { notWorse, sameKind, specDiff } from '@/lib/recommendation/alternatives';
 import ProductActions from '@/islands/ProductActions';
 import CategoryBrowser from '@/islands/CategoryBrowser';
 import { CAT } from '@/lib/catalog/categories';
@@ -38,6 +40,8 @@ let rows: Array<[string, string]> = [];
 let hist = historyOf('');
 let compat: ReturnType<typeof compatibleWith> = [];
 let alts: Product[] = [];
+let altDown: { p: Product; delta: number; diffs: string[] } | null = null;
+let altUp: { p: Product; delta: number; diffs: string[] } | null = null;
 if (props.kind === 'product') {
   const p = (product = props.product);
   const low = p.offers[0]?.price;
@@ -45,6 +49,15 @@ if (props.kind === 'product') {
   hist = historyOf(p.id);
   compat = compatibleWith(p, products());
   alts = alternatives(p, products());
+  const low0 = p.offers[0]?.price ?? 0;
+  const asC = (x: Product) => ({ id: x.id, cat: x.cat, n: x.name, b: x.brand, p: x.offers[0]?.price ?? 0, sp: x.specs });
+  const me = asC(p);
+  const near = products()
+    .filter((x) => x.cat === p.cat && x.id !== p.id && x.offers.length && sameKind(me, asC(x)))
+    .map((x) => ({ p: x, up: notWorse(me, asC(x)), delta: x.offers[0]!.price - low0, diffs: specDiff(p.cat, p.specs, x.specs) }))
+    .filter((x) => x.diffs.length > 0 && Math.abs(x.delta) >= Math.max(10000, low0 * 0.03) && Math.abs(x.delta) <= low0 * 0.6);
+  altDown = near.filter((x) => x.delta < 0).sort((a, b) => b.delta - a.delta)[0] ?? null;
+  altUp = near.filter((x) => x.delta > 0 && x.up).sort((a, b) => a.delta - b.delta)[0] ?? null;
   title = `${p.name}${low ? ` od ${formatCzk(low)}` : ''}`;
   description = clip(
     `${p.name}: ${rows
@@ -110,13 +123,13 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
   {
     product && (
       <article class="wrap mt-4">
-        <div class="grid gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-          <div class="card grid aspect-square place-items-center overflow-hidden bg-white p-6">
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+          <div class="card grid aspect-square place-items-center overflow-hidden bg-white p-8">
             {product.img ? (
               <img
                 src={imgAt(product.img, 600)}
                 srcset={`${imgAt(product.img, 300)} 300w, ${imgAt(product.img, 600)} 600w`}
-                sizes="(min-width: 1024px) 420px, 92vw"
+                sizes="(min-width: 1024px) 460px, 92vw"
                 alt={product.name}
                 width="600"
                 height="600"
@@ -125,94 +138,132 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 class="h-full w-full object-contain"
               />
             ) : (
-              <span class="text-muted">Fotografie není k dispozici</span>
+              <img src={`/images/categories/${product.cat}.webp`} alt="" width="240" height="240" class="h-40 w-40 opacity-70" />
             )}
           </div>
           <div class="min-w-0">
-            <p class="eyebrow">{cat.one}</p>
-            <h1 class="mt-1 text-[26px] font-semibold sm:text-[30px]">{product.name}</h1>
-            <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
-              <div class="flex gap-1">
-                <dt>Výrobce:</dt>
-                <dd class="text-ink-2">{product.brand ?? NA}</dd>
-              </div>
-              {product.eans[0] && (
-                <div class="flex gap-1">
-                  <dt>EAN:</dt>
-                  <dd class="num text-ink-2">{product.eans.join(', ')}</dd>
-                </div>
-              )}
-            </dl>
-            <div class="mt-5 card p-4">
+            <a href={`/komponenty/${cat.slug}/`} class="chip no-underline hover:underline">
+              {cat.one}
+            </a>
+            <h1 class="mt-2 text-[28px] leading-tight sm:text-[34px]">{product.name}</h1>
+            <p class="mt-2 text-[14px] text-muted">
+              {product.brand ?? ''}
+              {product.eans[0] && <span class="num"> · EAN {product.eans[0]}</span>}
+            </p>
+            <ul class="mt-4 grid gap-1.5 text-[15px]">
+              {rows
+                .filter(([, v]) => v !== NA)
+                .slice(0, 5)
+                .map(([l, v]) => (
+                  <li class="flex gap-2">
+                    <Icon name="check" size={16} class="mt-1 text-accent" />
+                    <span>
+                      <span class="text-muted">{l}:</span> <strong>{v}</strong>
+                    </span>
+                  </li>
+                ))}
+            </ul>
+            <a href="#parametry" class="link mt-2 inline-block text-[14px]">
+              Všechny parametry
+            </a>
+
+            <div class="card mt-5 bg-bg-2 p-5">
               {product.offers.length ? (
                 <>
-                  <p class="eyebrow">Nejnižší cena</p>
-                  <p class="num mt-1 text-[32px] font-semibold leading-none">{formatCzk(product.offers[0]!.price)}</p>
-                  <p class="mt-1 text-[13px] text-muted">
-                    {merchantName(product.offers[0]!.shop)} · ceny ověřeny {czDate(product.offers[0]!.seen)}
+                  <p class="flex flex-wrap items-baseline gap-x-2">
+                    <span class="num text-[34px] font-extrabold leading-none">{formatCzk(product.offers[0]!.price)}</span>
+                    {product.offers.length > 1 && <span class="num text-[15px] text-muted">až {formatCzk(product.offers[product.offers.length - 1]!.price)}</span>}
                   </p>
-                  <a href={product.offers[0]!.url} rel="sponsored noopener" target="_blank" class="btn btn-primary mt-4">
-                    Přejít do obchodu {merchantName(product.offers[0]!.shop)}
-                    <Icon name="external-link" size={16} />
-                  </a>
+                  <p class="mt-1 text-[14px] text-ink-2">
+                    {shopCount(product) > 1 ? `Porovnáváme ${shopCount(product)} obchody` : `Nabídka obchodu ${merchantName(product.offers[0]!.shop)}`} · ověřeno {czDate(product.offers[0]!.seen)}
+                  </p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    {product.offers.length > 1 ? (
+                      <a href="#nabidky" class="btn btn-primary">
+                        Porovnat ceny ({product.offers.length})
+                      </a>
+                    ) : (
+                      <a href={product.offers[0]!.url} rel="sponsored noopener" target="_blank" class="btn btn-primary">
+                        Do obchodu {merchantName(product.offers[0]!.shop)}
+                        <Icon name="external-link" size={16} />
+                      </a>
+                    )}
+                  </div>
                 </>
               ) : (
-                <p class="text-[14px]">Produkt momentálně žádný zapojený obchod nenabízí.</p>
+                <p class="text-[15px]">Produkt momentálně žádný zapojený obchod nenabízí.</p>
               )}
-            </div>
-            <div class="mt-4">
-              <ProductActions client:visible id={product.id} cat={product.cat} />
+              <div class="mt-4 border-t border-line pt-4">
+                <ProductActions client:visible id={product.id} cat={product.cat} />
+              </div>
             </div>
           </div>
         </div>
 
-        <section class="mt-10" aria-labelledby="offers-h">
-          <h2 id="offers-h" class="text-[20px] font-semibold">
-            Nabídky obchodů
+        <section id="nabidky" class="mt-12 scroll-mt-20" aria-labelledby="offers-h">
+          <h2 id="offers-h" class="text-[24px]">
+            Nabídky obchodů <span class="text-muted">({product.offers.length})</span>
           </h2>
-          <div class="mt-3 overflow-x-auto card">
-            <table class="tbl">
-              <thead>
-                <tr>
-                  <th>Obchod</th>
-                  <th>Cena</th>
-                  <th>Dostupnost</th>
-                  <th>Doprava</th>
-                  <th>Ověřeno</th>
-                  <th>
-                    <span class="sr-only">Odkaz</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {product.offers.map((o) => (
-                  <tr>
-                    <td>
-                      <span class="font-medium">{merchantName(o.shop)}</span>
-                      {MERCHANT[o.shop]?.marketplace && <span class="block text-[12px] text-muted">tržiště, prodává třetí strana</span>}
-                    </td>
-                    <td class="num font-semibold">{formatCzk(o.price)}</td>
-                    <td class="text-[13px]">{o.dispatchDays == null ? 'neuvedeno' : o.dispatchDays === 0 ? 'skladem' : `do ${o.dispatchDays} dnů`}</td>
-                    <td class="text-[13px] text-muted">{o.shipping == null ? 'neuvedena' : o.shipping === 0 ? 'zdarma' : `od ${formatCzk(o.shipping)}`}</td>
-                    <td class="text-[13px] text-muted">{czDate(o.seen)}</td>
-                    <td class="text-right">
-                      <a href={o.url} rel="sponsored noopener" target="_blank" class="btn btn-sm">
-                        Přejít do obchodu
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p class="mt-2 text-[12px] text-muted">
+          <ul class="mt-4 grid gap-3">
+            {product.offers.map((o, i) => (
+              <li class="card grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+                <ShopLogo id={o.shop} size="lg" />
+                <div class="min-w-0">
+                  <p class="flex flex-wrap items-center gap-2 font-bold">
+                    {merchantName(o.shop)}
+                    {i === 0 && product.offers.length > 1 && <span class="tag-sun">Nejlevnější</span>}
+                  </p>
+                  <p class="mt-0.5 line-clamp-1 text-[13px] text-muted">{o.title}</p>
+                  <p class="mt-1 flex flex-wrap gap-x-3 text-[13px]">
+                    <span class:list={[o.dispatchDays === 0 ? 'font-bold text-ok' : 'text-ink-2']}>{o.dispatchDays == null ? 'Dostupnost neuvedena' : o.dispatchDays === 0 ? 'Skladem' : `Do ${o.dispatchDays} dnů`}</span>
+                    <span class="text-muted">Doprava {o.shipping == null ? 'neuvedena' : o.shipping === 0 ? 'zdarma' : `od ${formatCzk(o.shipping)}`}</span>
+                    {MERCHANT[o.shop]?.marketplace && <span class="text-muted">Tržiště, prodává třetí strana</span>}
+                  </p>
+                </div>
+                <p class="num text-[22px] font-extrabold sm:text-right">{formatCzk(o.price)}</p>
+                <a href={o.url} rel="sponsored noopener" target="_blank" class:list={['btn', i === 0 ? 'btn-primary' : '']}>
+                  Do obchodu
+                  <Icon name="external-link" size={15} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-3 text-[12.5px] text-muted">
             Řazeno podle ceny. {AFFILIATE_NOTE} Cena a dostupnost platí v obchodě v okamžiku nákupu. <a class="link" href="/metodika-cen/">Jak porovnáváme ceny</a>
           </p>
         </section>
 
-        <div class="mt-10 grid gap-10 lg:grid-cols-2">
-          <section aria-labelledby="spec-h">
-            <h2 id="spec-h" class="text-[20px] font-semibold">
+        {(altDown || altUp) && (
+          <section class="mt-12" aria-labelledby="alt2-h">
+            <h2 id="alt2-h" class="text-[24px]">
+              Levnější a lepší varianta
+            </h2>
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+              {[altDown, altUp].map((x, i) =>
+                x ? (
+                  <a href={productUrl(x.p)} class="card card-hover flex gap-4 p-4 no-underline">
+                    {x.p.img && <img src={imgAt(x.p.img, 100)} alt="" width="80" height="80" loading="lazy" referrerpolicy="no-referrer" class="h-20 w-20 shrink-0 rounded-xl bg-white object-contain" />}
+                    <div class="min-w-0">
+                      <p class:list={['text-[13px] font-extrabold', i === 0 ? 'text-ok' : 'text-accent-ink']}>
+                        {i === 0 ? `Ušetříte ${formatCzk(-x.delta)}` : `Za +${formatCzk(x.delta)}`}
+                      </p>
+                      <p class="line-clamp-2 font-bold leading-snug">{x.p.name}</p>
+                      <ul class="mt-2 flex flex-wrap gap-1">
+                        {x.diffs.map((d) => (
+                          <li class="chip !text-[11.5px]">{d}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </a>
+                ) : null,
+              )}
+            </div>
+          </section>
+        )}
+
+        <div class="mt-12 grid gap-10 lg:grid-cols-2">
+          <section id="parametry" class="scroll-mt-20" aria-labelledby="spec-h">
+            <h2 id="spec-h" class="text-[24px]">
               Technické parametry
             </h2>
             {rows.length > 0 && (
@@ -220,10 +271,10 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 <tbody>
                   {rows.map(([l, v]) => (
                     <tr>
-                      <th scope="row" class="w-[45%] !text-[13px] !font-normal">
+                      <th scope="row" class="w-[45%] !text-[14px] !font-normal">
                         {l}
                       </th>
-                      <td class:list={['text-[14px]', v === NA && 'text-muted']}>{v}</td>
+                      <td class:list={['text-[14.5px] font-semibold', v === NA && 'font-normal text-muted']}>{v}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -231,7 +282,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             )}
             {product.params.length > 0 && (
               <details class="mt-3 text-[14px]">
-                <summary class="cursor-pointer text-muted">Všechny parametry od obchodu ({product.params.length})</summary>
+                <summary class="cursor-pointer font-bold text-accent-ink">Všechny parametry od obchodu ({product.params.length})</summary>
                 <table class="tbl mt-2">
                   <tbody>
                     {product.params.map(([k, v]) => (
@@ -246,7 +297,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 </table>
               </details>
             )}
-            <p class="mt-2 text-[12px] text-muted">
+            <p class="mt-2 text-[12.5px] text-muted">
               Zdroj: parametry z produktového feedu obchodu {merchantName(product.offers.find((o) => MERCHANT[o.shop]?.role === 'specs')?.shop ?? product.offers[0]?.shop ?? '')}
               {product.specSrc.boardPowerW && (
                 <>
@@ -261,7 +312,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
           </section>
 
           <section aria-labelledby="hist-h">
-            <h2 id="hist-h" class="text-[20px] font-semibold">
+            <h2 id="hist-h" class="text-[24px]">
               Historie ceny
             </h2>
             {hist.length ? (
@@ -269,23 +320,23 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 <dl class="mt-3 grid grid-cols-3 gap-3 text-[13px]">
                   <div class="card p-3">
                     <dt class="text-muted">Aktuálně</dt>
-                    <dd class="num text-[16px] font-semibold">{formatCzk(product.offers[0]?.price)}</dd>
+                    <dd class="num text-[17px] font-extrabold">{formatCzk(product.offers[0]?.price)}</dd>
                   </div>
                   <div class="card p-3">
                     <dt class="text-muted">Nejnižší</dt>
-                    <dd class="num text-[16px] font-semibold">{formatCzk(histLow)}</dd>
+                    <dd class="num text-[17px] font-extrabold">{formatCzk(histLow)}</dd>
                   </div>
                   <div class="card p-3">
                     <dt class="text-muted">Nejvyšší</dt>
-                    <dd class="num text-[16px] font-semibold">{formatCzk(histHigh)}</dd>
+                    <dd class="num text-[17px] font-extrabold">{formatCzk(histHigh)}</dd>
                   </div>
                 </dl>
                 {daysTracked >= 2 ? (
-                  <div class="mt-3 card p-3">
+                  <div class="card mt-3 p-3">
                     <PriceChart points={hist} days={daysTracked >= 90 ? 90 : 30} today={today} />
                   </div>
                 ) : null}
-                <p class="mt-2 text-[12px] text-muted">Nejnižší cena ze zapojených obchodů jednou denně. Sledujeme od {czDate(hist[0]![0])}.</p>
+                <p class="mt-2 text-[12.5px] text-muted">Nejnižší cena ze zapojených obchodů jednou denně. Sledujeme od {czDate(hist[0]![0])}.</p>
               </>
             ) : (
               <p class="mt-3 text-[14px] text-muted">Cenu začínáme sledovat. Graf se objeví, jakmile budou k dispozici skutečná data z více dnů.</p>
@@ -294,28 +345,26 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
         </div>
 
         {compat.length > 0 && (
-          <section class="mt-10" aria-labelledby="compat-h">
-            <h2 id="compat-h" class="text-[20px] font-semibold">
+          <section class="mt-12" aria-labelledby="compat-h">
+            <h2 id="compat-h" class="text-[24px]">
               Kompatibilní komponenty
             </h2>
-            <p class="mt-1 text-[13px] text-muted">Nejlevnější díly, u kterých kontrola podle dostupných parametrů nenašla konflikt ani chybějící údaj.</p>
-            <div class="mt-3 grid gap-6 lg:grid-cols-2">
-              {compat.map((g) => (
-                <div>
-                  <h3 class="mb-2 text-[15px] font-medium">{CAT[g.cat].name}</h3>
-                  <ProductList items={g.items} />
-                </div>
-              ))}
-            </div>
+            <p class="mt-1 text-[14px] text-muted">Nejlevnější díly, u kterých kontrola podle parametrů nenašla konflikt ani chybějící údaj.</p>
+            {compat.map((g) => (
+              <div class="mt-5">
+                <h3 class="mb-3 text-[17px]">{CAT[g.cat].name}</h3>
+                <ProductList items={g.items.slice(0, 4)} />
+              </div>
+            ))}
           </section>
         )}
 
         {alts.length > 0 && (
-          <section class="mt-10" aria-labelledby="alt-h">
-            <h2 id="alt-h" class="text-[20px] font-semibold">
-              Alternativy v podobné ceně
+          <section class="mt-12" aria-labelledby="alt-h">
+            <h2 id="alt-h" class="text-[24px]">
+              Podobné v podobné ceně
             </h2>
-            <div class="mt-3">
+            <div class="mt-4">
               <ProductList items={alts} />
             </div>
           </section>

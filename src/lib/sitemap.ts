@@ -22,6 +22,8 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     '/porovnani/',
     '/historie-cen/',
     '/nastroje/',
+    '/navod/jak-slozit-pc/',
+    '/konfigurator/expert/',
     '/nastroje/kalkulacka-zdroje/',
     '/nastroje/kalkulacka-spotreby/',
     '/poradna/',

@@ -4,27 +4,30 @@ import Icon from '@/components/ui/Icon.astro';
 import SearchBox from '@/islands/SearchBox';
 
 export const NAV = [
-  { href: '/konfigurator/', label: 'Sestavit PC' },
   { href: '/komponenty/', label: 'Komponenty' },
-  { href: '/sestavy/', label: 'Doporučené sestavy' },
+  { href: '/sestavy/', label: 'Sestavy' },
+  { href: '/navod/jak-slozit-pc/', label: 'Jak složit PC' },
   { href: '/porovnani/', label: 'Porovnání' },
   { href: '/historie-cen/', label: 'Historie cen' },
-  { href: '/nastroje/', label: 'Nástroje' },
   { href: '/poradna/', label: 'Poradna' },
 ];
 const path = Astro.url.pathname;
 const active = (href: string) => path === href || (href !== '/' && path.startsWith(href));
 ---
 
-<header data-site class="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-[6px]">
-  <div class="wrap flex h-14 items-center gap-4">
+<header data-site class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
+  <div class="wrap flex h-16 items-center gap-5">
     <a href="/" class="shrink-0 no-underline" aria-label="SložPC – úvod"><Logo /></a>
-    <nav aria-label="Hlavní navigace" class="hidden lg:block">
-      <ul class="flex items-center gap-0.5 text-[14px]">
+    <nav aria-label="Hlavní navigace" class="hidden xl:block">
+      <ul class="flex items-center gap-1 text-[15px] font-semibold">
         {
-          NAV.slice(1).map((n) => (
+          NAV.map((n) => (
             <li>
-              <a href={n.href} class:list={['rounded-md px-2.5 py-1.5 no-underline hover:bg-bg-3', active(n.href) ? 'text-ink font-medium' : 'text-ink-2']} aria-current={active(n.href) ? 'page' : undefined}>
+              <a
+                href={n.href}
+                class:list={['rounded-full px-3 py-2 no-underline transition-colors hover:bg-bg-3', active(n.href) ? 'bg-accent-soft text-accent-ink' : 'text-ink-2']}
+                aria-current={active(n.href) ? 'page' : undefined}
+              >
                 {n.label}
               </a>
             </li>
@@ -33,20 +36,21 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-2">
-      <div class="hidden md:block w-[260px]"><SearchBox client:idle /></div>
+      <div class="hidden w-[240px] md:block"><SearchBox client:idle /></div>
       <a href="/konfigurator/" class="btn btn-primary btn-sm hidden sm:inline-flex"><Icon name="plus" size={16} />Sestavit PC</a>
-      <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Přepnout světlý a tmavý režim" title="Světlý / tmavý režim">
+      <button type="button" class="btn btn-ghost btn-sm !px-2" data-theme-toggle aria-label="Přepnout světlý a tmavý režim" title="Světlý / tmavý režim">
         <span class="theme-moon"><Icon name="moon" size={18} /></span><span class="theme-sun" hidden><Icon name="sun" size={18} /></span>
       </button>
-      <details class="relative lg:hidden" data-menu>
-        <summary class="btn btn-ghost btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={20} /></summary>
-        <div class="absolute right-0 mt-2 w-[min(88vw,320px)] card p-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+      <details class="relative xl:hidden" data-menu>
+        <summary class="btn btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={18} /> Menu</summary>
+        <div class="card absolute right-0 mt-2 w-[min(90vw,340px)] p-3">
           <div class="mb-3 md:hidden"><SearchBox client:idle /></div>
-          <ul class="grid gap-0.5 text-[15px]">
+          <a href="/konfigurator/" class="btn btn-primary mb-2 w-full sm:hidden"><Icon name="plus" size={16} />Sestavit PC</a>
+          <ul class="grid gap-0.5 text-[16px] font-semibold">
             {
               NAV.map((n) => (
                 <li>
-                  <a href={n.href} class:list={['block rounded-md px-3 py-2 no-underline hover:bg-bg-3', active(n.href) && 'font-medium']}>
+                  <a href={n.href} class:list={['block rounded-xl px-3 py-2.5 no-underline hover:bg-bg-3', active(n.href) && 'bg-accent-soft text-accent-ink']}>
                     {n.label}
                   </a>
                 </li>
@@ -86,7 +90,6 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
     }
     apply(next);
   });
-  // Close the mobile menu on outside click / Escape.
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
   document.addEventListener('click', (e) => {
     if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;

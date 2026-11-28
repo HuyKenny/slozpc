@@ -4,7 +4,11 @@ import type { Merchant } from '@/types/catalog';
 export interface MerchantInfo extends Merchant {
   imgDomain?: string;
   note?: string;
+  logo?: string;
+  lw?: number;
+  lh?: number;
 }
 export const MERCHANTS: MerchantInfo[] = shops.merchants as MerchantInfo[];
 export const MERCHANT: Record<string, MerchantInfo> = Object.fromEntries(MERCHANTS.map((m) => [m.id, m]));
 export const merchantName = (id: string) => MERCHANT[id]?.name ?? id;
+export const merchantLogo = (id: string) => MERCHANT[id]?.logo ?? null;

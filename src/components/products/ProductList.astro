@@ -1,48 +1,59 @@
 ---
-// Server-rendered product list (first page) — what crawlers and no-JS visitors see. The CategoryBrowser island replaces it.
-import { CAT } from '@/lib/catalog/categories';
-import { specSummary } from '@/lib/catalog/specLabels';
+// Server-rendered product grid (first page) — what crawlers and no-JS visitors see. The CategoryBrowser island replaces it.
+import ShopLogo from '@/components/ui/ShopLogo.astro';
+import { specRows, NA } from '@/lib/catalog/specLabels';
 import { imgAt } from '@/lib/catalog/images';
 import { formatCzk } from '@/lib/pricing';
-import { merchantName } from '@/lib/merchants';
 import { productUrl, shopCount } from '@/lib/data';
 import type { Product } from '@/types/catalog';
 interface Props {
   items: Product[];
   id?: string;
+  cols?: 'grid' | 'compact';
 }
-const { items, id } = Astro.props;
+const { items, id, cols = 'grid' } = Astro.props;
+const chips = (p: Product) =>
+  specRows(p.cat, p.specs)
+    .filter(([, v]) => v !== NA)
+    .slice(0, 3)
+    .map(([, v]) => v);
 ---
 
-<div class="card overflow-hidden" id={id}>
-  <ul>
-    {
-      items.map((p) => (
-        <li class="grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-line px-3 py-3 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:px-4">
-          {p.img ? (
-            <img src={imgAt(p.img, 100)} alt="" width="64" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-16 w-16 rounded-md border border-line bg-white object-contain" />
-          ) : (
-            <span class="h-16 w-16 rounded-md border border-line bg-bg-2" />
-          )}
-          <div class="min-w-0">
-            <a href={productUrl(p)} class="text-[15px] font-medium leading-snug text-ink hover:underline">
-              {p.name}
-            </a>
-            <p class="mt-0.5 text-[13px] text-muted">{specSummary(p.cat, p.specs)}</p>
-            <p class="mt-0.5 text-[12px] text-muted">
-              {p.offers[0] ? merchantName(p.offers[0].shop) : 'bez nabídky'}
-              {shopCount(p) > 1 && ` a ${shopCount(p) - 1} další`}
-            </p>
+<ul id={id} class:list={['grid gap-4', cols === 'grid' ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3']}>
+  {
+    items.map((p) => {
+      const shops = [...new Set(p.offers.map((o) => o.shop))];
+      return (
+        <li class="card card-hover relative flex flex-col p-3 sm:p-4">
+          <div class="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white p-2">
+            {p.img ? (
+              <img src={imgAt(p.img, 300)} alt="" width="300" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain" />
+            ) : (
+              <span class="text-[12px] text-muted">bez fotky</span>
+            )}
           </div>
-          <div class="col-span-2 sm:col-span-1 sm:text-right">
-            <span class="num text-[16px] font-semibold">
-              {shopCount(p) > 1 ? 'od ' : ''}
+          <a href={productUrl(p)} class="mt-3 line-clamp-2 text-[14.5px] font-bold leading-snug text-ink no-underline after:absolute after:inset-0 hover:underline">
+            {p.name}
+          </a>
+          <ul class="mt-2 flex flex-wrap gap-1">
+            {chips(p).map((c) => (
+              <li class="chip !text-[11.5px]">{c}</li>
+            ))}
+          </ul>
+          <div class="mt-auto pt-3">
+            <p class="num text-[19px] font-extrabold leading-tight">
+              {shopCount(p) > 1 && <span class="text-[13px] font-semibold text-muted">od </span>}
               {formatCzk(p.offers[0]?.price)}
-            </span>
-            <span class="sr-only">{CAT[p.cat].one}</span>
+            </p>
+            <div class="mt-2 flex items-center gap-1.5">
+              {shops.slice(0, 3).map((s) => (
+                <ShopLogo id={s} size="sm" />
+              ))}
+              {shops.length > 1 && <span class="text-[12px] text-muted">{shops.length} obchody</span>}
+            </div>
           </div>
         </li>
-      ))
-    }
-  </ul>
-</div>
+      );
+    })
+  }
+</ul>

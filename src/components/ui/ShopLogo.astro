@@ -1,0 +1,15 @@
+---
+// Shop logo in a fixed-size white tile, so logos of different shapes look equally heavy (Heureka-like offer rows).
+import { MERCHANT } from '@/lib/merchants';
+interface Props {
+  id: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+const { id, size = 'md' } = Astro.props;
+const m = MERCHANT[id];
+const box = { sm: 'h-7 w-16', md: 'h-10 w-24', lg: 'h-14 w-32' }[size];
+---
+
+<span class={`inline-grid shrink-0 place-items-center rounded-lg border border-line bg-white px-2 ${box}`}>
+  {m?.logo ? <img src={m.logo} alt={m.name} width={m.lw} height={m.lh} loading="lazy" class="max-h-[70%] max-w-full object-contain" /> : <span class="text-[12px] font-bold text-[#17201b]">{m?.name ?? id}</span>}
+</span>

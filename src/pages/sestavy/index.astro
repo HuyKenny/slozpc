@@ -1,7 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
-import BudgetWizard from '@/islands/BudgetWizard';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
 import { catalog } from '@/lib/data';
@@ -20,19 +19,25 @@ const ok = presetResults().filter((x) => x.result.ok);
       {
         ok.map(({ preset, result }) => (
           <li>
-            <a href={`/sestavy/${preset.slug}/`} class="card flex h-full flex-col p-4 no-underline hover:border-line-2">
-              <span class="font-medium">{preset.name}</span>
+            <a href={`/sestavy/${preset.slug}/`} class="card card-hover flex h-full flex-col p-5 no-underline">
+              <img src={`/images/purposes/${preset.req.purpose === 'gaming' ? 'gaming' : preset.req.purpose === 'office' ? 'office' : preset.req.purpose === 'study' ? 'study' : preset.req.purpose === 'video' ? 'video' : preset.req.purpose === 'dev' ? 'dev' : '3d'}.webp`} alt="" width="64" height="64" loading="lazy" class="h-16 w-16" />
+              <span class="mt-3 text-[17px] font-extrabold">{preset.name}</span>
               <span class="mt-1 text-[13px] text-muted">{preset.lead}</span>
-              <span class="num mt-auto pt-3 text-[18px] font-semibold">{formatCzk(result.total)}</span>
+              <span class="num mt-auto pt-3 text-[22px] font-extrabold">{formatCzk(result.total)}</span>
             </a>
           </li>
         ))
       }
     </ul>
     <section class="mt-14" aria-labelledby="wiz-h">
-      <h2 id="wiz-h" class="text-[22px] font-semibold">Navrhni mi počítač</h2>
-      <p class="mt-1 mb-4 max-w-[72ch] text-ink-2">Zadejte rozpočet a k čemu počítač potřebujete. Návrh složí pravidla nad aktuálními nabídkami a u každé komponenty vysvětlí, proč ji vybrala.</p>
-      <BudgetWizard client:visible />
+      <div class="card flex flex-wrap items-center gap-5 bg-accent-soft p-6">
+        <img src="/images/purposes/gaming.webp" alt="" width="96" height="96" class="h-20 w-20" />
+        <div class="min-w-0 flex-1">
+          <h2 id="wiz-h" class="text-[24px]">Navrhneme sestavu přímo pro vás</h2>
+          <p class="mt-1 max-w-[60ch] text-ink-2">Řekněte, na co počítač potřebujete a kolik chcete utratit. Průvodce navrhne sestavu a provede vás každou komponentou.</p>
+        </div>
+        <a class="btn btn-primary" href="/konfigurator/">Spustit průvodce</a>
+      </div>
     </section>
   </div>
 </Base>

@@ -31,12 +31,15 @@ const jsonld = [
 <Base title={title} description={description} jsonld={jsonld} noindex={items.length < 5}>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: c.name, href: `/komponenty/${c.slug}/` }]} />
-    <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 class="text-[28px] font-semibold">{c.name}</h1>
-        <p class="mt-1 max-w-[70ch] text-ink-2">{c.intro}</p>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <img src={`/images/categories/${c.key}.webp`} alt="" width="80" height="80" class="h-16 w-16 rounded-2xl bg-white p-1 shadow sm:h-20 sm:w-20" />
+        <div>
+          <h1 class="text-[30px] sm:text-[36px]">{c.name}</h1>
+          <p class="mt-1 max-w-[70ch] text-ink-2">{c.intro}</p>
+        </div>
       </div>
-      <a class="btn" href={`/konfigurator/?vybrat=${c.slot}`}>Vybrat v konfigurátoru</a>
+      <a class="btn" href={`/konfigurator/expert/?vybrat=${c.slot}`}>Vybrat v konfigurátoru</a>
     </div>
     {
       facets.length > 0 && (
@@ -58,7 +61,7 @@ const jsonld = [
         items.length ? (
           <>
             <CategoryBrowser client:idle cat={c.key} />
-            <ProductList id="ssr-list" items={items.slice(0, 30)} />
+            <ProductList id="ssr-list" items={items.slice(0, 24)} />
           </>
         ) : (
           <div class="card p-8 text-center text-muted">V této kategorii zatím nemáme nabídky zapojených obchodů.</div>

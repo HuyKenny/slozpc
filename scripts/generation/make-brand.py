@@ -18,19 +18,20 @@ from fontTools.varLib import instancer
 
 APP = Path(__file__).resolve().parents[2]
 PUB = APP / "public"
-FONTS = APP / "node_modules/@fontsource-variable/geist/files"
-INK, ACCENT, WHITE, DARK_BG, DARK_INK = "#111827", "#2563EB", "#FFFFFF", "#0B0F17", "#E6EBF2"
+FONTS = APP / "node_modules/@fontsource-variable/plus-jakarta-sans/files"
+INK, ACCENT, WHITE, DARK_BG, DARK_INK = "#17201B", "#0FA968", "#FFFFFF", "#0E1411", "#E8EFE9"
+SUN = "#FFD23F"
 
 
 def font(name):
-    f = instancer.instantiateVariableFont(TTFont(FONTS / name), {"wght": 640})
+    f = instancer.instantiateVariableFont(TTFont(FONTS / name), {"wght": 800})
     buf = io.BytesIO()
     f.save(buf)
     buf.seek(0)
     return TTFont(buf)
 
 
-LAT, EXT = font("geist-latin-wght-normal.woff2"), font("geist-latin-ext-wght-normal.woff2")
+LAT, EXT = font("plus-jakarta-sans-latin-wght-normal.woff2"), font("plus-jakarta-sans-latin-ext-wght-normal.woff2")
 
 
 def glyph(ch):
@@ -57,11 +58,18 @@ def word(text, size, tracking=-0.03):
     return parts, x - tracking * size
 
 
-def symbol(x, y, size, ink, accent, stroke=True):
+def symbol(x, y, size, ink, accent, sun=SUN, stroke=True):
+    """Processor with a check mark (see src/components/layout/Logo.astro)."""
     k = size / 32
-    r = lambda a, b, w, h, rx, fill: f'<rect x="{x + a * k:.2f}" y="{y + b * k:.2f}" width="{w * k:.2f}" height="{h * k:.2f}" rx="{rx * k:.2f}" fill="{fill}"/>'
-    frame = f'<rect x="{x + 1.75 * k:.2f}" y="{y + 1.75 * k:.2f}" width="{28.5 * k:.2f}" height="{28.5 * k:.2f}" rx="{6.5 * k:.2f}" fill="none" stroke="{ink}" stroke-width="{2.5 * k:.2f}"/>'
-    return frame + r(7.5, 7.5, 7.5, 7.5, 1.5, ink) + r(17, 7.5, 7.5, 7.5, 1.5, ink) + r(7.5, 17, 7.5, 7.5, 1.5, ink) + r(17, 17, 7.5, 7.5, 1.5, accent)
+    R = lambda a, b, w, h, rx, fill: f'<rect x="{x + a * k:.2f}" y="{y + b * k:.2f}" width="{w * k:.2f}" height="{h * k:.2f}" rx="{rx * k:.2f}" fill="{fill}"/>'
+    out = ""
+    for p in (10, 14.7, 19.4):
+        out += R(p, 2, 2.6, 5, 1.2, ink) + R(p, 25, 2.6, 5, 1.2, ink) + R(2, p, 5, 2.6, 1.2, ink) + R(25, p, 5, 2.6, 1.2, ink)
+    out += R(5.5, 5.5, 21, 21, 6, ink) + R(9, 9, 14, 14, 3.5, accent)
+    pts = [(12.2, 16.4), (14.8, 19.0), (19.9, 13.4)]
+    d = "M" + " L".join(f"{x + px * k:.2f} {y + py * k:.2f}" for px, py in pts)
+    out += f'<path d="{d}" fill="none" stroke="{sun}" stroke-width="{2.8 * k:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
+    return out
 
 
 def horizontal(ink, accent, bg=None):
@@ -104,7 +112,7 @@ def main():
     (PUB / "icons").mkdir(parents=True, exist_ok=True)
     (PUB / "images/social").mkdir(parents=True, exist_ok=True)
     (PUB / "brand/logo.svg").write_text(horizontal(INK, ACCENT))
-    (PUB / "brand/logo-dark.svg").write_text(horizontal(DARK_INK, "#6EA2FF"))
+    (PUB / "brand/logo-dark.svg").write_text(horizontal(DARK_INK, "#3DDC97"))
     (PUB / "brand/logo-mono.svg").write_text(horizontal(INK, INK))
     (PUB / "brand/logo-mono-white.svg").write_text(horizontal(WHITE, WHITE))
     (PUB / "brand/app-icon.svg").write_text(square_icon(WHITE, INK, ACCENT))
@@ -113,18 +121,21 @@ def main():
         svg = icon.replace('width="512" height="512"', f'width="{px}" height="{px}"')
         render_png(svg, PUB / "icons" / name, px, px)
     # OG image 1200×630: logo, claim, optional Canva illustration on the right.
-    hero = PUB / "images/social/hero.webp"
-    hero_tag = f'<img src="{hero.as_uri()}" style="position:absolute;right:56px;top:18px;height:594px;width:auto">' if hero.exists() else ""
+    tiles = ["gpu", "cpu", "motherboard", "ram", "case", "ssd"]
+    rot = [-4, 3, -2, 2, -3, 4]
+    hero_tag = '<div style="position:absolute;right:64px;top:80px;display:grid;grid-template-columns:repeat(3,150px);gap:18px">' + "".join(
+        f'<div style="background:#fff;border:1px solid #e6e9e3;border-radius:22px;box-shadow:0 6px 16px rgba(23,32,27,.08);padding:14px;transform:rotate({rot[i]}deg)"><img src="{(PUB / "images/categories" / (t + ".webp")).as_uri()}" style="width:122px;height:122px"></div>'
+        for i, t in enumerate(tiles)) + "</div>"
     html = f"""<html><head><style>
-      @font-face {{ font-family: G; src: url('{(FONTS / "geist-latin-wght-normal.woff2").as_uri()}'); }}
-      @font-face {{ font-family: G; src: url('{(FONTS / "geist-latin-ext-wght-normal.woff2").as_uri()}'); unicode-range: U+0100-024F; }}
+      @font-face {{ font-family: G; src: url('{(FONTS / "plus-jakarta-sans-latin-wght-normal.woff2").as_uri()}'); }}
+      @font-face {{ font-family: G; src: url('{(FONTS / "plus-jakarta-sans-latin-ext-wght-normal.woff2").as_uri()}'); unicode-range: U+0100-024F; }}
       body {{ margin:0; width:1200px; height:630px; background:#fff; font-family:G, sans-serif; position:relative; overflow:hidden; }}
       .l {{ position:absolute; left:72px; top:72px; }}
-      h1 {{ position:absolute; left:72px; top:230px; margin:0; font-size:64px; line-height:1.05; letter-spacing:-0.035em; color:{INK}; font-weight:650; width:560px; }}
+      h1 {{ position:absolute; left:72px; top:220px; margin:0; font-size:62px; line-height:1.05; letter-spacing:-0.035em; color:{INK}; font-weight:800; width:560px; }}
       p {{ position:absolute; left:72px; top:420px; margin:0; font-size:26px; color:#475569; width:520px; line-height:1.35; }}
-      .bar {{ position:absolute; left:0; bottom:0; width:1200px; height:10px; background:{ACCENT}; }}
+      .bar {{ position:absolute; left:0; bottom:0; width:1200px; height:12px; background:{SUN}; }}
     </style></head><body>{hero_tag}<div class="l">{horizontal(INK, ACCENT).replace('<svg ', '<svg style="height:64px;width:auto" ')}</div>
-      <h1>Slož si vlastní počítač</h1><p>Kontrola kompatibility a ceny komponent z českých obchodů.</p><div class="bar"></div></body></html>"""
+      <h1>Slož si počítač, který dává smysl</h1><p>Průvodce krok po kroku, kontrola kompatibility a ceny z českých obchodů.</p><div class="bar"></div></body></html>"""
     render_png(html, PUB / "images/social/og-default.png", 1200, 630, html=True)
     print("brand assets written")
 

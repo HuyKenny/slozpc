@@ -55,6 +55,8 @@ export interface Result {
   total: number;
   reason?: string;
   notes: string[];
+  /** When nothing fits: price of the cheapest complete compatible build found (haléře). */
+  cheapestTotal?: number;
 }
 
 interface Profile {
@@ -270,7 +272,7 @@ export function recommend(req: Request, pool: Cand[]): Result {
   }
   if (!best) {
     const reason = Number.isFinite(cheapestTotal) && cheapestTotal > req.budget ? `Nejlevnější funkční kombinace stojí ${czk(cheapestTotal)}, což je víc než rozpočet ${czk(req.budget)}.` : lastReason || 'Sestavu se nepodařilo složit.';
-    return { ok: false, picks: [], total: 0, reason, notes };
+    return { ok: false, picks: [], total: 0, reason, notes, ...(Number.isFinite(cheapestTotal) ? { cheapestTotal } : {}) };
   }
   for (const p of best.picks) {
     if (p.slot === 'cpu')

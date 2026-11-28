@@ -2,13 +2,17 @@
 import Logo from './Logo.astro';
 import { CATEGORIES } from '@/lib/catalog/categories';
 import { OPERATOR, SITE } from '@/lib/site';
+import ShopLogo from '@/components/ui/ShopLogo.astro';
+import { MERCHANTS } from '@/lib/merchants';
 const year = new Date().getFullYear();
 const cols = [
   { title: 'Komponenty', links: CATEGORIES.filter((c) => c.core).slice(0, 9).map((c) => ({ href: `/komponenty/${c.slug}/`, label: c.name })) },
   {
     title: 'Nástroje',
     links: [
-      { href: '/konfigurator/', label: 'Konfigurátor PC' },
+      { href: '/konfigurator/', label: 'Průvodce sestavou' },
+      { href: '/konfigurator/expert/', label: 'Konfigurátor (expert)' },
+      { href: '/navod/jak-slozit-pc/', label: 'Jak složit PC' },
       { href: '/sestavy/', label: 'Doporučené sestavy' },
       { href: '/porovnani/', label: 'Porovnání komponent' },
       { href: '/historie-cen/', label: 'Historie cen' },
@@ -42,7 +46,11 @@ const cols = [
 ];
 ---
 
-<footer data-site class="mt-20 border-t border-line bg-bg-2">
+<footer data-site class="mt-24 border-t border-line bg-bg-2">
+  <div class="wrap flex flex-wrap items-center gap-3 border-b border-line py-6">
+    <span class="mr-2 text-[14px] font-bold text-ink-2">Porovnáváme nabídky obchodů</span>
+    {MERCHANTS.map((m) => <ShopLogo id={m.id} />)}
+  </div>
   <div class="wrap grid gap-10 py-12 md:grid-cols-[1.2fr_repeat(4,1fr)]">
     <div>
       <Logo />
@@ -54,7 +62,7 @@ const cols = [
     {
       cols.map((c) => (
         <nav aria-label={c.title}>
-          <h2 class="eyebrow mb-3">{c.title}</h2>
+          <h2 class="mb-3 text-[15px] font-extrabold">{c.title}</h2>
           <ul class="grid gap-1.5 text-[14px]">
             {c.links.map((l) => (
               <li>

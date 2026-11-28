@@ -14,6 +14,11 @@ on:
         description: 'Quick fix path: no import, no e2e — just rebuild and deploy'
         type: boolean
         default: false
+      target:
+        description: 'Deploy target (default = repo variable SP_ENV)'
+        type: choice
+        options: [default, staging, production]
+        default: default
 concurrency:
   group: build
   cancel-in-progress: false
@@ -25,7 +30,7 @@ jobs:
     timeout-minutes: 90
     environment: production
     env:
-      SP_ENV: ${{ vars.SP_ENV || 'staging' }}
+      SP_ENV: ${{ (inputs.target == 'staging' || inputs.target == 'production') && inputs.target || vars.SP_ENV || 'staging' }}
       IMPORT_ENABLED: ${{ vars.IMPORT_ENABLED || 'false' }}
       DRY_RUN: 'false'
       MAX_DAILY_CJ_REQUESTS: ${{ vars.MAX_DAILY_CJ_REQUESTS || '50' }}

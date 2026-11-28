@@ -22,3 +22,15 @@ export function Img({ src, alt, size = 48 }: { src: string | null | undefined; a
   return <img src={src} alt={alt} width={size} height={size} loading="lazy" decoding="async" class="shrink-0 rounded-md border border-line bg-white object-contain" style={{ width: `${size}px`, height: `${size}px` }} referrerpolicy="no-referrer" />;
 }
 
+
+import { MERCHANT } from '@/lib/merchants';
+/** Shop logo in a fixed white tile (same visual weight for all shops). */
+export function ShopLogo({ id, size = 'md' }: { id: string; size?: 'sm' | 'md' }) {
+  const m = MERCHANT[id];
+  const box = size === 'sm' ? 'h-7 w-16' : 'h-10 w-24';
+  return (
+    <span class={`inline-grid shrink-0 place-items-center rounded-lg border border-line bg-white px-2 ${box}`} title={m?.name ?? id}>
+      {m?.logo ? <img src={m.logo} alt={m.name} width={m.lw} height={m.lh} loading="lazy" class="max-h-[70%] max-w-full object-contain" /> : <span class="text-[11px] font-bold text-[#17201b]">{m?.name ?? id}</span>}
+    </span>
+  );
+}

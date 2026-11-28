@@ -2,16 +2,16 @@
 // so they never create crawlable parameter combinations. The server-rendered first page stays for crawlers and no-JS users.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { CAT, type CategoryKey } from '@/lib/catalog/categories';
-import { specSummary } from '@/lib/catalog/specLabels';
+import { NA, specRows } from '@/lib/catalog/specLabels';
 import { imgAt } from '@/lib/catalog/images';
 import { formatCzk } from '@/lib/pricing';
-import { merchantName, MERCHANTS } from '@/lib/merchants';
+import { MERCHANTS } from '@/lib/merchants';
 import type { CatalogRow, Specs } from '@/types/catalog';
 import { loadCategory } from './data';
 import { addToCurrent } from './buildStore';
 import { addCompare } from './compareStore';
 import { SLOT } from '@/lib/catalog/categories';
-import { I, Img } from './ui';
+import { I, ShopLogo } from './ui';
 
 type FacetDef = { key: keyof Specs; label: string; fmt?: (v: string) => string };
 const FF: Record<string, string> = { ITX: 'Mini-ITX', mATX: 'Micro-ATX', ATX: 'ATX', 'E-ATX': 'E-ATX' };
@@ -86,7 +86,7 @@ const SORT_EXTRA: Partial<Record<CategoryKey, { key: keyof Specs; label: string 
   case: { key: 'caseMaxGpuMm', label: 'Nejdelší grafika' },
 };
 
-const PER = 30;
+const PER = 24;
 const fold = (s: string) =>
   s
     .toLowerCase()
@@ -188,133 +188,179 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
   const href = (r: CatalogRow) => `/komponenty/${CAT[cat].slug}/${r.slug}/`;
 
   if (!rows) return null;
-  return (
-    <div>
-      <div class="card mb-4 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label class="relative sm:col-span-2">
-          <span class="sr-only">Hledat v kategorii</span>
-          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
-            <I n="search" size={16} />
-          </span>
-          <input class="field pl-9" type="search" placeholder={`Hledat v kategorii ${CAT[cat].name.toLowerCase()}`} value={fl.q} onInput={(e) => upd({ q: (e.target as HTMLInputElement).value.slice(0, 80) })} />
-        </label>
-        <label>
-          <span class="sr-only">Výrobce</span>
-          <select class="field" value={fl.brand} onChange={(e) => upd({ brand: (e.target as HTMLSelectElement).value })}>
-            <option value="">Všichni výrobci</option>
-            {brands.map((b) => (
-              <option value={b}>{b}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span class="sr-only">Řazení</span>
-          <select class="field" value={fl.sort} onChange={(e) => upd({ sort: (e.target as HTMLSelectElement).value })}>
-            <option value="price">Od nejlevnějšího</option>
-            <option value="price-desc">Od nejdražšího</option>
-            <option value="name">Podle názvu</option>
-            {extra && <option value="spec">{extra.label}</option>}
-          </select>
-        </label>
-        {facets
-          .filter((d) => !(preset && d.key in preset) && (options[d.key]?.length ?? 0) > 1)
-          .map((d) => (
-            <label>
-              <span class="sr-only">{d.label}</span>
-              <select class="field" value={fl.f[d.key] ?? ''} onChange={(e) => upd({ f: { ...fl.f, [d.key]: (e.target as HTMLSelectElement).value } })}>
-                <option value="">{d.label}: vše</option>
-                {options[d.key]!.map(([v, n]) => (
-                  <option value={v}>
-                    {d.fmt ? d.fmt(v) : v} ({n})
-                  </option>
-                ))}
-              </select>
-            </label>
+  const active = !!(fl.q || fl.brand || fl.shop || fl.min || fl.max || Object.values(fl.f).some(Boolean));
+  const chips = (r: CatalogRow) =>
+    specRows(cat, r.sp)
+      .filter(([, v]) => v !== NA)
+      .slice(0, 3)
+      .map(([, v]) => v);
+
+  const filters = (
+    <div class="grid gap-4">
+      <label class="relative block">
+        <span class="sr-only">Hledat v kategorii</span>
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
+          <I n="search" size={16} />
+        </span>
+        <input class="field pl-10" type="search" placeholder="Hledat model" value={fl.q} onInput={(e) => upd({ q: (e.target as HTMLInputElement).value.slice(0, 80) })} />
+      </label>
+      <label class="grid gap-1 text-[14px] font-bold">
+        Výrobce
+        <select class="field font-normal" value={fl.brand} onChange={(e) => upd({ brand: (e.target as HTMLSelectElement).value })}>
+          <option value="">Všichni výrobci</option>
+          {brands.map((b) => (
+            <option value={b}>{b}</option>
           ))}
+        </select>
+      </label>
+      <fieldset class="grid gap-1 text-[14px]">
+        <legend class="mb-1 font-bold">Cena (Kč)</legend>
         <div class="flex items-center gap-2">
           <label class="flex-1">
-            <span class="sr-only">Cena od (Kč)</span>
-            <input class="field" inputMode="numeric" placeholder="Cena od" value={fl.min} onInput={(e) => upd({ min: (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 7) })} />
+            <span class="sr-only">Cena od</span>
+            <input class="field" inputMode="numeric" placeholder="od" value={fl.min} onInput={(e) => upd({ min: (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 7) })} />
           </label>
           <span class="text-muted">–</span>
           <label class="flex-1">
-            <span class="sr-only">Cena do (Kč)</span>
-            <input class="field" inputMode="numeric" placeholder="do Kč" value={fl.max} onInput={(e) => upd({ max: (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 7) })} />
+            <span class="sr-only">Cena do</span>
+            <input class="field" inputMode="numeric" placeholder="do" value={fl.max} onInput={(e) => upd({ max: (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 7) })} />
           </label>
         </div>
-        {MERCHANTS.length > 1 && (
-          <label>
-            <span class="sr-only">Obchod</span>
-            <select class="field" value={fl.shop} onChange={(e) => upd({ shop: (e.target as HTMLSelectElement).value })}>
-              <option value="">Všechny obchody</option>
-              {MERCHANTS.map((m) => (
-                <option value={m.id}>{m.name}</option>
+      </fieldset>
+      {facets
+        .filter((d) => !(preset && d.key in preset) && (options[d.key]?.length ?? 0) > 1)
+        .map((d) => (
+          <label class="grid gap-1 text-[14px] font-bold">
+            {d.label}
+            <select class="field font-normal" value={fl.f[d.key] ?? ''} onChange={(e) => upd({ f: { ...fl.f, [d.key]: (e.target as HTMLSelectElement).value } })}>
+              <option value="">Vše</option>
+              {options[d.key]!.map(([v, n]) => (
+                <option value={v}>
+                  {d.fmt ? d.fmt(v) : v} ({n})
+                </option>
               ))}
             </select>
           </label>
-        )}
-        <div class="flex items-center justify-between gap-2 text-[13px] text-muted sm:col-span-2 lg:col-span-4">
-          <span aria-live="polite">
+        ))}
+      {MERCHANTS.length > 1 && (
+        <fieldset class="grid gap-2 text-[14px]">
+          <legend class="mb-1 font-bold">Obchod</legend>
+          {MERCHANTS.map((m) => (
+            <label class="flex items-center gap-2">
+              <input type="radio" name="obchod" checked={fl.shop === m.id} onChange={() => upd({ shop: m.id })} />
+              <ShopLogo id={m.id} size="sm" />
+            </label>
+          ))}
+          <label class="flex items-center gap-2">
+            <input type="radio" name="obchod" checked={!fl.shop} onChange={() => upd({ shop: '' })} />
+            Všechny obchody
+          </label>
+        </fieldset>
+      )}
+      {active && (
+        <button type="button" class="btn btn-sm" onClick={() => upd({ ...empty })}>
+          <I n="x" size={14} />
+          Zrušit filtry
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div class="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside class="hidden lg:block" aria-label="Filtry">
+        <div class="card sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-4">{filters}</div>
+      </aside>
+      <div class="min-w-0">
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <details class="lg:hidden">
+            <summary class="btn btn-sm list-none [&::-webkit-details-marker]:hidden">
+              <I n="sliders-horizontal" size={15} />
+              Filtry{active ? ' (aktivní)' : ''}
+            </summary>
+            <div class="card mt-2 p-4">{filters}</div>
+          </details>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Řazení">
+            {(
+              [
+                ['price', 'Nejlevnější'],
+                ['price-desc', 'Nejdražší'],
+                ['name', 'Podle názvu'],
+                ...(extra ? [['spec', extra.label] as [string, string]] : []),
+              ] as Array<[string, string]>
+            ).map(([v, l]) => (
+              <button type="button" aria-pressed={fl.sort === v} class={`btn btn-sm ${fl.sort === v ? 'btn-primary' : ''}`} onClick={() => upd({ sort: v })}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <span class="ml-auto text-[14px] text-muted" aria-live="polite">
             {list.length} {list.length === 1 ? 'produkt' : list.length >= 2 && list.length <= 4 ? 'produkty' : 'produktů'}
           </span>
-          {(fl.q || fl.brand || fl.shop || fl.min || fl.max || Object.values(fl.f).some(Boolean)) && (
-            <button type="button" class="link" onClick={() => upd({ ...empty })}>
-              Zrušit filtry
-            </button>
-          )}
         </div>
-      </div>
 
-      <div class="card overflow-hidden">
-        <ul>
-          {shown.map((r) => (
-            <li key={r.id} class="grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-line px-3 py-3 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:px-4">
-              <Img src={imgAt(r.img, 100)} alt="" size={64} />
-              <div class="min-w-0">
-                <a href={href(r)} class="text-[15px] font-medium leading-snug text-ink hover:underline">
+        <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+          {shown.map((r) => {
+            const shops = [...new Set(r.o.map((o) => o[0]))];
+            return (
+              <li key={r.id} class="card card-hover relative flex flex-col p-3 sm:p-4">
+                <div class="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white p-2">
+                  {r.img ? <img src={imgAt(r.img, 300) ?? ''} alt="" width={300} height={300} loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain" /> : <span class="text-[12px] text-muted">bez fotky</span>}
+                </div>
+                <a href={href(r)} class="mt-3 line-clamp-2 text-[14.5px] font-bold leading-snug text-ink no-underline after:absolute after:inset-0 hover:underline">
                   {r.n}
                 </a>
-                <p class="mt-0.5 text-[13px] text-muted">{specSummary(cat, r.sp)}</p>
-                <p class="mt-0.5 text-[12px] text-muted">
-                  {r.o[0] && merchantName(r.o[0][0])}
-                  {r.s > 1 && ` a ${r.s - 1} další`} · {r.d == null ? 'dostupnost neuvedena' : r.d === 0 ? 'skladem' : `do ${r.d} dnů`}
-                </p>
-              </div>
-              <div class="col-span-2 flex items-center justify-between gap-2 sm:col-span-1 sm:flex-col sm:items-end">
-                <span class="num text-[16px] font-semibold">{r.s > 1 ? 'od ' : ''}{formatCzk(r.p)}</span>
-                <span class="flex gap-1">
-                  <button type="button" class="btn btn-sm" onClick={() => (addToCurrent({ slot: CAT[cat].slot, id: r.id, qty: 1 }, SLOT[CAT[cat].slot].multi), setMsg(`Přidáno do sestavy: ${r.n}`))}>
-                    <I n="plus" size={14} />
-                    Do sestavy
-                  </button>
-                  <button type="button" class="btn btn-sm btn-ghost" aria-label={`Porovnat ${r.n}`} title="Porovnat" onClick={() => (addCompare(cat, r.id), setMsg(`Přidáno do porovnání: ${r.n}`))}>
-                    <I n="scale" size={15} />
-                  </button>
-                </span>
-              </div>
-            </li>
-          ))}
-          {!shown.length && <li class="p-8 text-center text-muted">Filtrům neodpovídá žádný produkt.</li>}
+                <ul class="mt-2 flex flex-wrap gap-1">
+                  {chips(r).map((c) => (
+                    <li class="chip !text-[11.5px]">{c}</li>
+                  ))}
+                </ul>
+                <div class="mt-auto pt-3">
+                  <p class="num text-[19px] font-extrabold leading-tight">
+                    {r.s > 1 && <span class="text-[13px] font-semibold text-muted">od </span>}
+                    {formatCzk(r.p)}
+                  </p>
+                  <p class="mt-0.5 text-[12px] text-muted">{r.d == null ? 'dostupnost neuvedena' : r.d === 0 ? 'skladem' : `do ${r.d} dnů`}</p>
+                  <div class="mt-2 flex items-center gap-1.5">
+                    {shops.slice(0, 3).map((s) => (
+                      <ShopLogo id={s} size="sm" />
+                    ))}
+                    {shops.length > 1 && <span class="text-[12px] text-muted">{shops.length} obchody</span>}
+                  </div>
+                  <div class="relative z-10 mt-3 flex gap-1.5">
+                    <button type="button" class="btn btn-sm flex-1 !px-2" onClick={() => (addToCurrent({ slot: CAT[cat].slot, id: r.id, qty: 1 }, SLOT[CAT[cat].slot].multi), setMsg(`Přidáno do sestavy: ${r.n}`))}>
+                      <I n="plus" size={14} />
+                      Do sestavy
+                    </button>
+                    <button type="button" class="btn btn-sm !px-2.5" aria-label={`Porovnat ${r.n}`} title="Porovnat" onClick={() => (addCompare(cat, r.id), setMsg(`Přidáno do porovnání: ${r.n}`))}>
+                      <I n="scale" size={15} />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+          {!shown.length && <li class="col-span-full p-8 text-center text-muted">Filtrům neodpovídá žádný produkt.</li>}
         </ul>
+        {pages > 1 && (
+          <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Stránkování">
+            <button type="button" class="btn btn-sm" disabled={page <= 1} onClick={() => (upd({ page: page - 1 }), scrollTo({ top: 0 }))}>
+              Předchozí
+            </button>
+            <span class="num text-[14px] text-muted">
+              {page} / {pages}
+            </span>
+            <button type="button" class="btn btn-sm" disabled={page >= pages} onClick={() => (upd({ page: page + 1 }), scrollTo({ top: 0 }))}>
+              Další
+            </button>
+          </nav>
+        )}
       </div>
-      {pages > 1 && (
-        <nav class="mt-4 flex items-center justify-center gap-2" aria-label="Stránkování">
-          <button type="button" class="btn btn-sm" disabled={page <= 1} onClick={() => (upd({ page: page - 1 }), scrollTo({ top: 0 }))}>
-            Předchozí
-          </button>
-          <span class="num text-[13px] text-muted">
-            {page} / {pages}
-          </span>
-          <button type="button" class="btn btn-sm" disabled={page >= pages} onClick={() => (upd({ page: page + 1 }), scrollTo({ top: 0 }))}>
-            Další
-          </button>
-        </nav>
-      )}
       <div role="status" aria-live="polite" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
         {msg && (
-          <p class="flex items-center gap-3 rounded-md bg-ink px-3 py-2 text-[13px] text-bg shadow-lg">
+          <p class="flex items-center gap-3 rounded-full bg-ink px-4 py-2 text-[14px] text-bg shadow-lg">
             <span class="line-clamp-1 max-w-[60vw]">{msg}</span>
-            <a class="underline" href={msg.startsWith('Přidáno do porovnání') ? '/porovnani/' : '/konfigurator/'}>
+            <a class="font-bold underline" href={msg.startsWith('Přidáno do porovnání') ? '/porovnani/' : '/konfigurator/'}>
               Otevřít
             </a>
           </p>

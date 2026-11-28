@@ -11,15 +11,15 @@ const cspErrors = (page: Page) => {
 test('homepage: CTA, categories, fixture banner, no CSP violations', async ({ page }) => {
   const errs = cspErrors(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Slož si vlastní počítač');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Slož si počítač');
   await expect(page.getByRole('link', { name: 'Sestavit PC' }).first()).toBeVisible();
   await expect(page.getByText('Testovací sestavení')).toBeVisible();
   await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
   expect(errs).toEqual([]);
 });
 
-test('configurator: pick CPU and an incompatible board, then fix it', async ({ page }) => {
-  await page.goto('/konfigurator/');
+test('expert configurator: pick CPU and an incompatible board, then fix it', async ({ page }) => {
+  await page.goto('/konfigurator/expert/');
   const cpuRow = page.locator('li', { hasText: 'Procesor' }).first();
   await cpuRow.getByRole('button', { name: 'Vybrat' }).click();
   const dialog = page.getByRole('dialog');
@@ -39,8 +39,8 @@ test('configurator: pick CPU and an incompatible board, then fix it', async ({ p
   await expect(page.getByText(/patici LGA1700/)).toHaveCount(0);
 });
 
-test('configurator: build survives reload and opens from a share link', async ({ page, context }) => {
-  await page.goto('/konfigurator/');
+test('expert configurator: build survives reload and opens from a share link', async ({ page, context }) => {
+  await page.goto('/konfigurator/expert/');
   await page.locator('li', { hasText: 'Procesor' }).first().getByRole('button', { name: 'Vybrat' }).click();
   await page.getByRole('dialog').getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Vybrat' }).click();
   await page.reload();
@@ -49,8 +49,8 @@ test('configurator: build survives reload and opens from a share link', async ({
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem('slozpc:builds:v1')!).builds && Object.values(JSON.parse(localStorage.getItem('slozpc:builds:v1')!).builds as Record<string, { items: Array<{ id: string }> }>)[0]!.items[0]!.id);
   const fresh = await context.newPage();
   await fresh.goto(`/konfigurator/?b=cpu.${id}`);
+  await expect(fresh.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
   await expect(fresh.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
-  await expect(fresh).toHaveURL(/\/konfigurator\/$/);
 });
 
 test('category page lists products and filters on the client', async ({ page }) => {
@@ -84,4 +84,34 @@ test('staging/fixture build is never indexable', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+});
+
+test('guide: purpose + budget → proposal → steps → summary', async ({ page }) => {
+  await page.goto('/konfigurator/');
+  await page.getByRole('button', { name: /Hraní/ }).click();
+  await page.getByRole('button', { name: '30 tis.' }).click();
+  await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
+  await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
+  await expect(page.getByText('Proč tenhle:')).toBeVisible();
+  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /Další krok|Souhrn/ }).last().click();
+  await expect(page.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Návod na složení/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Upravit v tabulce (expert)' }).click();
+  await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
+});
+
+test('guide: impossible budget explains why and offers a budget that works', async ({ page }) => {
+  await page.goto('/konfigurator/?ucel=gaming');
+  await page.getByLabel('Rozpočet na počítač').evaluate((el) => {
+    (el as HTMLInputElement).value = '10000';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
+  await expect(page.getByRole('alert')).toContainText('nevyjde');
+});
+
+test('assembly guide has 12 illustrated steps', async ({ page }) => {
+  await page.goto('/navod/jak-slozit-pc/');
+  await expect(page.locator('main ol > li h2')).toHaveCount(12);
 });
