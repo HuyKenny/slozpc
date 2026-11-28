@@ -12,7 +12,7 @@ Prompt style: "playful flat illustration with thick dark ink outlines (#14181F),
 | Files | Canva media id | Design page | Notes |
 |---|---|---|---|
 | `categories/*.webp` (240², transparent), 16 icons | `MAHcPfLNRPs` | 43 "slozpc icons" | 4×4 sheet: cpu, gpu, ram, motherboard, ssd, hdd, cooler, aio, psu, case, fan, os, monitor, keyboard, mouse, headset. |
-| `editorial/hero-{520,880}.webp` (transparent) | `MAHcPQrbnRE` | 45 "slozpc hero" | Open PC case on a mint workbench, GPU and RAM clicking in, screwdriver, sparkles. |
+| `editorial/hero-{400,720}.webp` (transparent, unsharp mask after downscale: the Canva source is soft) | `MAHcPQrbnRE` | 45 "slozpc hero" | Open PC case on a mint workbench, GPU and RAM clicking in, screwdriver, sparkles. |
 | `purposes/*.webp` (280², transparent), 9 | `MAHcPYMFW48` | 44 "slozpc purposes" | 3×3 sheet: gaming, office, study, streaming, video, 3d, dev, server, ai (the AI chip carries the letters "AI"). |
 
 | Logo mark (`favicon.svg`, `favicon.ico`, `icons/*`, `brand/*`, `Logo.astro`) | `MAHcPhv25z4` (concept sheet) | — | 3×3 sheet of logo concepts; the circuit-trace „S“ was chosen and redrawn as SVG in `scripts/generation/make-brand.py` (green tile, yellow trace with ink outline, white solder pads), so the favicon stays sharp at 16 px. |

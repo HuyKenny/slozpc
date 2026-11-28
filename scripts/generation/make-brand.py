@@ -123,7 +123,7 @@ def main():
     (PUB / "icons/favicon-16.png").unlink()
     # OG image 1200×630 in the „Dílna“ look: mint + circuit traces, logo, headline with a yellow marker, Canva hero.
     fig = (PUB / "fonts/figtree-1.woff2").as_uri()
-    hero = (PUB / "images/editorial/hero-880.webp").as_uri()
+    hero = (PUB / "images/editorial/hero-720.webp").as_uri()
     pcb = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' fill='none' stroke='%230e8a5f' "
            "stroke-opacity='.16' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 20h40l14 14h40M94 34h30l12-12h24M20 120V86l16-16h40l12 12h30M118 82V60M60 0v14M140 120v-20l10-10h10'/%3E%3C/svg%3E")
     html = f"""<html><head><style>
