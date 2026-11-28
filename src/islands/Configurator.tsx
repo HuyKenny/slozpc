@@ -22,7 +22,7 @@ interface Resolved {
 }
 
 const productHref = (cat: CategoryKey, slug: string) => `/komponenty/${CAT[cat].slug}/${slug}/`;
-const dispatchText = (d: number | null | undefined) => (d == null ? 'neuvedeno' : d === 0 ? 'skladem' : `do ${d} dnů`);
+const dispatchText = (d: number | null | undefined) => (d == null ? 'dostupnost neuvedena' : d === 0 ? 'skladem' : `do ${d} dnů`);
 
 export default function Configurator() {
   const store = useStore($store);
