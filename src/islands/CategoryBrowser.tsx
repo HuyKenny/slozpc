@@ -321,11 +321,11 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
                     {formatCzk(r.p)}
                   </p>
                   <p class="mt-0.5 text-[12px] text-muted">{r.d == null ? 'dostupnost neuvedena' : r.d === 0 ? 'skladem' : `do ${r.d} dnů`}</p>
-                  <div class="mt-2 flex items-center gap-1.5">
-                    {shops.slice(0, 3).map((s) => (
+                  <div class="mt-2 flex min-w-0 items-center gap-1.5 overflow-hidden" title={`${shops.length} ${shops.length === 1 ? 'obchod' : shops.length <= 4 ? 'obchody' : 'obchodů'}`}>
+                    {shops.slice(0, 2).map((s) => (
                       <ShopLogo id={s} size="sm" />
                     ))}
-                    {shops.length > 1 && <span class="text-[12px] text-muted">{shops.length} obchody</span>}
+                    {shops.length > 2 && <span class="chip !px-2 !text-[11.5px]">+{shops.length - 2}</span>}
                   </div>
                   <div class="relative z-10 mt-3 flex flex-wrap gap-1.5">
                     <button type="button" class="btn btn-sm min-w-0 flex-1 !px-2" onClick={() => (addToCurrent({ slot: CAT[cat].slot, id: r.id, qty: 1 }, SLOT[CAT[cat].slot].multi), setMsg(`Přidáno do sestavy: ${r.n}`))}>
