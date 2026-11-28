@@ -125,7 +125,7 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
 
 // ---------------------------------------------------------------- games
 
-const BAND_CLASS = { low: 'bg-[#fdeeec] text-[#b42318]', ok: 'bg-[#fff1c2] text-[#7a4a00]', smooth: 'bg-[#d9f5e6] text-[#066b41]', fast: 'bg-[#0a8f55] text-white' } as const;
+const BAND_CLASS = { low: 'bg-bad-soft text-bad', ok: 'bg-sun-soft text-warn', smooth: 'bg-ok-soft text-ok', fast: 'bg-cta text-on-cta' } as const;
 const RES_IDX: Record<Resolution, number> = { fhd: 0, qhd: 1, '4k': 2 };
 
 export function GamesCard({ build, resolution }: { build: Build; resolution?: Resolution }) {
@@ -172,7 +172,7 @@ export function GamesCard({ build, resolution }: { build: Build; resolution?: Re
         {r.games.map((g) => {
           const v = g.fps[active];
           return (
-            <li class="relative overflow-hidden rounded-[10px] bg-ink" title={g.note ? `${g.name}: ${g.note}` : g.name}>
+            <li class="relative overflow-hidden rounded-2xl border-2 border-frame bg-ink" title={g.note ? `${g.name}: ${g.note}` : g.name}>
               {g.img ? <img src={g.img} alt="" width={300} height={140} loading="lazy" class="aspect-[300/140] w-full object-cover opacity-90" /> : <div class="aspect-[300/140] w-full bg-[#26322b]" />}
               <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-black/70 px-2 py-1.5">
                 <span class="line-clamp-2 text-[11.5px] font-bold leading-tight text-white">

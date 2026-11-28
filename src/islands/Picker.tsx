@@ -15,7 +15,7 @@ export function Picker({ slot, onClose, ...rest }: Props) {
   return (
     <dialog
       ref={ref}
-      class="m-auto h-[min(92dvh,860px)] w-[min(96vw,980px)] max-w-none overflow-hidden rounded-lg border border-line bg-bg p-0 text-ink shadow-2xl backdrop:bg-black/40"
+      class="m-auto h-[min(92dvh,860px)] w-[min(96vw,980px)] max-w-none overflow-hidden rounded-3xl border-2 border-frame bg-bg p-0 text-ink shadow-[6px_6px_0_var(--sh-c)] backdrop:bg-black/50"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
       aria-labelledby="picker-h"

@@ -258,7 +258,7 @@ export default function Guide() {
         />
       )}
       <div role="status" aria-live="polite" class="fixed bottom-24 left-1/2 z-50 -translate-x-1/2">
-        {notice && <p class="rounded-full bg-ink px-4 py-2 text-[14px] text-bg shadow-lg">{notice}</p>}
+        {notice && <p class="rounded-full border-2 border-frame bg-sun px-4 py-2 text-[14px] font-bold text-[#14181f] shadow-[var(--sh)]">{notice}</p>}
       </div>
     </div>
   );
@@ -663,7 +663,7 @@ function BottomBar(p: BarProps) {
   const pct = p.budget ? Math.min(100, Math.round((p.total / p.budget) * 100)) : 0;
   const over = p.budget != null && p.total > p.budget;
   return (
-    <div class="sticky bottom-0 z-30 mt-8 -mx-4 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:border sm:shadow-[0_-6px_24px_rgba(0,0,0,0.06)]">
+    <div class="sticky bottom-0 z-30 mt-8 -mx-4 border-t-2 border-frame bg-bg px-4 py-3 sm:mx-0 sm:mb-3 sm:rounded-3xl sm:border-2 sm:shadow-[var(--sh)]">
       <p class="pb-2 text-[13px] font-bold text-muted sm:hidden">
         {p.phase === 'summary' ? 'Souhrn sestavy' : `Krok ${p.idx + 1} z ${GUIDE_STEPS.length}: ${GUIDE_STEPS[p.idx]!.title}`}
       </p>

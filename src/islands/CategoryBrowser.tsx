@@ -151,7 +151,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
   return (
     <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside class="hidden lg:block" aria-label="Filtry">
-        <div class="panel sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto p-4">
+        <div class="panel sticky top-[140px] max-h-[calc(100dvh-156px)] overflow-y-auto p-4">
           {search}
           {panel}
         </div>
@@ -184,14 +184,14 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
         <ActiveChips defs={defs} st={st} set={set} locked={locked} onClear={clear} />
 
         {view === 'list' ? (
-          <ul class="grid gap-2">
+          <ul class="grid gap-3.5">
             {shown.map((r) => {
               const shops = [...new Set(r.o.map((o) => o[0]))];
               const diff = spread(r.o.map(([shop, price, dispatchDays]) => ({ shop, price, dispatchDays })));
               const rows = specRows(cat, r.sp).filter(([, v]) => v !== NA).slice(0, 6);
               const st2 = statusOf ? statusOf(r) : null;
               return (
-                <li key={r.id} class="panel relative grid grid-cols-[88px_minmax(0,1fr)] gap-3 p-3 transition-shadow hover:shadow-[var(--shadow-hover)] sm:grid-cols-[120px_minmax(0,1fr)_230px] sm:gap-4">
+                <li key={r.id} class="card card-hover relative grid grid-cols-[88px_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[120px_minmax(0,1fr)_230px] sm:gap-4">
                   <div class="grid aspect-square place-items-center overflow-hidden rounded-lg bg-white p-1.5">
                     {r.img ? <img src={imgAt(r.img, 300) ?? ''} alt="" width={120} height={120} loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain" /> : <span class="text-[11px] text-muted">bez fotky</span>}
                   </div>
@@ -251,7 +251,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
           {shown.map((r) => {
             const shops = [...new Set(r.o.map((o) => o[0]))];
             return (
-              <li key={r.id} class="panel relative flex flex-col p-3 transition-shadow hover:shadow-[var(--shadow-hover)]">
+              <li key={r.id} class="card card-hover relative flex flex-col p-3">
                 <div class="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white p-2">
                   {r.img ? <img src={imgAt(r.img, 300) ?? ''} alt="" width={300} height={300} loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain" /> : <span class="text-[12px] text-muted">bez fotky</span>}
                 </div>
@@ -344,7 +344,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
       </dialog>
       <div role="status" aria-live="polite" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
         {msg && (
-          <p class="flex items-center gap-3 rounded-full bg-ink px-4 py-2 text-[14px] text-bg shadow-lg">
+          <p class="flex items-center gap-3 rounded-full border-2 border-frame bg-sun px-4 py-2 text-[14px] font-bold text-[#14181f] shadow-[var(--sh)]">
             <span class="line-clamp-1 max-w-[60vw]">{msg}</span>
             <a class="font-bold underline" href={msg.startsWith('Přidáno do porovnání') ? '/porovnani/' : '/konfigurator/'}>
               Otevřít

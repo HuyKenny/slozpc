@@ -388,7 +388,7 @@ export default function Configurator() {
       </aside>
 
       <div role="status" aria-live="polite" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
-        {notice && <p class="rounded-md bg-ink px-3 py-2 text-[13px] text-bg shadow-lg">{notice}</p>}
+        {notice && <p class="rounded-full border-2 border-frame bg-sun px-4 py-2 text-[13.5px] font-bold text-[#14181f] shadow-[var(--sh)]">{notice}</p>}
       </div>
 
       {picker && (

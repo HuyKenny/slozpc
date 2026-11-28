@@ -43,13 +43,13 @@ export default function SearchBox({ big = false, placeholder }: { big?: boolean;
       <label class="relative block">
         <span class="sr-only">Hledat komponentu</span>
         {!big && (
-          <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
             <I n="search" size={16} />
           </span>
         )}
         <input
           type="search"
-          class={big ? 'field h-12 min-h-12 rounded-[12px] border-2 border-cta pl-4 pr-14 text-[15.5px]' : 'field h-9 min-h-9 pl-8 text-[14px]'}
+          class={big ? 'field h-12 min-h-12 !rounded-full !border-frame pl-5 pr-16 text-[15.5px]' : 'field h-10 min-h-10 !rounded-full pl-9 text-[14px]'}
           placeholder={placeholder ?? (big ? 'Hledat komponentu, např. RTX 5070, Ryzen 7 9800X3D…' : 'Hledat komponentu…')}
           value={q}
           onFocus={() => void load()}
@@ -76,7 +76,7 @@ export default function SearchBox({ big = false, placeholder }: { big?: boolean;
         {big && (
           <button
             type="button"
-            class="absolute right-1.5 top-1/2 grid h-9 w-11 -translate-y-1/2 place-items-center rounded-[9px] bg-cta text-on-cta hover:opacity-90"
+            class="absolute right-1.5 top-1/2 grid h-9 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-frame bg-sun text-[#14181f] transition-transform hover:-rotate-6"
             aria-label="Hledat"
             onClick={() => (hits[0] ? go(hits[0]) : void run(q))}
           >
@@ -85,10 +85,10 @@ export default function SearchBox({ big = false, placeholder }: { big?: boolean;
         )}
       </label>
       {open && q && (
-        <ul id={listId} role="listbox" class="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[60vh] overflow-auto card py-1 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+        <ul id={listId} role="listbox" class="card absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[60vh] overflow-auto p-1.5">
           {hits.map((e, i) => (
             <li role="option" aria-selected={i === active}>
-              <a href={isCategoryKey(e[2]) ? `/komponenty/${CAT[e[2]].slug}/${e[3]}/` : '#'} class={`flex items-center justify-between gap-3 px-3 py-2 text-[13px] no-underline hover:bg-bg-3 ${i === active ? 'bg-bg-3' : ''}`}>
+              <a href={isCategoryKey(e[2]) ? `/komponenty/${CAT[e[2]].slug}/${e[3]}/` : '#'} class={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-[13px] no-underline hover:bg-bg-3 ${i === active ? 'bg-bg-3' : ''}`}>
                 <span class="min-w-0">
                   <span class={`line-clamp-1 text-ink ${big ? 'text-[14px] font-semibold' : ''}`}>{e[1]}</span>
                   <span class="text-[11px] text-muted">{isCategoryKey(e[2]) ? CAT[e[2]].one : ''}</span>

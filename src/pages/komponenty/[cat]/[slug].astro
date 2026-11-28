@@ -124,7 +124,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
     product && (
       <article class="wrap mt-3">
         <div class="grid gap-3 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)_320px]">
-          <div class="panel grid aspect-square place-items-center overflow-hidden bg-white p-6">
+          <div class="panel grid aspect-square place-items-center overflow-hidden !bg-white p-6">
             {product.img ? (
               <img
                 src={imgAt(product.img, 600)}
@@ -142,7 +142,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             )}
           </div>
           <div class="panel min-w-0 p-5">
-            <a href={`/komponenty/${cat.slug}/`} class="badge bg-bg-3 text-ink-2 no-underline hover:underline">
+            <a href={`/komponenty/${cat.slug}/`} class="sticker sticker-ok !rotate-[-2deg] no-underline">
               {cat.one}
             </a>
             <h1 class="mt-2 text-[24px] leading-tight sm:text-[30px]">{product.name}</h1>
@@ -169,7 +169,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
               <ul class="mt-3 flex flex-wrap gap-1.5">
                 {ownFacets.slice(0, 6).map((f) => (
                   <li>
-                    <a class="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[12.5px] font-semibold text-ink-2 no-underline hover:border-cta" href={`/komponenty/${cat.slug}/${f.slug}/`}>
+                    <a class="chip" href={`/komponenty/${cat.slug}/${f.slug}/`}>
                       {f.h1}
                     </a>
                   </li>
@@ -177,7 +177,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
               </ul>
             )}
           </div>
-          <aside class="panel p-5 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-[124px] xl:self-start" aria-label="Cena">
+          <aside class="card relative p-5 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-[140px] xl:self-start" aria-label="Cena">
             {product.offers.length ? (
               <>
                 <p class="text-[13px] font-semibold text-muted">{shopCount(product) > 1 ? 'Nejnižší cena' : 'Cena'}</p>
@@ -206,14 +206,14 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             ) : (
               <p class="text-[15px]">Produkt momentálně žádný zapojený obchod nenabízí.</p>
             )}
-            <div class="mt-4 border-t border-line pt-4">
+            <div class="mt-4 border-t-2 border-dashed border-line pt-4">
               <ProductActions client:visible id={product.id} cat={product.cat} />
             </div>
             <p class="mt-3 text-[12px] text-muted">Ověřeno {czDate(product.offers[0]?.seen ?? today)}. <a href="#historie" class="link">Vývoj ceny</a></p>
           </aside>
         </div>
 
-        <nav class="sticky top-[112px] z-30 mt-3 hidden border-b border-line bg-page/95 backdrop-blur md:block" aria-label="Části stránky">
+        <nav class="sticky top-[126px] z-30 mt-4 hidden bg-page md:block" aria-label="Části stránky">
           <ul class="flex gap-1 overflow-x-auto py-1.5 text-[14px] font-bold">
             {[
               ['#nabidky', `Nabídky (${product.offers.length})`],
@@ -223,7 +223,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
               ...(alts.length ? [['#podobne', 'Podobné']] : []),
             ].map(([h, l]) => (
               <li>
-                <a href={h} class="block whitespace-nowrap rounded-lg px-3 py-1.5 text-ink-2 no-underline hover:bg-bg hover:text-ink">
+                <a href={h} class="block whitespace-nowrap rounded-full border-2 border-transparent px-3.5 py-1.5 text-ink-2 no-underline hover:border-frame hover:bg-bg hover:text-ink">
                   {l}
                 </a>
               </li>

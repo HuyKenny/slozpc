@@ -23,20 +23,18 @@ const chips = specRows(p.cat, p.specs)
 const plural = (n: number) => (n === 1 ? 'obchod' : n < 5 ? 'obchody' : 'obchodů');
 ---
 
-<div class="panel group relative flex h-full flex-col p-3 transition-shadow hover:shadow-[var(--shadow-hover)]">
-  <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-lg bg-white p-2">
-    {p.img ? <img src={imgAt(p.img, 300)} alt="" width="300" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain transition-transform group-hover:scale-[1.03]" /> : <span class="text-[12px] text-muted">bez fotky</span>}
-    <div class="absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
-      {diff && <span class="badge badge-sun">Rozdíl až {formatCzk(diff)}</span>}
+<div class="card card-hover group relative flex h-full flex-col p-3">
+  <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-white p-2">
+    {p.img ? <img src={imgAt(p.img, 300)} alt="" width="300" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain transition-transform group-hover:-rotate-2 group-hover:scale-[1.05]" /> : <span class="text-[12px] text-muted">bez fotky</span>}
     </div>
-  </div>
-  {label && <p class="mt-2 text-[11.5px] font-extrabold uppercase tracking-wide text-accent-ink">{label}</p>}
+  {diff && <span class="sticker absolute -right-2 -top-2 z-[1] rotate-[5deg] !text-[11.5px]">Rozdíl až {formatCzk(diff)}</span>}
+  {label && <p class="eyebrow mt-2 !text-[11px]">{label}</p>}
   <a href={productUrl(p)} class="mt-1.5 line-clamp-2 min-h-[2.6em] text-[14px] font-bold leading-snug text-ink no-underline after:absolute after:inset-0 hover:underline">{p.name}</a>
   <p class="mt-1 line-clamp-1 text-[12px] text-muted">{chips.join(' · ')}</p>
   <div class="mt-auto pt-2">
     <p class="flex items-baseline gap-1">
       {shops.length > 1 && <span class="text-[12.5px] font-semibold text-muted">od</span>}
-      <span class="price text-[19px] leading-tight">{formatCzk(shops[0]?.price)}</span>
+      <span class="price text-[21px] leading-tight">{formatCzk(shops[0]?.price)}</span>
     </p>
     <p class="text-[12px]">
       {stock ? <span class="dot-ok font-bold text-ok">Skladem</span> : <span class="text-muted">dostupnost dle obchodu</span>}

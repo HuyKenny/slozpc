@@ -39,18 +39,18 @@ export default function BuildBadge() {
   const n = items.reduce((a, i) => a + i.qty, 0);
   return (
     <div class="flex items-center gap-1.5">
-      <a href="/porovnani/" class="relative hidden h-11 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-bold text-ink-2 no-underline hover:bg-bg-3 sm:flex" title="Porovnání">
+      <a href="/porovnani/" class="relative hidden h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-ink-2 no-underline hover:bg-bg-3 sm:flex" title="Porovnání">
         <I n="scale" size={20} />
         <span class="hidden lg:inline">Porovnat</span>
-        {cmp > 0 && <span class="absolute -right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-sun px-1 text-[11px] font-extrabold text-[#17201b]">{cmp}</span>}
+        {cmp > 0 && <span class="absolute -right-0.5 top-0.5 grid h-[19px] min-w-[19px] place-items-center rounded-full border-[1.5px] border-frame bg-sun px-1 text-[11px] font-extrabold text-[#14181f]" key={cmp}>{cmp}</span>}
       </a>
-      <a href={n ? '/konfigurator/#krok-souhrn' : '/konfigurator/'} class="relative flex h-11 items-center gap-2 rounded-[10px] bg-ink px-3 text-bg no-underline hover:opacity-90" title="Moje sestava">
+      <a href={n ? '/konfigurator/#krok-souhrn' : '/konfigurator/'} class="btn relative !min-h-11 !gap-2 !bg-ink !px-3.5 !text-bg sm:!pr-4" title="Moje sestava">
         <I n="cpu" size={20} />
         <span class="hidden text-left leading-tight sm:block">
           <span class="block text-[11px] font-semibold opacity-75">Moje sestava</span>
           <span class="num block text-[14px] font-extrabold">{n ? (total != null ? formatCzk(total) : '…') : 'prázdná'}</span>
         </span>
-        {n > 0 && <span class="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-extrabold text-on-cta">{n}</span>}
+        {n > 0 && <span class="absolute -right-1.5 -top-1.5 pop grid h-[22px] min-w-[22px] place-items-center rounded-full border-2 border-frame bg-sun px-1 text-[11px] font-extrabold text-[#14181f]" key={n}>{n}</span>}
       </a>
     </div>
   );
