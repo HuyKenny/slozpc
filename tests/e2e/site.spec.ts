@@ -181,5 +181,7 @@ test('category: "only compatible with my build" after adding a processor', async
 test('configurator picker: "Další filtry" with parameter facets', async ({ page }) => {
   await page.goto('/konfigurator/volny/');
   await page.getByRole('button', { name: /Další filtry/ }).click();
-  await expect(page.getByText('Počet jader').first()).toBeVisible();
+  await expect(page.locator('summary', { hasText: /^Patice/ }).first()).toBeVisible();
+  await page.getByRole('checkbox', { name: /^LGA1700/ }).first().check();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' })).toHaveCount(0);
 });
