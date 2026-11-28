@@ -20,14 +20,14 @@ test('homepage: CTA, categories, fixture banner, no CSP violations', async ({ pa
 
 test('expert configurator: pick CPU and an incompatible board, then fix it', async ({ page }) => {
   await page.goto('/konfigurator/expert/');
-  const cpuRow = page.locator('li', { hasText: 'Procesor' }).first();
+  const cpuRow = page.locator('main li', { hasText: 'Procesor' }).first();
   await cpuRow.getByRole('button', { name: 'Vybrat' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Vybrat' }).click();
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
 
   // The LGA1700 board is hidden as incompatible until "show incompatible" is ticked.
-  await page.locator('li', { hasText: 'Základní deska' }).first().getByRole('button', { name: 'Vybrat' }).click();
+  await page.locator('main li', { hasText: 'Základní deska' }).first().getByRole('button', { name: 'Vybrat' }).click();
   await expect(page.getByRole('dialog').getByText('Ukázková deska B760 DDR4')).toHaveCount(0);
   await page.getByRole('dialog').getByLabel(/Zobrazit i nekompatibilní/).check();
   await page.getByRole('dialog').getByRole('listitem').filter({ hasText: 'Ukázková deska B760' }).getByRole('button', { name: 'Vybrat' }).click();
@@ -41,7 +41,7 @@ test('expert configurator: pick CPU and an incompatible board, then fix it', asy
 
 test('expert configurator: build survives reload and opens from a share link', async ({ page, context }) => {
   await page.goto('/konfigurator/expert/');
-  await page.locator('li', { hasText: 'Procesor' }).first().getByRole('button', { name: 'Vybrat' }).click();
+  await page.locator('main li', { hasText: 'Procesor' }).first().getByRole('button', { name: 'Vybrat' }).click();
   await page.getByRole('dialog').getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Vybrat' }).click();
   await page.reload();
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
@@ -96,7 +96,7 @@ test('guide: purpose + budget → proposal → steps → summary', async ({ page
   await expect(page.getByText('Proč tenhle:')).toBeVisible();
   for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /Další krok|Souhrn/ }).last().click();
   await expect(page.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Návod na složení/ })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /Návod na složení/ })).toBeVisible();
   await page.getByRole('link', { name: 'Upravit v tabulce (expert)' }).click();
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
 });
