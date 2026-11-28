@@ -45,6 +45,8 @@ jobs:
         run: npm test
       - name: Import limits (configuration)
         run: npx tsx scripts/check-import-limits.ts
+      - name: FPS data (sources and ranges)
+        run: npx tsx scripts/check-fps-data.ts
       - name: Build (fixtures)
         run: npm run build
       - name: Zero-cost guard

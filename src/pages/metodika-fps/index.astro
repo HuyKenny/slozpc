@@ -1,0 +1,58 @@
+---
+import Page from '@/layouts/Page.astro';
+import { FPS, RES } from '@/lib/games/fps';
+const czRes = (i: number) => RES[i];
+const cards = [...FPS.gpus].sort((a, b) => a.chip.localeCompare(b.chip, 'cs') || a.vramGb - b.vramGb);
+---
+
+<Page
+  title="Jak ukazujeme FPS ve hrách"
+  h1="FPS ve hrách: jen naměřené hodnoty"
+  description="Odkud bereme FPS u herních sestav, za jakých podmínek byla naměřená a proč je nikdy neodhadujeme ani nedopočítáváme."
+  updated="28. 11. 2026"
+>
+  <p>
+    U sestavy s grafickou kartou ukážeme, kolik snímků za sekundu (FPS) karta dosáhla ve vybraných hrách v nezávislém testu. Čísla přebíráme beze změny z publikovaného testu. Neodhadujeme je, nepřepočítáváme mezi kartami a nekombinujeme
+    různé testy.
+  </p>
+  <h2>Odkud čísla jsou</h2>
+  <ul>
+    {
+      FPS.tests.map((t) => (
+        <li>
+          <a href={t.url} rel="noopener" target="_blank">
+            {t.source}: {t.title}
+          </a>{' '}
+          ({t.date.split('-').reverse().join('/')}), procesor {t.cpu}. {t.settings}
+        </li>
+      ))
+    }
+  </ul>
+  <p>Každá karta má čísla jen z jednoho testu, ve kterém všechny karty běžely na stejném počítači. Proto jsou mezi sebou porovnatelné jen karty ze stejného testu.</p>
+  <h2>Jak čísla číst</h2>
+  <ul>
+    <li><strong>Průměrná FPS</strong> ve scéně, kterou redakce testuje. Ve vaší hře se mohou lišit podle místa, mapy a verze hry i ovladačů.</li>
+    <li><strong>Upscaling je zapnutý</strong> (DLSS nebo FSR v režimu Quality), generování snímků vypnuté. Bez upscalingu by FPS byla nižší.</li>
+    <li><strong>Procesor:</strong> testy běžely s jedním z nejrychlejších herních procesorů. Se slabším procesorem může být FPS nižší, nejvíc v 1080p.</li>
+    <li>
+      <strong>Barvy</strong> jsou jen pevné hranice čísla: pod 30 FPS, 30–59 hratelné, 60–119 plynulé, 120 a víc kompetitivní.
+    </li>
+  </ul>
+  <h2>Karty, pro které měření máme</h2>
+  <ul>
+    {
+      cards.map((g) => {
+        const res = [0, 1, 2].filter((i) => Object.values(g.fps).some((v) => v[i] != null));
+        return (
+          <li>
+            {g.chip} {g.vramGb} GB — {res.map(czRes).join(', ')}
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p>
+    Kartu se stejným čipem, ale jinou velikostí paměti (např. 8 GB místo 16 GB) nepovažujeme za stejnou: měření by pro ni nemuselo platit. Pro karty bez měření FPS neukazujeme.
+  </p>
+  <p>Našli jste chybu? <a href="/nahlasit-chybu/">Napište nám</a>.</p>
+</Page>
