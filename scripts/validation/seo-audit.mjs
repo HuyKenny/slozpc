@@ -37,7 +37,7 @@ for (const p of pages) {
   if (/kvalita|lorem ipsum/i.test(title)) soft.push(`${url}: suspicious title`);
   for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
     const href = m[1];
-    if (/\.(svg|png|webp|xml|json|txt|webmanifest|css|js)$/.test(href) || href.startsWith('/_astro/') || href.startsWith('/data/')) continue;
+    if (/\.(svg|png|ico|webp|xml|json|txt|webmanifest|css|js)$/.test(href) || href.startsWith('/_astro/') || href.startsWith('/data/')) continue;
     if (!existing.has(href.endsWith('/') ? href : `${href}/`)) hard.push(`${url}: broken internal link ${href}`);
   }
   if (noindex) continue;
