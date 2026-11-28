@@ -1,7 +1,8 @@
-// eHub / Heureka XML feed import (Smarty.cz). Keeps only new, desktop-PC-relevant items with a recognized category.
+// Heureka XML feed import for a specs shop (Smarty.cz). Keeps only new, desktop-PC-relevant items with a recognized category.
+// The affiliate link is built for the merchant's network (Smarty: AffiliatePort, higher commission than eHub).
 import { Readable } from 'node:stream';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
-import { ehubLink } from '../../src/lib/affiliate/ehub/links';
+import { affiliateLink } from '../../src/lib/affiliate/links';
 import { parseHeurekaFeed } from '../../src/lib/affiliate/ehub/feed';
 import { classify } from '../../src/lib/catalog/classify';
 import { extractSpecs } from '../../src/lib/catalog/params';
@@ -25,7 +26,7 @@ export async function importHeurekaFeed(m: MerchantInfo, feedUrl: string, log: (
         shop: m.id,
         itemId: it.itemId,
         title: it.title,
-        url: ehubLink(m.networkId, it.url),
+        url: affiliateLink(m, it.url),
         img: it.img,
         price: it.price,
         ean: normEan(it.ean),

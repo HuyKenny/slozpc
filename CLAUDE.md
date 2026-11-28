@@ -33,7 +33,8 @@ Astro 7 static + TypeScript strict + Tailwind 4 (`@source` explicit) + Preact is
 ## CJ / affiliate
 - CJ website ID (PID) **101944984**, company = shared CID (secrets `CJ_CID`, `CJ_API_KEY`, `CJ_PID`). Only joined advertiser with Czech PC parts: **Allegro.cz 6464420**. CJ answers 403 to parallel requests → sequential only.
 - Links: official CJ `clickUrl` only (host allow-list in `validation.ts`); eHub documented click script with public `a_aid`/`a_bid`. `rel="sponsored noopener"`. No own redirect service.
-- Smarty.cz via eHub (feed URL only in `credentials/.slozpc-feeds.json` → secret `FEEDS_JSON`).
+- Smarty.cz: data from its Heureka feed (`eh_smarty`), links via **AffiliatePort offer 776** (`tracking.affiliateport.eu/click?o=776&a=5453&deep_link=…`) — 3.9 % vs 0.1 % in eHub. BScom + Shopcom (eHub, Google feeds) add EAN-matched offers with shipping. Feed URLs only in `credentials/.slozpc-feeds.json` → secret `FEEDS_JSON`.
+- Shop roles in `data/shops.json`: `specs` (defines products + parameters) vs `offers` (EAN-matched offers only). Never order by commission.
 
 ## Deploy
 - `ci.yml`: every push/PR, fixtures build + tests, no deploy. `build.yml`: nightly 00:50 UTC + manual (`quick=true` = no import, fast fix path).

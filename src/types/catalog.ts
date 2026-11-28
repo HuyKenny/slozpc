@@ -127,14 +127,17 @@ export interface Merchant {
   id: string;
   name: string;
   domain: string;
-  network: 'cj' | 'ehub';
-  /** Public network id (CJ advertiser id / eHub a_bid) — appears in every public affiliate link, not a secret. */
+  network: 'cj' | 'ehub' | 'affiliateport';
+  /** Public network id (CJ advertiser id / eHub a_bid / AffiliatePort offer id) — appears in every public affiliate link, not a secret. */
   networkId: string;
   feedKey?: string;
   /** Shipping policy as published on the shop's own page (text only, with source URL); not used for price math unless `shippingFrom` is set. */
   shippingNote?: string;
   shippingSrc?: string;
   marketplace?: boolean;
+  feedFormat?: 'heureka' | 'google';
+  /** specs = defines catalog products with parameters; offers = only EAN-matched offers to existing products. */
+  role?: 'specs' | 'offers';
 }
 
 /** Compact row used by the configurator and category listings (/data/c/<cat>.json). */

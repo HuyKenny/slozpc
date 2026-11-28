@@ -1,14 +1,39 @@
 {
-  "_doc": "Merchants in the comparison. No secrets: CJ advertiser ids and eHub a_bid are public (they are in every affiliate link). feedKey = key in the FEEDS_JSON secret (URL with a token, kept only in credentials/ and GitHub secrets). Shipping: only what the shop publishes on its own page; null = not published in the data, never guessed.",
+  "_doc": "Merchants in the comparison. No secrets: network ids (CJ advertiser id, eHub a_bid, AffiliatePort offer id) are public — they are in every affiliate link. feedKey = key in the FEEDS_JSON secret (feed URL, kept only in credentials/ and GitHub secrets). role: specs = the feed defines catalog products and their parameters; offers = only offers matched to catalog products by EAN. Shipping: only the cheapest delivery the shop publishes in its own feed; null = not published, never guessed.",
   "merchants": [
     {
       "id": "smarty",
       "name": "Smarty.cz",
       "domain": "smarty.cz",
       "imgDomain": "smarty.cz",
-      "network": "ehub",
-      "networkId": "1651aa06",
+      "network": "affiliateport",
+      "networkId": "776",
       "feedKey": "eh_smarty",
+      "feedFormat": "heureka",
+      "role": "specs",
+      "marketplace": false,
+      "note": "Data z produktového feedu obchodu, partnerský odkaz přes AffiliatePort."
+    },
+    {
+      "id": "bscom",
+      "name": "BScom.cz",
+      "domain": "bscom.cz",
+      "network": "ehub",
+      "networkId": "f4a2088a",
+      "feedKey": "eh_bscom",
+      "feedFormat": "google",
+      "role": "offers",
+      "marketplace": false
+    },
+    {
+      "id": "shopcom",
+      "name": "Shopcom.cz",
+      "domain": "shopcom.cz",
+      "network": "ehub",
+      "networkId": "3ea952dd",
+      "feedKey": "eh_shopcom",
+      "feedFormat": "google",
+      "role": "offers",
       "marketplace": false
     },
     {
@@ -17,6 +42,7 @@
       "domain": "allegro.cz",
       "network": "cj",
       "networkId": "6464420",
+      "role": "offers",
       "marketplace": true,
       "note": "Tržiště: nabídku prodává konkrétní prodejce na Allegru, ne Allegro samo."
     }

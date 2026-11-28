@@ -10,6 +10,7 @@ import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import gpuChips from '../../data/specs/gpu-chips.json';
 import { extractSpecs } from '../../src/lib/catalog/params';
+import { MERCHANTS } from '../../src/lib/merchants';
 
 const OUT_GEN = 'src/data/gen';
 const OUT_PUB = 'public/data';
@@ -85,8 +86,11 @@ function main() {
   const usedSlugs = new Set(Object.values(s.ids).map((x) => x.slug));
   const products: Product[] = [];
   let invalid = 0;
+  const specShops = new Set(MERCHANTS.filter((m) => m.role === 'specs').map((m) => m.id));
   for (const [key, rows] of groups) {
-    const primary = [...rows].sort((a, b) => b.params.length - a.params.length)[0]!;
+    // A product needs a row from a specs shop (parameters for compatibility); offer-only groups are skipped.
+    if (!fixtures && !rows.some((r) => specShops.has(r.shop))) continue;
+    const primary = [...rows].sort((a, b) => Number(specShops.has(b.shop)) - Number(specShops.has(a.shop)) || b.params.length - a.params.length)[0]!;
     let ids = s.ids[key];
     if (!ids) {
       const id = hashId(key);
@@ -97,7 +101,7 @@ function main() {
       s.ids[key] = ids;
     }
     s.firstSeen[ids.id] ??= today();
-    const offers: Offer[] = rows.map((r) => ({ shop: r.shop, price: r.price, url: r.url, dispatchDays: r.dispatchDays, shipping: null, seen: s.feeds[r.shop]?.date ?? today(), title: r.title }));
+    const offers: Offer[] = rows.map((r) => ({ shop: r.shop, price: r.price, url: r.url, dispatchDays: r.dispatchDays, shipping: r.shipping ?? null, seen: s.feeds[r.shop]?.date ?? today(), title: r.title }));
     const alg = primary.ean ? s.allegro[primary.ean] : undefined;
     if (alg?.offer && daysAgo(alg.offer.seen) <= ALLEGRO_MAX_AGE_DAYS) offers.push(alg.offer);
     offers.sort((a, b) => a.price - b.price);

@@ -1,6 +1,7 @@
 ---
 import Page from '@/layouts/Page.astro';
 import { MERCHANTS } from '@/lib/merchants';
+import { NETWORK_LABEL } from '@/lib/affiliate/links';
 import { catalog } from '@/lib/data';
 import { czDate } from '@/lib/site';
 const feeds = catalog().feeds;
@@ -12,7 +13,7 @@ const feeds = catalog().feeds;
     {
       MERCHANTS.map((m) => (
         <li>
-          <strong>{m.name}</strong> — {m.network === 'cj' ? 'partnerská síť CJ Affiliate (produktové API)' : 'partnerská síť eHub (produktový XML feed obchodu)'}
+          <strong>{m.name}</strong> — {m.network === 'cj' ? 'partnerská síť CJ Affiliate (produktové API)' : `produktový XML feed obchodu, partnerský odkaz přes ${NETWORK_LABEL[m.network]}`}{m.role === 'specs' ? '; zdroj technických parametrů' : '; nabídky párujeme s katalogem podle EAN'}
           {feeds[m.id] && `, naposledy ${czDate(feeds[m.id]!.date)}`}.
         </li>
       ))

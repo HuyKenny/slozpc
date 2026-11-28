@@ -22,6 +22,8 @@ export interface RawProduct {
   params: Array<[string, string]>;
   specs: Specs;
   dispatchDays: number | null;
+  /** Cheapest delivery published in the shop's feed, haléře; null/undefined = not published. */
+  shipping?: number | null;
 }
 
 export interface ImportRun {

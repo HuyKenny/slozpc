@@ -2,13 +2,14 @@
 import Page from '@/layouts/Page.astro';
 import { AFFILIATE_NOTE } from '@/lib/site';
 import { MERCHANTS } from '@/lib/merchants';
+import { NETWORK_LABEL } from '@/lib/affiliate/links';
 ---
 
 <Page title="Affiliate spolupráce" h1="Informace o affiliate spolupráci" description="Jak SložPC vydělává: partnerské odkazy do obchodů. Provize neovlivňuje pořadí nabídek ani výsledky kontroly kompatibility." updated="28. 11. 2026">
   <p>{AFFILIATE_NOTE}</p>
   <p>Odkazy „Přejít do obchodu“ vedou přes partnerské sítě, se kterými spolupracujeme:</p>
   <ul>
-    {MERCHANTS.map((m) => <li>{m.name} — {m.network === 'cj' ? 'CJ Affiliate' : 'eHub'}</li>)}
+    {MERCHANTS.map((m) => <li>{m.name} — {NETWORK_LABEL[m.network]}</li>)}
   </ul>
   <p>Partnerské odkazy označujeme atributem <code>rel="sponsored"</code>. Provize neovlivňuje pořadí nabídek (řadíme podle ceny), doporučené sestavy ani výsledky kontroly kompatibility.</p>
   <p>Kliknutím na odkaz obchod zjistí, že jste přišli od nás (běžně pomocí cookie obchodu nebo sítě). Nákup samotný a vaše osobní údaje zpracovává obchod.</p>

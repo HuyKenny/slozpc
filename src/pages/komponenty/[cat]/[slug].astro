@@ -193,7 +193,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                     </td>
                     <td class="num font-semibold">{formatCzk(o.price)}</td>
                     <td class="text-[13px]">{o.dispatchDays == null ? 'neuvedeno' : o.dispatchDays === 0 ? 'skladem' : `do ${o.dispatchDays} dnů`}</td>
-                    <td class="text-[13px] text-muted">{o.shipping == null ? 'neuvedena' : formatCzk(o.shipping)}</td>
+                    <td class="text-[13px] text-muted">{o.shipping == null ? 'neuvedena' : o.shipping === 0 ? 'zdarma' : `od ${formatCzk(o.shipping)}`}</td>
                     <td class="text-[13px] text-muted">{czDate(o.seen)}</td>
                     <td class="text-right">
                       <a href={o.url} rel="sponsored noopener" target="_blank" class="btn btn-sm">
@@ -247,7 +247,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
               </details>
             )}
             <p class="mt-2 text-[12px] text-muted">
-              Zdroj: parametry z produktového feedu obchodu {merchantName(product.offers.find((o) => o.shop !== 'allegro')?.shop ?? product.offers[0]?.shop ?? '')}
+              Zdroj: parametry z produktového feedu obchodu {merchantName(product.offers.find((o) => MERCHANT[o.shop]?.role === 'specs')?.shop ?? product.offers[0]?.shop ?? '')}
               {product.specSrc.boardPowerW && (
                 <>
                   ; příkon čipu podle{' '}

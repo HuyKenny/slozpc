@@ -5,6 +5,7 @@ import { refreshAllegro } from './allegro';
 import { cjEnv, loadLocalEnv } from './env';
 import { Budget, acquireLock, feedShrank, readLimits } from './guard';
 import { importHeurekaFeed } from './smarty';
+import { importGoogleOffers } from './google';
 import { loadState, saveState, today, type ImportRun, type RawProduct } from './state';
 import { CATEGORY_KEYS } from '../../src/lib/catalog/categories';
 
@@ -25,14 +26,24 @@ async function main() {
     const run: ImportRun = { start: new Date().toISOString(), end: '', dryRun: limits.dryRun, feeds: {}, cj: { requests: 0, matched: 0, review: 0, status: 'not run' }, products: 0, errors: [] };
     const feeds = JSON.parse(process.env.FEEDS_JSON || '{}') as Record<string, string>;
 
-    for (const m of MERCHANTS.filter((x) => x.network === 'ehub' && x.feedKey)) {
+    // 1) Specs shops (Heureka feeds with parameters) define the catalog; 2) offer shops (Google feeds) add EAN-matched offers.
+    const feedShops = MERCHANTS.filter((x) => x.feedKey);
+    for (const m of [...feedShops.filter((x) => x.role === 'specs'), ...feedShops.filter((x) => x.role !== 'specs')]) {
       const url = feeds[m.feedKey!];
       if (!url) {
         run.feeds[m.id] = { items: 0, kept: 0, status: 'skipped: feed URL missing (FEEDS_JSON)' };
         continue;
       }
       try {
-        const { items, kept } = await importHeurekaFeed(m, url, log);
+        let res: { items: number; kept: RawProduct[] };
+        if (m.feedFormat === 'google') {
+          const ref = new Map<string, RawProduct>();
+          for (const x of feedShops.filter((y) => y.role === 'specs')) for (const p of s.raw[x.id] ?? []) if (p.ean && !ref.has(p.ean)) ref.set(p.ean, p);
+          res = await importGoogleOffers(m, url, ref, s.queue, log);
+        } else {
+          res = await importHeurekaFeed(m, url, log);
+        }
+        const { items, kept } = res;
         const prev = s.feeds[m.id]?.kept;
         if (feedShrank(prev, kept.length)) {
           run.feeds[m.id] = { items, kept: kept.length, status: `kept previous snapshot: shrank ${prev} → ${kept.length}` };
@@ -53,7 +64,9 @@ async function main() {
       }
     }
 
-    const all = Object.values(s.raw).flat();
+    // Allegro (CJ) lookups only for products that come from a specs shop.
+    const specIds = new Set(MERCHANTS.filter((x) => x.role === 'specs').map((x) => x.id));
+    const all = Object.entries(s.raw).flatMap(([id, list]) => (specIds.has(id) ? list : []));
     run.cj = await refreshAllegro(s, all, budget, cjEnv(), log);
     log(`CJ/Allegro: ${run.cj.requests} requests, ${run.cj.matched} matched, ${run.cj.review} to review — ${run.cj.status} (budget used today ${budget.cjUsed})`);
     run.products = all.length;
@@ -62,7 +75,7 @@ async function main() {
     s.updated = run.end;
     if (limits.dryRun) log('DRY_RUN — state not written.');
     else saveState(s);
-    log(`done: ${all.length} products from feeds`);
+    log(`done: ${all.length} catalog products, ${Object.entries(s.raw).filter(([id]) => !specIds.has(id)).reduce((a, [, l]) => a + l.length, 0)} offers from offer shops`);
   } finally {
     release();
   }

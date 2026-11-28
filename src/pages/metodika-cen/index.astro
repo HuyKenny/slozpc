@@ -4,7 +4,7 @@ import Page from '@/layouts/Page.astro';
 
 <Page title="Jak porovnáváme ceny" h1="Jak porovnáváme ceny" description="Odkud bereme ceny, jak párujeme stejné produkty mezi obchody, jak řadíme nabídky a jak počítá optimalizace nákupu." updated="28. 11. 2026">
   <h2>Odkud jsou ceny</h2>
-  <p>Ceny a dostupnost přebíráme z produktových feedů obchodů a z partnerských sítí (CJ Affiliate, eHub) jednou denně. Ceny uvádíme včetně DPH. U každé nabídky vidíte datum, kdy jsme ji naposledy ověřili.</p>
+  <p>Ceny a dostupnost přebíráme z produktových feedů obchodů a z partnerských sítí (CJ Affiliate, eHub, AffiliatePort) jednou denně. Ceny uvádíme včetně DPH. U každé nabídky vidíte datum, kdy jsme ji naposledy ověřili.</p>
   <h2>Párování produktů</h2>
   <p>
     Stejný produkt spojujeme mezi obchody podle kódu EAN (GTIN). Nabídku nespojíme, pokud se názvy liší v rozlišujících údajích (např. RTX 5070 × RTX 5070 Ti, 1 TB × 2 TB, BOX × TRAY, DDR4 × DDR5, nové × použité, samostatný kus × sada) nebo pokud je cena mimo rozsah 0,5–2× ceny jiného obchodu. Takové případy jdou k ruční kontrole a do té doby se nezobrazují.
@@ -12,7 +12,9 @@ import Page from '@/layouts/Page.astro';
   <h2>Řazení nabídek</h2>
   <p>Nabídky řadíme podle ceny. Výše provize, kterou od obchodu případně dostaneme, pořadí neovlivňuje.</p>
   <h2>Doprava</h2>
-  <p>Zapojené obchody v datech cenu dopravy neuvádějí. Ceny proto zobrazujeme bez dopravy a výpočty nákupu označujeme jako orientační. Cenu dopravy si ověřte v košíku obchodu.</p>
+  <p>
+    Některé obchody uvádějí ve svém produktovém feedu cenu dopravy — přebíráme nejlevnější nabízenou dopravu do ČR („doprava od“). Obchody, které ji neuvádějí, mají dopravu označenou jako neuvedenou a výpočet nákupu je pak orientační. Konečnou cenu dopravy vždy ukáže košík obchodu.
+  </p>
   <h2>Optimalizace nákupu</h2>
   <p>
     Konfigurátor u sestavy spočítá několik variant: každá komponenta v nejlevnějším obchodě, nákup v co nejméně obchodech a kompromis s nejvýše dvěma obchody. Algoritmus projde všechny kombinace až tří obchodů a vybere nejlevnější, která pokryje všechny komponenty.
