@@ -1,0 +1,29 @@
+---
+// Switch between the three configurator modes; all share one build (buildStore in localStorage).
+import Icon from '@/components/ui/Icon.astro';
+interface Props {
+  active: 'guide' | 'free' | 'expert';
+}
+const { active } = Astro.props;
+const modes = [
+  { key: 'guide', href: '/konfigurator/', label: 'Průvodce', hint: 'krok po kroku', icon: 'list-checks' },
+  { key: 'free', href: '/konfigurator/volny/', label: 'Volně', hint: 'jako stavebnice', icon: 'blocks' },
+  { key: 'expert', href: '/konfigurator/expert/', label: 'Tabulka', hint: 'pro zkušené', icon: 'table' },
+] as const;
+---
+
+<nav aria-label="Režim konfigurátoru" class="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-bg-3 p-1">
+  {
+    modes.map((m) => (
+      <a
+        href={m.href}
+        aria-current={m.key === active ? 'page' : undefined}
+        class:list={['flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13.5px] font-bold', m.key === active ? 'bg-bg text-ink shadow-sm' : 'text-ink-2 hover:text-ink']}
+      >
+        <Icon name={m.icon} size={15} />
+        {m.label}
+        <span class="hidden text-[12px] font-medium text-muted md:inline">{m.hint}</span>
+      </a>
+    ))
+  }
+</nav>

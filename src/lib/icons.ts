@@ -47,6 +47,14 @@ import circleX from 'lucide-static/icons/circle-x.svg?raw';
 import circleCheck from 'lucide-static/icons/circle-check.svg?raw';
 import arrowUpDown from 'lucide-static/icons/arrow-up-down.svg?raw';
 import slidersHorizontal from 'lucide-static/icons/sliders-horizontal.svg?raw';
+import arrowDown from 'lucide-static/icons/arrow-down.svg?raw';
+import blocks from 'lucide-static/icons/blocks.svg?raw';
+import gamepad2 from 'lucide-static/icons/gamepad-2.svg?raw';
+import listChecks from 'lucide-static/icons/list-checks.svg?raw';
+import piggyBank from 'lucide-static/icons/piggy-bank.svg?raw';
+import rotateCcw from 'lucide-static/icons/rotate-ccw.svg?raw';
+import table from 'lucide-static/icons/table.svg?raw';
+import undo2 from 'lucide-static/icons/undo-2.svg?raw';
 
 const ICONS = {
   'app-window': appWindow,
@@ -97,6 +105,14 @@ const ICONS = {
   wrench,
   x,
   zap,
+  'arrow-down': arrowDown,
+  blocks,
+  'gamepad-2': gamepad2,
+  'list-checks': listChecks,
+  'piggy-bank': piggyBank,
+  'rotate-ccw': rotateCcw,
+  table,
+  'undo-2': undo2,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const icon = (n: string): string => (ICONS as Record<string, string>)[n] ?? ICONS.box;

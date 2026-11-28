@@ -31,6 +31,9 @@ export const PURPOSES = {
 export type Purpose = keyof typeof PURPOSES;
 export type Resolution = 'fhd' | 'qhd' | '4k';
 
+/** Key of a CPU×GPU pair for Request.avoid. */
+export const pairKey = (cpu: string | undefined, gpu: string | undefined) => `${cpu ?? '-'}|${gpu ?? '-'}`;
+
 export interface Request {
   budget: number; // haléře
   purpose: Purpose;
@@ -42,6 +45,8 @@ export interface Request {
   quiet?: boolean;
   upgrade?: boolean;
   owned?: SlotKey[];
+  /** CPU×GPU pairs to skip ("cpuId|gpuId", gpu "-" when none): "Poskládat znovu" asks for a different proposal. */
+  avoid?: string[];
 }
 
 export interface Pick {
@@ -253,6 +258,7 @@ export function recommend(req: Request, pool: Cand[]): Result {
     for (const gpu of gpus) {
       const head = (cpu?.p ?? 0) + (gpu?.p ?? 0);
       if (head >= req.budget) continue;
+      if (req.avoid?.includes(pairKey(cpu?.id, gpu?.id))) continue;
       // Balance rule (price-based, no benchmarks): the processor must cost at least a set share of the graphics card,
       // so a high-end card is never paired with the cheapest processor.
       if (cpu && gpu && (cpu.p < gpu.p * minCpuShare || (req.purpose === 'gaming' && cpu.p > gpu.p))) continue;

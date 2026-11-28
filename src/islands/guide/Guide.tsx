@@ -5,8 +5,8 @@ import { useStore } from '@nanostores/preact';
 import { CAT, SLOT, type CategoryKey, type SlotKey } from '@/lib/catalog/categories';
 import { checkBuild, candidateStatus, type Build, type Part } from '@/lib/compatibility';
 import { estimatePower } from '@/lib/compatibility/power';
-import { buildPrice, formatCzk, optimize, type Line } from '@/lib/pricing';
-import { PURPOSES, recommend, type Cand, type Purpose, type Request, type Result } from '@/lib/recommendation';
+import { buildPrice, formatCzk, type Line } from '@/lib/pricing';
+import { PURPOSES, pairKey, recommend, type Cand, type Purpose, type Request, type Result } from '@/lib/recommendation';
 import { alternativesFor, modelKey, type Alt } from '@/lib/recommendation/alternatives';
 import { GUIDE_STEPS, EXTRA_SLOTS, PURPOSE_INFO, type GuideStep } from '@/lib/guide/steps';
 import { specSummary } from '@/lib/catalog/specLabels';
@@ -18,6 +18,8 @@ import { $store, currentBuild, initStore, newBuild, setItems } from '../buildSto
 import { loadCategory, rowOffers, toPart } from '../data';
 import { Picker } from '../Picker';
 import { I, Img, StatusChip } from '../ui';
+import { IssuesList, PlansCard } from '../build/BuildCards';
+import { BuildExtras } from '../build/BuildExtras';
 
 type Phase = 'start' | 'step' | 'summary';
 const CORE: CategoryKey[] = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd', 'cooler', 'aio', 'psu', 'case', 'fan'];
@@ -146,17 +148,22 @@ export default function Guide() {
     }
   };
 
-  const propose = () => {
+  const [avoid, setAvoid] = useState<string[]>([]);
+  const propose = (again = false) => {
     if (!rows) return;
     setBusy(true);
     setFail(null);
-    const req: Request = { budget: budget * 100, purpose, resolution: res, cpuBrand, gpuVendor, size, wifi, quiet };
+    const cur = (s: SlotKey) => items.find((x) => x.slot === s)?.id;
+    const nextAvoid = again ? [...avoid, pairKey(cur('cpu'), cur('gpu'))] : [];
+    const req: Request = { budget: budget * 100, purpose, resolution: res, cpuBrand, gpuVendor, size, wifi, quiet, avoid: nextAvoid };
     const r = recommend(req, pool);
     setBusy(false);
     if (!r.ok) {
-      setFail(r);
+      if (again) flash('Jiná kompatibilní sestava se do rozpočtu nevešla. Zkuste vyšší rozpočet nebo začněte od nuly.');
+      else setFail(r);
       return;
     }
+    setAvoid(nextAvoid);
     const its: ShareItem[] = r.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 }));
     newBuild(its, `${PURPOSES[purpose]} do ${budget.toLocaleString('cs-CZ')} Kč`);
     const w: Record<string, string> = {};
@@ -164,7 +171,17 @@ export default function Guide() {
     setWhy(w);
     writeWhy(w);
     setStepIdx(0);
-    setPhase('step');
+    if (again) {
+      setPhase('summary');
+      flash('Hotovo, tady je jiný návrh. Předchozí sestavu najdete v přehledu sestav.');
+    } else setPhase('step');
+  };
+  const startOver = () => {
+    newBuild([], 'Moje sestava');
+    setAvoid([]);
+    setFail(null);
+    setStepIdx(0);
+    setPhase('start');
   };
   const startManual = () => {
     newBuild([], 'Moje sestava');
@@ -183,7 +200,7 @@ export default function Guide() {
           {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet }}
           busy={busy || !rows}
           fail={fail}
-          onPropose={propose}
+          onPropose={() => propose()}
           onManual={startManual}
           hasBuild={items.length > 0}
           onContinue={() => setPhase('step')}
@@ -205,7 +222,7 @@ export default function Guide() {
         />
       )}
 
-      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} why={why} flash={flash} />}
+      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} why={why} flash={flash} res={res} purpose={purpose} onAgain={() => propose(true)} onScratch={startOver} />}
 
       {phase !== 'start' && (
         <BottomBar
@@ -697,11 +714,23 @@ function BottomBar(p: BarProps) {
 }
 
 // ---------------------------------------------------------------- summary
-function Summary({ build, items, rows, lines, why, flash }: { build: Build; items: ShareItem[]; rows: StepProps['rows']; lines: Line[]; why: Record<string, string>; flash: (m: string) => void }) {
+interface SummaryProps {
+  build: Build;
+  items: ShareItem[];
+  rows: StepProps['rows'];
+  lines: Line[];
+  why: Record<string, string>;
+  flash: (m: string) => void;
+  res: Request['resolution'];
+  purpose: Purpose;
+  onAgain: () => void;
+  onScratch: () => void;
+}
+function Summary({ build, items, rows, lines, why, flash, res, purpose, onAgain, onScratch }: SummaryProps) {
+  const [again, setAgain] = useState(false);
   const report = checkBuild(build);
   const power = estimatePower(build);
   const price = buildPrice(lines);
-  const plans = lines.length > 1 ? optimize(lines) : null;
   const share = `${location.origin}/konfigurator/?b=${encodeBuild(items)}`;
   const order: SlotKey[] = [...GUIDE_STEPS.map((s) => s.slot), ...EXTRA_SLOTS];
   const sorted = [...items].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
@@ -714,11 +743,38 @@ function Summary({ build, items, rows, lines, why, flash }: { build: Build; item
     }
   };
   const nonOk = report.results.filter((r) => r.status !== 'COMPATIBLE');
+  const againPanel = again && (
+    <div class="card mt-3 grid gap-3 border-ink p-4 sm:grid-cols-2" role="group" aria-label="Poskládat znovu">
+      <button type="button" class="rounded-2xl bg-bg-2 p-4 text-left hover:bg-accent-soft" onClick={() => (setAgain(false), onAgain())}>
+        <span class="flex items-center gap-2 font-bold">
+          <I n="refresh-cw" size={16} />
+          Jiný návrh, stejné zadání
+        </span>
+        <span class="mt-1 block text-[13.5px] text-ink-2">Stejný účel i rozpočet, ale jiná kombinace procesoru a grafiky.</span>
+      </button>
+      <button type="button" class="rounded-2xl bg-bg-2 p-4 text-left hover:bg-accent-soft" onClick={() => (setAgain(false), onScratch())}>
+        <span class="flex items-center gap-2 font-bold">
+          <I n="rotate-ccw" size={16} />
+          Začít úplně od nuly
+        </span>
+        <span class="mt-1 block text-[13.5px] text-ink-2">Znovu vyberete účel a rozpočet. Tahle sestava zůstane uložená.</span>
+      </button>
+    </div>
+  );
   return (
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div class="min-w-0">
-        <p class="eyebrow">Hotovo</p>
-        <h2 class="text-[28px] sm:text-[32px]">Vaše sestava</h2>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Hotovo</p>
+            <h2 class="text-[28px] sm:text-[32px]">Vaše sestava</h2>
+          </div>
+          <button type="button" class="btn btn-sm" aria-expanded={again} onClick={() => setAgain(!again)}>
+            <I n="rotate-ccw" size={14} />
+            Poskládat znovu
+          </button>
+        </div>
+        {againPanel}
         <ol class="mt-4 grid gap-3">
           {sorted.map((it) => {
             const hit = rows.get(it.id);
@@ -750,16 +806,9 @@ function Summary({ build, items, rows, lines, why, flash }: { build: Build; item
         {nonOk.length > 0 && (
           <div class="card mt-4 p-4">
             <h3 class="text-[17px]">Na co dát pozor</h3>
-            <ul class="mt-2 grid gap-2">
-              {nonOk.map((r) => (
-                <li class="flex flex-wrap items-start gap-2 text-[14px]">
-                  <StatusChip status={r.status} />
-                  <span>
-                    <strong>{r.title}:</strong> {r.message} {r.advice}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div class="mt-2">
+              <IssuesList report={report} />
+            </div>
           </div>
         )}
         <div class="card mt-4 flex flex-wrap items-center gap-4 bg-accent-soft p-5">
@@ -789,28 +838,8 @@ function Summary({ build, items, rows, lines, why, flash }: { build: Build; item
             <dd class="num text-right">{power.recommendedPsuW ? `${power.recommendedPsuW} W` : '–'}</dd>
           </dl>
         </div>
-        {plans && (
-          <div class="card p-5">
-            <h3 class="text-[17px]">Kde nakoupit</h3>
-            <dl class="mt-2 grid gap-2 text-[14px]">
-              {[
-                ['Každý díl nejlevněji', plans.cheapestParts],
-                ['Nejméně zásilek', plans.fewestShipments],
-              ].map(([l, a]) =>
-                a && typeof a === 'object' ? (
-                  <div class="flex justify-between gap-2">
-                    <dt>
-                      {l as string}
-                      <span class="block text-[12.5px] text-muted">{a.shops.map(merchantName).join(' + ')}</span>
-                    </dt>
-                    <dd class="num font-bold">{formatCzk(a.total ?? a.items)}</dd>
-                  </div>
-                ) : null,
-              )}
-            </dl>
-            <p class="mt-2 text-[12px] text-muted">{plans.shippingKnown ? 'Včetně dopravy uvedené obchody.' : 'Bez dopravy, pokud ji obchod neuvádí.'}</p>
-          </div>
-        )}
+        <PlansCard lines={lines} />
+        <BuildExtras build={build} total={price.total} complete={!report.missing.length} resolution={res} games={purpose === 'gaming' || purpose === 'streaming' || !!build.gpu?.length} />
         <div class="card grid gap-2 p-5">
           <button type="button" class="btn btn-primary" onClick={() => void copy()}>
             <I n="share-2" size={16} />
@@ -819,6 +848,10 @@ function Summary({ build, items, rows, lines, why, flash }: { build: Build; item
           <a class="btn" href="/konfigurator/expert/">
             Upravit v tabulce (expert)
           </a>
+          <button type="button" class="btn" onClick={() => (setAgain(true), document.getElementById('pruvodce')?.scrollIntoView({ block: 'start' }))}>
+            <I n="rotate-ccw" size={16} />
+            Poskládat znovu
+          </button>
           <button type="button" class="btn" onClick={() => window.print()}>
             <I n="printer" size={16} />
             Vytisknout

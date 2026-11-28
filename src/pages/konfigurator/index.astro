@@ -3,6 +3,7 @@ import Base from '@/layouts/Base.astro';
 import Guide from '@/islands/guide/Guide';
 import { catalog } from '@/lib/data';
 import { czDate } from '@/lib/site';
+import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
 ---
 
 <Base title="Sestavit PC krok po kroku – průvodce" description="Řekněte, na co počítač potřebujete a kolik chcete utratit. Navrhneme kompatibilní sestavu z cen českých obchodů a provedeme vás krok po kroku s vysvětlením a levnějšími i lepšími alternativami.">
@@ -12,9 +13,9 @@ import { czDate } from '@/lib/site';
         <h1 class="text-[32px] sm:text-[40px]">Sestavíme PC spolu</h1>
         <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Krok po kroku, s vysvětlením, proč který díl, a s levnější i lepší alternativou u každé komponenty.</p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-col items-start gap-2 sm:items-end">
+        <ModeSwitch active="guide" />
         <span class="text-[12px] text-muted">Ceny k {czDate(catalog().lastImport)}</span>
-        <a class="btn btn-sm" href="/konfigurator/expert/">Expertní režim</a>
       </div>
     </div>
     <Guide client:load />

@@ -3,6 +3,7 @@ import Base from '@/layouts/Base.astro';
 import Configurator from '@/islands/Configurator';
 import { catalog } from '@/lib/data';
 import { czDate } from '@/lib/site';
+import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
 ---
 
 <Base title="Konfigurátor PC – expertní režim" description="Expertní tabulkový konfigurátor PC: všechny komponenty na jedné obrazovce, kontrola kompatibility, odhad spotřeby a ceny z českých obchodů." canonicalPath="/konfigurator/expert/">
@@ -13,7 +14,10 @@ import { czDate } from '@/lib/site';
         <h1 class="text-[30px]">Konfigurátor PC</h1>
         <p class="mt-1 text-ink-2">Všechny komponenty v jedné tabulce. Sestava je stejná jako v <a class="link" href="/konfigurator/">průvodci</a>.</p>
       </div>
-      <p class="text-[12px] text-muted">Ceny aktualizovány {czDate(catalog().lastImport)}</p>
+      <div class="flex flex-col items-start gap-2 sm:items-end">
+        <ModeSwitch active="expert" />
+        <span class="text-[12px] text-muted">Ceny aktualizovány {czDate(catalog().lastImport)}</span>
+      </div>
     </div>
     <Configurator client:load />
   </div>
