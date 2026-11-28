@@ -157,8 +157,10 @@ export function extractSpecs(cat: CategoryKey, p: Params, title: string): Specs 
       set('m2Slots', int(pick(p, 'Počet M.2 slotů')));
       set('sataPorts', int(pick(p, 'Počet SATA konektorů')));
       set('cpuGenerations', list(pick(p, 'Podporovaná generace procesoru')));
-      const net = pick(p, 'Typ připojení');
-      if (net) set('wifi', /wi-?fi|wlan|bezdrát/i.test(net));
+      // Smarty lists wireless separately ("Bezdrátová připojení: Wi-Fi"); when only wired connections are listed, there is no Wi-Fi.
+      const wl = pick(p, 'Bezdrátová připojení');
+      if ((wl && /wi-?fi|wlan/i.test(wl)) || /\bwi-?fi\b/i.test(title)) set('wifi', true);
+      else if (pick(p, 'Drátová připojení')) set('wifi', false);
       break;
     }
     case 'ram': {

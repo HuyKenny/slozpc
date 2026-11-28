@@ -9,6 +9,7 @@ import { ProductSchema, type CatalogRow, type Offer, type PricePoint, type Produ
 import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import gpuChips from '../../data/specs/gpu-chips.json';
+import { extractSpecs } from '../../src/lib/catalog/params';
 
 const OUT_GEN = 'src/data/gen';
 const OUT_PUB = 'public/data';
@@ -100,7 +101,8 @@ function main() {
     const alg = primary.ean ? s.allegro[primary.ean] : undefined;
     if (alg?.offer && daysAgo(alg.offer.seen) <= ALLEGRO_MAX_AGE_DAYS) offers.push(alg.offer);
     offers.sort((a, b) => a.price - b.price);
-    const specs = { ...primary.specs };
+    // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
+    const specs = primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
     const specSrc: Record<string, string> = {};
     if (primary.cat === 'gpu') {
       const chip = boardPower(specs.gpuChip, specs.vramGb);

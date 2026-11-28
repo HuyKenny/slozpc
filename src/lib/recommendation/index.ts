@@ -90,7 +90,7 @@ export function profileFor(r: Request): Profile {
       return { gpu: true, share: { ...gaming, gpu: 0.45, cpu: 0.15, ram: 0.1 }, ramGb: 32, ssdGb: 1000, minVram: 16 };
     case 'gaming':
     default:
-      return { gpu: true, share: gaming, ramGb: r.budget >= 2_500_000 ? 32 : 16, ssdGb: r.budget >= 3_000_000 ? 2000 : 1000, minVram: VRAM_BY_RES[r.resolution ?? 'fhd'] };
+      return { gpu: true, share: gaming, ramGb: r.budget >= 5_000_000 ? 32 : 16, ssdGb: r.budget >= 5_500_000 ? 2000 : 1000, minVram: VRAM_BY_RES[r.resolution ?? 'fhd'] };
   }
 }
 
@@ -100,16 +100,6 @@ const okWith = (build: Build, slot: SlotKey, c: Cand) => {
   return s.status === 'COMPATIBLE' || s.status === 'WARNING' ? s : null;
 };
 
-/** Highest-priced "model class" whose cheapest offer fits `cap`; inside it the cheapest product. Group key = model (chip / CPU name). */
-function bestUnder<T extends Cand>(list: T[], cap: number, key: (c: T) => string): T | undefined {
-  const cheapestPerModel = new Map<string, T>();
-  for (const c of list) {
-    const k = key(c);
-    const cur = cheapestPerModel.get(k);
-    if (!cur || c.p < cur.p) cheapestPerModel.set(k, c);
-  }
-  return [...cheapestPerModel.values()].filter((c) => c.p <= cap).sort((a, b) => b.p - a.p)[0];
-}
 const cheapest = <T extends Cand>(list: T[]) => [...list].sort((a, b) => a.p - b.p)[0];
 
 const cpuModel = (c: Cand) =>
@@ -119,122 +109,176 @@ const cpuModel = (c: Cand) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+interface Ctx {
+  req: Request;
+  prof: Profile;
+  owned: Set<SlotKey>;
+  by: (cat: CategoryKey) => Cand[];
+  ffAllowed: string[];
+}
+
+/** Completes a build around a fixed CPU (+ GPU): cheapest parts that pass compatibility without reservations. */
+function complete(ctx: Ctx, cpu: Cand | null, gpu: Cand | null): { picks: Pick[]; build: Build } | { reason: string } {
+  const { req, prof, owned, by, ffAllowed } = ctx;
+  const picks: Pick[] = [];
+  const build: Build = {};
+  const put = (slot: SlotKey, c: Cand, why: string) => {
+    picks.push({ slot, cand: c, why });
+    (build[slot] ??= []).push(toPart(c));
+  };
+  if (cpu) put('cpu', cpu, '');
+  if (gpu) put('gpu', gpu, '');
+
+  // Board and memory are chosen together: a cheap DDR5 board is no bargain when DDR5 kits cost several times more than DDR4.
+  const ramFor = (b: Build) =>
+    by('ram')
+      .filter((c) => c.sp.ramFormat === 'DIMM' && c.sp.ramModules === 2 && (c.sp.ramTotalGb ?? 0) >= prof.ramGb)
+      .filter((c) => okWith(b, 'ram', c)?.status === 'COMPATIBLE');
+  const pickRam = (list: Cand[]) => {
+    const minCap = Math.min(...list.map((c) => c.sp.ramTotalGb ?? Infinity));
+    return cheapest(list.filter((c) => c.sp.ramTotalGb === minCap));
+  };
+  if (!owned.has('motherboard')) {
+    const mbs = by('motherboard')
+      .filter((c) => c.sp.formFactor && ffAllowed.includes(c.sp.formFactor) && (!req.wifi || c.sp.wifi === true))
+      .filter((c) => !req.upgrade || (c.sp.memorySlots ?? 0) >= 4 || req.size === 'itx')
+      .filter((c) => okWith(build, 'motherboard', c)?.status === 'COMPATIBLE');
+    let bestPair: { mb: Cand; ram: Cand | null; cost: number } | null = null;
+    for (const type of new Set(mbs.map((m) => m.sp.memoryType))) {
+      const mb = cheapest(mbs.filter((m) => m.sp.memoryType === type));
+      if (!mb) continue;
+      const ram = owned.has('ram') ? null : (pickRam(ramFor({ ...build, motherboard: [toPart(mb)] })) ?? null);
+      if (!owned.has('ram') && !ram) continue;
+      const cost = mb.p + (ram?.p ?? 0);
+      if (!bestPair || cost < bestPair.cost) bestPair = { mb, ram, cost };
+    }
+    if (!bestPair) return { reason: 'Nenašli jsme základní desku a paměti, u kterých by kontrola s procesorem prošla bez výhrad.' };
+    put('motherboard', bestPair.mb, `Nejlevnější deska, u které kontrola s procesorem prošla bez výhrad (patice ${bestPair.mb.sp.socket}, ${bestPair.mb.sp.memoryType}); typ paměti jsme volili podle toho, co vyjde levněji i s pamětí${req.wifi ? ', s Wi-Fi' : ''}${req.upgrade ? ', se 4 paměťovými sloty pro pozdější rozšíření' : ''}.`);
+    if (bestPair.ram) put('ram', bestPair.ram, `Nejlevnější sada 2 × ${bestPair.ram.sp.ramModuleGb} GB ${bestPair.ram.sp.memoryType}, kterou deska i procesor podporují. Dva moduly využijí dvoukanálový režim.`);
+  } else if (!owned.has('ram')) {
+    const ram = pickRam(ramFor(build));
+    if (!ram) return { reason: `Nenašli jsme kompatibilní sadu pamětí ${prof.ramGb} GB (2 moduly).` };
+    put('ram', ram, `Nejlevnější sada 2 × ${ram.sp.ramModuleGb} GB ${ram.sp.memoryType}, kterou deska i procesor podporují. Dva moduly využijí dvoukanálový režim.`);
+  }
+  if (!owned.has('ssd')) {
+    const ssds = by('ssd').filter((c) => /^M\.2/.test(c.sp.storageFormat ?? '') && /NVMe/.test(c.sp.storageInterface ?? '') && (c.sp.capacityGb ?? 0) >= prof.ssdGb * 0.95);
+    const minCap = Math.min(...ssds.map((c) => c.sp.capacityGb ?? Infinity));
+    const ssd = cheapest(ssds.filter((c) => c.sp.capacityGb === minCap));
+    if (!ssd) return { reason: 'Nenašli jsme vhodný SSD disk M.2 NVMe.' };
+    put('ssd', ssd, `Nejlevnější disk M.2 NVMe s kapacitou alespoň ${prof.ssdGb >= 1000 ? `${prof.ssdGb / 1000} TB` : `${prof.ssdGb} GB`}.`);
+  }
+  if (prof.hdd && !owned.has('hdd')) {
+    const hdd = cheapest(by('hdd').filter((c) => /3\.5/.test(c.sp.storageFormat ?? '') && (c.sp.capacityGb ?? 0) >= 4000));
+    if (hdd) put('hdd', hdd, 'Nejlevnější 3,5" disk s kapacitou alespoň 4 TB pro data.');
+  }
+  const cpuPart = build.cpu?.[0];
+  if (cpuPart && !owned.has('cooler') && (cpuPart.specs.coolerIncluded !== true || req.quiet)) {
+    const need = (cpuPart.specs.tdpW ?? 65) * (req.quiet ? 1.5 : 1);
+    const coolers = by('cooler').filter((c) => (c.sp.coolerTdpW ?? 0) >= need && okWith(build, 'cooler', c)?.status === 'COMPATIBLE' && (req.size !== 'itx' || (c.sp.coolerHeightMm ?? 999) <= 70));
+    const cooler = cheapest(coolers);
+    if (cooler) put('cooler', cooler, `Nejlevnější vzduchový chladič s podporou patice ${cpuPart.specs.socket} a chladicím výkonem alespoň ${Math.round(need)} W${req.quiet ? ' (s rezervou 50 % pro tichý provoz)' : ''}.`);
+    else if (cpuPart.specs.coolerIncluded !== true) return { reason: 'Nenašli jsme chladič, který by se k procesoru a skříni hodil.' };
+  }
+  if (!owned.has('case')) {
+    const cases = by('case').filter((c) => okWith(build, 'case', c)?.status === 'COMPATIBLE' && (req.size === 'any' || !req.size || (c.sp.caseFormFactors ?? []).every((f) => f !== 'ATX' && f !== 'E-ATX')));
+    const pc = cheapest(cases);
+    if (!pc) return { reason: 'Nenašli jsme skříň, do které by se podle parametrů vešla deska, grafika a chladič.' };
+    put('case', pc, `Nejlevnější skříň, do které se podle parametrů výrobce vejde deska${build.gpu?.[0] ? `, grafická karta (${build.gpu[0].specs.gpuLengthMm} mm)` : ''}${build.cooler?.[0]?.specs.coolerHeightMm ? ` a chladič (${build.cooler[0].specs.coolerHeightMm} mm)` : ''}.`);
+  }
+  if (!owned.has('psu')) {
+    const est = estimatePower(build);
+    const needW = est.recommendedPsuW ?? build.gpu?.[0]?.specs.gpuRecommendedPsuW ?? 450;
+    const psus = by('psu').filter((c) => (c.sp.psuW ?? 0) >= needW && okWith(build, 'psu', c)?.status === 'COMPATIBLE' && (req.size === 'itx' || !/^SFX/.test(c.sp.psuFormat ?? '')));
+    const gold = psus.filter((c) => /gold|platinum|titanium/i.test(c.sp.psuEfficiency ?? ''));
+    const psu = cheapest(gold.length && req.budget >= 2_500_000 ? gold : psus);
+    if (!psu) return { reason: `Nenašli jsme kompatibilní zdroj s výkonem alespoň ${needW} W.` };
+    put('psu', psu, `Nejlevnější ${/gold|platinum|titanium/i.test(psu.sp.psuEfficiency ?? '') ? 'zdroj s certifikací Gold nebo lepší' : 'zdroj'} s výkonem alespoň ${needW} W (odhad spotřeby + 35 % rezerva${build.gpu?.[0]?.specs.gpuRecommendedPsuW ? `, doporučení výrobce karty ${build.gpu[0].specs.gpuRecommendedPsuW} W` : ''}) a s potřebnými konektory.`);
+  }
+  return { picks, build };
+}
+
+/** Cheapest product per model, most expensive models first. */
+function models<T extends Cand>(list: T[], key: (c: T) => string): T[] {
+  const m = new Map<string, T>();
+  for (const c of list) {
+    const k = key(c);
+    const cur = m.get(k);
+    if (!cur || c.p < cur.p) m.set(k, c);
+  }
+  return [...m.values()].sort((a, b) => b.p - a.p);
+}
+
 export function recommend(req: Request, pool: Cand[]): Result {
   const prof = profileFor(req);
   const owned = new Set(req.owned ?? []);
-  const by = (cat: CategoryKey) => pool.filter((c) => c.cat === cat && c.p > 0);
+  const byCache = new Map<CategoryKey, Cand[]>();
+  const by = (cat: CategoryKey) => byCache.get(cat) ?? byCache.set(cat, pool.filter((c) => c.cat === cat && c.p > 0)).get(cat)!;
   const notes: string[] = [];
-  const result = (picks: Pick[], ok: boolean, reason?: string): Result => ({ ok, picks, total: picks.reduce((a, x) => a + x.cand.p, 0), reason, notes });
   const ffAllowed = req.size === 'itx' ? ['ITX'] : req.size === 'compact' ? ['ITX', 'mATX'] : ['ITX', 'mATX', 'ATX'];
-  const ownedCount = [...owned].length;
-  if (ownedCount) notes.push(`Díly, které už máte (${[...owned].map((s) => SLOT[s].name.toLowerCase()).join(', ')}), do sestavy ani ceny nepočítáme a jejich kompatibilitu neověřujeme.`);
+  const ctx: Ctx = { req, prof, owned, by, ffAllowed };
+  if (owned.size) notes.push(`Díly, které už máte (${[...owned].map((s) => SLOT[s].name.toLowerCase()).join(', ')}), do sestavy ani ceny nepočítáme a jejich kompatibilitu neověřujeme.`);
 
-  // The GPU share is lowered step by step until the whole build fits the budget.
-  for (let squeeze = 0; squeeze < 8; squeeze++) {
-    const factor = 1 - squeeze * 0.1;
-    const share = (slot: SlotKey) => (prof.share[slot] ?? 0) * req.budget * (slot === 'gpu' ? factor : 1 + (squeeze * 0.02));
-    const picks: Pick[] = [];
-    const build: Build = {};
-    const put = (slot: SlotKey, c: Cand, why: string) => {
-      picks.push({ slot, cand: c, why });
-      (build[slot] ??= []).push(toPart(c));
-    };
+  // Candidate processors and graphics cards (one product per model, cheapest offer).
+  let cpus: Array<Cand | null> = [null];
+  if (!owned.has('cpu')) {
+    let list = by('cpu').filter((c) => c.sp.socket && (!req.cpuBrand || (c.b ?? c.n).toLowerCase().includes(req.cpuBrand)));
+    if (!prof.gpu) list = list.filter((c) => c.sp.igpu === true);
+    if (prof.minCores) list = list.filter((c) => (c.sp.cores ?? 0) >= prof.minCores!);
+    if (prof.maxTdp) list = list.filter((c) => (c.sp.tdpW ?? 999) <= prof.maxTdp!);
+    const all = models(list, cpuModel).filter((c) => c.p <= req.budget * 0.5);
+    cpus = [...all.slice(0, 10), ...all.slice(-4)].filter((c, i, a) => a.indexOf(c) === i);
+    if (!cpus.length) return { ok: false, picks: [], total: 0, reason: 'V katalogu není procesor, který by splnil požadavky.', notes };
+  }
+  let gpus: Array<Cand | null> = [null];
+  if (prof.gpu && !owned.has('gpu')) {
+    let list = by('gpu').filter((c) => c.sp.gpuChip && c.sp.vramGb && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(c.sp.gpuChip ?? ''));
+    if (req.gpuVendor) list = list.filter((c) => (c.sp.gpuVendor ?? '').toLowerCase().includes(req.gpuVendor!));
+    if (prof.minVram) list = list.filter((c) => (c.sp.vramGb ?? 0) >= prof.minVram!);
+    const all = models(list, (c) => `${c.sp.gpuChip} ${c.sp.vramGb}`).filter((c) => c.p <= req.budget * 0.65);
+    gpus = [...all.slice(0, 10), ...all.slice(-3)].filter((c, i, a) => a.indexOf(c) === i);
+    if (!gpus.length) return { ok: false, picks: [], total: 0, reason: `Za tento rozpočet v katalogu není grafická karta s alespoň ${prof.minVram ?? 8} GB paměti.`, notes };
+  }
 
-    // CPU
-    if (!owned.has('cpu')) {
-      let cpus = by('cpu').filter((c) => c.sp.socket && (!req.cpuBrand || (c.b ?? c.n).toLowerCase().includes(req.cpuBrand)));
-      if (!prof.gpu) cpus = cpus.filter((c) => c.sp.igpu === true);
-      if (prof.minCores) cpus = cpus.filter((c) => (c.sp.cores ?? 0) >= prof.minCores!);
-      if (prof.maxTdp) cpus = cpus.filter((c) => (c.sp.tdpW ?? 999) <= prof.maxTdp!);
-      const cpu = bestUnder(cpus, share('cpu'), cpuModel) ?? cheapest(cpus);
-      if (!cpu) return result(picks, false, 'V katalogu není procesor, který by splnil požadavky.');
-      put('cpu', cpu, `Nejvyšší model procesoru, jehož cena se vejde do části rozpočtu pro procesor (${czk(share('cpu'))})${prof.minCores ? `, s alespoň ${prof.minCores} jádry` : ''}${!prof.gpu ? ' a s integrovanou grafikou, takže nepotřebujete grafickou kartu' : ''}.`);
-    }
-
-    // GPU
-    if (prof.gpu && !owned.has('gpu')) {
-      let gpus = by('gpu').filter((c) => c.sp.gpuChip && c.sp.vramGb && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(c.sp.gpuChip ?? ''));
-      if (req.gpuVendor) gpus = gpus.filter((c) => (c.sp.gpuVendor ?? '').toLowerCase().includes(req.gpuVendor!));
-      if (prof.minVram) gpus = gpus.filter((c) => (c.sp.vramGb ?? 0) >= prof.minVram!);
-      const gpu = bestUnder(gpus, share('gpu'), (c) => `${c.sp.gpuChip} ${c.sp.vramGb}`);
-      if (!gpu) {
-        if (squeeze === 7) return result(picks, false, `Za tento rozpočet v katalogu není grafická karta s alespoň ${prof.minVram ?? 8} GB paměti.`);
+  // Search CPU × GPU pairs; keep the valid build within budget that spends the most on the parts that matter for the purpose.
+  const wGpu = prof.gpu ? 1 : 0;
+  // Gaming: the graphics card matters most, the processor is a secondary criterion. Creative work: both count.
+  const wCpu = prof.gpu ? (req.purpose === 'video' || req.purpose === '3d' || req.purpose === 'streaming' ? 0.9 : 0.15) : 1;
+  const minCpuShare = req.purpose === 'video' || req.purpose === '3d' ? 0.45 : req.purpose === 'streaming' ? 0.4 : 0.3;
+  let best: { picks: Pick[]; build: Build; total: number; score: number } | null = null;
+  let cheapestTotal = Infinity;
+  let lastReason = '';
+  for (const cpu of cpus) {
+    for (const gpu of gpus) {
+      const head = (cpu?.p ?? 0) + (gpu?.p ?? 0);
+      if (head >= req.budget) continue;
+      // Balance rule (price-based, no benchmarks): the processor must cost at least a set share of the graphics card,
+      // so a high-end card is never paired with the cheapest processor.
+      if (cpu && gpu && (cpu.p < gpu.p * minCpuShare || (req.purpose === 'gaming' && cpu.p > gpu.p))) continue;
+      const r = complete(ctx, cpu, gpu);
+      if ('reason' in r) {
+        lastReason = r.reason;
         continue;
       }
-      put('gpu', gpu, `Nejvyšší model čipu (${gpu.sp.gpuChip}, ${gpu.sp.vramGb} GB), jehož nejlevnější karta se vejde do části rozpočtu pro grafiku (${czk(share('gpu'))}). Z karet s tímto čipem bereme nejlevnější.${prof.minVram ? ` Pro zvolené použití chceme alespoň ${prof.minVram} GB grafické paměti.` : ''}`);
+      const total = r.picks.reduce((a, x) => a + x.cand.p, 0);
+      cheapestTotal = Math.min(cheapestTotal, total);
+      if (total > req.budget) continue;
+      const report = checkBuild(r.build);
+      if (!owned.size && (report.counts.INCOMPATIBLE || report.counts.UNKNOWN)) continue;
+      const score = (gpu?.p ?? 0) * wGpu + (cpu?.p ?? 0) * wCpu;
+      if (!best || score > best.score || (score === best.score && total < best.total)) best = { ...r, total, score };
     }
-
-    // Motherboard
-    if (!owned.has('motherboard')) {
-      const mbs = by('motherboard')
-        .filter((c) => c.sp.formFactor && ffAllowed.includes(c.sp.formFactor) && (!req.wifi || c.sp.wifi === true))
-        .filter((c) => okWith(build, 'motherboard', c)?.status === 'COMPATIBLE')
-        .filter((c) => !req.upgrade || (c.sp.memorySlots ?? 0) >= 4 || req.size === 'itx');
-      const mb = cheapest(mbs);
-      if (!mb) return result(picks, false, 'Nenašli jsme základní desku, u které by kontrola s vybraným procesorem prošla bez výhrad.');
-      put('motherboard', mb, `Nejlevnější deska, u které kontrola s procesorem prošla bez výhrad (patice ${mb.sp.socket}, ${mb.sp.memoryType})${req.wifi ? ', s Wi-Fi' : ''}${req.upgrade ? ', se 4 paměťovými sloty pro pozdější rozšíření' : ''}.`);
-    }
-
-    // RAM: a 2-module kit with the target capacity (or the nearest larger).
-    if (!owned.has('ram')) {
-      const rams = by('ram')
-        .filter((c) => c.sp.ramFormat === 'DIMM' && c.sp.ramModules === 2 && (c.sp.ramTotalGb ?? 0) >= prof.ramGb)
-        .filter((c) => okWith(build, 'ram', c)?.status === 'COMPATIBLE');
-      const minCap = Math.min(...rams.map((c) => c.sp.ramTotalGb ?? Infinity));
-      const ram = cheapest(rams.filter((c) => c.sp.ramTotalGb === minCap));
-      if (!ram) return result(picks, false, `Nenašli jsme kompatibilní sadu pamětí ${prof.ramGb} GB (2 moduly).`);
-      put('ram', ram, `Nejlevnější sada 2 × ${ram.sp.ramModuleGb} GB ${ram.sp.memoryType}, kterou deska i procesor podporují. Dva moduly využijí dvoukanálový režim.`);
-    }
-
-    // SSD
-    if (!owned.has('ssd')) {
-      const ssds = by('ssd').filter((c) => /^M\.2/.test(c.sp.storageFormat ?? '') && /NVMe/.test(c.sp.storageInterface ?? '') && (c.sp.capacityGb ?? 0) >= prof.ssdGb * 0.95);
-      const minCap = Math.min(...ssds.map((c) => c.sp.capacityGb ?? Infinity));
-      const ssd = cheapest(ssds.filter((c) => c.sp.capacityGb === minCap));
-      if (!ssd) return result(picks, false, 'Nenašli jsme vhodný SSD disk M.2 NVMe.');
-      put('ssd', ssd, `Nejlevnější disk M.2 NVMe s kapacitou alespoň ${prof.ssdGb >= 1000 ? `${prof.ssdGb / 1000} TB` : `${prof.ssdGb} GB`}.`);
-    }
-    if (prof.hdd && !owned.has('hdd')) {
-      const hdd = cheapest(by('hdd').filter((c) => /3\.5/.test(c.sp.storageFormat ?? '') && (c.sp.capacityGb ?? 0) >= 4000));
-      if (hdd) put('hdd', hdd, 'Nejlevnější 3,5" disk s kapacitou alespoň 4 TB pro data.');
-    }
-
-    // Cooler: only when the CPU has none in the box, or when a quiet build is requested.
-    const cpuPart = build.cpu?.[0];
-    if (cpuPart && !owned.has('cooler') && (cpuPart.specs.coolerIncluded !== true || req.quiet)) {
-      const need = (cpuPart.specs.tdpW ?? 65) * (req.quiet ? 1.5 : 1);
-      const coolers = by('cooler').filter((c) => (c.sp.coolerTdpW ?? 0) >= need && okWith(build, 'cooler', c)?.status === 'COMPATIBLE' && (req.size !== 'itx' || (c.sp.coolerHeightMm ?? 999) <= 70));
-      const cooler = cheapest(coolers);
-      if (cooler) put('cooler', cooler, `Nejlevnější vzduchový chladič s podporou patice ${cpuPart.specs.socket} a chladicím výkonem alespoň ${Math.round(need)} W${req.quiet ? ' (s rezervou 50 % pro tichý provoz)' : ''}.`);
-      else if (cpuPart.specs.coolerIncluded !== true) notes.push('Nenašli jsme vhodný chladič; procesor se dodává bez něj.');
-    }
-
-    // Case
-    if (!owned.has('case')) {
-      const cases = by('case').filter((c) => okWith(build, 'case', c)?.status === 'COMPATIBLE' && (req.size === 'any' || !req.size || /mini|desktop/i.test(c.sp.caseSize ?? '') || (c.sp.caseFormFactors ?? []).every((f) => f !== 'ATX')));
-      const pc = cheapest(cases);
-      if (!pc) return result(picks, false, 'Nenašli jsme skříň, do které by se podle parametrů vešla deska, grafika a chladič.');
-      put('case', pc, `Nejlevnější skříň, do které se podle parametrů výrobce vejde deska ${build.motherboard?.[0]?.specs.formFactor ?? ''}${build.gpu?.[0] ? `, grafická karta (${build.gpu[0].specs.gpuLengthMm} mm)` : ''}${build.cooler?.[0]?.specs.coolerHeightMm ? ` a chladič (${build.cooler[0].specs.coolerHeightMm} mm)` : ''}.`);
-    }
-
-    // PSU
-    if (!owned.has('psu')) {
-      const est = estimatePower(build);
-      const needW = est.recommendedPsuW ?? (build.gpu?.[0]?.specs.gpuRecommendedPsuW ?? 450);
-      const psus = by('psu').filter((c) => (c.sp.psuW ?? 0) >= needW && okWith(build, 'psu', c)?.status === 'COMPATIBLE' && (req.size === 'itx' ? true : !/^SFX/.test(c.sp.psuFormat ?? '')));
-      const gold = psus.filter((c) => /gold|platinum|titanium/i.test(c.sp.psuEfficiency ?? ''));
-      const psu = cheapest(gold.length && req.budget >= 2_000_000 ? gold : psus);
-      if (!psu) return result(picks, false, `Nenašli jsme kompatibilní zdroj s výkonem alespoň ${needW} W.`);
-      put('psu', psu, `Nejlevnější ${/gold|platinum|titanium/i.test(psu.sp.psuEfficiency ?? '') ? 'zdroj s certifikací Gold nebo lepší' : 'zdroj'} s výkonem alespoň ${needW} W (odhad spotřeby + 35 % rezerva${build.gpu?.[0]?.specs.gpuRecommendedPsuW ? `, doporučení výrobce karty ${build.gpu[0].specs.gpuRecommendedPsuW} W` : ''}) a s potřebnými konektory.`);
-    }
-
-    const total = picks.reduce((a, x) => a + x.cand.p, 0);
-    if (total > req.budget && prof.gpu && squeeze < 7) continue;
-    if (total > req.budget) return result(picks, false, `Nejlevnější funkční kombinace stojí ${czk(total)}, což je víc než rozpočet ${czk(req.budget)}.`);
-    const report = checkBuild(build);
-    if (!ownedCount && (report.counts.INCOMPATIBLE || report.counts.UNKNOWN)) return result(picks, false, 'Kontrola celé sestavy našla konflikt nebo chybějící údaj.');
-    if (report.counts.WARNING) notes.push(...report.results.filter((x) => x.status === 'WARNING').map((x) => `${x.title}: ${x.message}`));
-    return result(picks, true);
   }
-  return { ok: false, picks: [], total: 0, reason: 'Sestavu se nepodařilo složit.', notes };
+  if (!best) {
+    const reason = Number.isFinite(cheapestTotal) && cheapestTotal > req.budget ? `Nejlevnější funkční kombinace stojí ${czk(cheapestTotal)}, což je víc než rozpočet ${czk(req.budget)}.` : lastReason || 'Sestavu se nepodařilo složit.';
+    return { ok: false, picks: [], total: 0, reason, notes };
+  }
+  for (const p of best.picks) {
+    if (p.slot === 'cpu')
+      p.why = `Z procesorů${prof.minCores ? ` s alespoň ${prof.minCores} jádry` : ''}${!prof.gpu ? ' s integrovanou grafikou' : ''} jsme vybrali ten, se kterým se celá kompatibilní sestava vešla do rozpočtu a zbylo co nejvíc na ${prof.gpu ? 'grafiku a procesor' : 'procesor'}. Výkon odhadujeme jen podle ceny modelu, ne podle testů; procesor má stát alespoň ${Math.round(minCpuShare * 100)} % ceny grafické karty, aby sestava byla vyvážená.`;
+    if (p.slot === 'gpu')
+      p.why = `Nejdražší model čipu (${p.cand.sp.gpuChip}, ${p.cand.sp.vramGb} GB), se kterým se celá kompatibilní sestava vešla do rozpočtu; z karet s tímto čipem bereme nejlevnější.${prof.minVram ? ` Pro zvolené použití chceme alespoň ${prof.minVram} GB grafické paměti.` : ''}`;
+  }
+  const report = checkBuild(best.build);
+  if (report.counts.WARNING) notes.push(...report.results.filter((x) => x.status === 'WARNING').map((x) => `${x.title}: ${x.message}`));
+  return { ok: true, picks: best.picks, total: best.total, notes };
 }
