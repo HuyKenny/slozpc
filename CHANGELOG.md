@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-11-28 — design v3 „Heureka“
+- E-shop look: grey page with white panels, info bar, large search, „Moje sestava“ cart with count and price, Komponenty mega menu, dark footer with benefits.
+- Homepage: search hero with popular searches, category tiles with counts and lowest prices, tool banners, carousels from real offers (largest price difference between shops, cheapest card per GPU chip, most offers).
+- Category list rows like a price comparison (key specs, badges, „od X Kč v N obchodech“, Porovnat ceny), list/grid toggle, sort tabs.
+- Product page: sticky price box („Do obchodu za X Kč“), section tabs, offers table.
+- FPS card: game tiles with Steam header images (27 games, verified app ids).
+
 ## 0.5.0 — 2026-11-28 — advanced filters
 - `src/lib/catalog/filters.ts` + `FilterPanel`: multi-select facets with live counts, ranges with dual slider, yes/no, price, brands, shops, availability, several shops, active filter chips, more sorts (price per GB, shortest card, fastest read…); state in the URL hash.
 - Category pages: „Jen kompatibilní s mou sestavou“ (candidateStatus against the visitor's build), mobile filter dialog with result count.

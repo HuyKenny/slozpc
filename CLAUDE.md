@@ -23,8 +23,9 @@ Astro 7 static + TypeScript strict + Tailwind 4 (`@source` explicit) + Preact is
 ## Data flow
 `scripts/imports/run.ts` (Smarty eHub XML feed → classify → specs; Allegro via CJ GraphQL `gtin:` lookups, sequential, budgeted) → `data/state/state.json.gz` (gitignored; in CI encrypted release asset `state`, `scripts/state.sh`) → `scripts/generation/catalog.ts` (products, offers, price history, `src/data/gen/catalog.json`, `public/data/c/<cat>.json`, `public/data/search.json`) → `astro build` → `wrangler deploy` (`--env staging` unless `SP_ENV=production`).
 
-## UI (design v2 „Svěží“, 28. 11. 2026)
-- Tokens in `src/styles/global.css` (green #077A4B actions, #0FA968 brand, yellow #FFD23F highlights only), Plus Jakarta Sans, cards r=20, pill buttons. Illustrations from Canva in `public/images/{categories,purposes,editorial/assembly}` (slice with `scripts/generation/slice-sheet.py`), shop logos `public/images/shops` (`scripts/portfolio/shop-logos.py slozpc` in the workspace). No emoji, no gradients.
+## UI (design v3 „Heureka“, 28. 11. 2026)
+- Kenny: „profi e-shop, ne moc clean“ → price-comparison-shop look: grey page (`--page`) with white `.panel`s (r=12), CTA green `--cta` (text `--on-cta`), black `.price`, `.badge` (Skladem dot, „Rozdíl až X Kč“ only from real offer spread, `src/lib/catalog/priceFacts.ts`). Header = info bar + large search + „Moje sestava“ cart (`BuildBadge.tsx`) + Komponenty mega menu; dark footer. Category = list rows (default on desktop) / grid, sort tabs; product = image | key features | sticky price box, section tabs, offers table. Cards: `ProductTile.astro`. No ratings/stars (we have none), no emoji, no gradients.
+- Illustrations from Canva in `public/images/{categories,purposes,editorial/assembly}`, game headers from Steam in `public/images/games` (`scripts/generation/game-images.py`, ids in `data/games/steam-ids.json`), shop logos `public/images/shops` (`scripts/portfolio/shop-logos.py slozpc` in the workspace).
 - `/konfigurator/` = guide (`src/islands/guide/Guide.tsx`, step texts `src/lib/guide/steps.ts`), `/konfigurator/volny/` = free configurator (`src/islands/free/FreeBuilder.tsx`), `/konfigurator/expert/` = table (`Configurator.tsx`); all share `buildStore`. Product lists = `PartList.tsx` (inline or inside `Picker`). Summary cards in `src/islands/build/` (shop plans, FPS, build vs. buy).
 
 ## Key modules
