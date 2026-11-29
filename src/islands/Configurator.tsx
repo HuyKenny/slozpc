@@ -227,7 +227,7 @@ export default function Configurator() {
                         <div>{st ? <StatusChip status={st} /> : <span class="text-[12px] text-muted">–</span>}</div>
                         <div class="col-span-2 flex justify-end gap-0.5 md:col-span-1">
                           {o && (
-                            <a class="btn btn-sm btn-ghost !px-2" href={o[3]} rel="sponsored noopener" target="_blank" aria-label={`Přejít do obchodu ${merchantName(o[0])}`} title="Přejít do obchodu">
+                            <a class="btn btn-sm btn-ghost !px-2" href={o[3]} rel="sponsored nofollow noopener" target="_blank" aria-label={`Přejít do obchodu ${merchantName(o[0])}`} title="Přejít do obchodu">
                               <I n="external-link" size={16} />
                             </a>
                           )}

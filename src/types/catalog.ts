@@ -96,6 +96,8 @@ export const OfferSchema = z.object({
   shipping: z.number().int().nonnegative().nullable(),
   seen: z.string(), // YYYY-MM-DD of the import that last confirmed this offer
   title: z.string(), // shop's own title (for transparency on the detail page)
+  /** Local /go/<shop>/ path that rebuilds `url` (src/lib/affiliate/go.ts); absent = link to `url` directly. */
+  go: z.string().regex(/^\/go\/[a-z0-9-]+\/\?[ug]=/).optional(),
 });
 export type Offer = z.infer<typeof OfferSchema>;
 

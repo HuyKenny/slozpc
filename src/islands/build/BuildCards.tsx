@@ -27,7 +27,7 @@ export function PartShop({ id, name, qty, offers }: { id: string; name: string; 
       <a
         class="inline-flex items-center gap-2 no-underline sm:mt-2"
         href={chosen.url}
-        rel="sponsored noopener"
+        rel="sponsored nofollow noopener"
         target="_blank"
         title={`Do obchodu ${merchantName(chosen.shop)}`}
       >

@@ -189,7 +189,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                   {product.offers.some((o) => o.dispatchDays === 0) ? <span class="dot-ok font-bold text-ok">Skladem</span> : <span class="text-muted">Dostupnost podle obchodu</span>}
                   <span class="text-muted"> · v {shopCount(product)} {shopCount(product) === 1 ? 'obchodě' : 'obchodech'}</span>
                 </p>
-                <a href={product.offers[0]!.url} rel="sponsored noopener" target="_blank" class="btn btn-primary mt-4 h-12 w-full text-[15.5px]">
+                <a href={product.offers[0]!.go ?? product.offers[0]!.url} rel="sponsored nofollow noopener" target="_blank" class="btn btn-primary mt-4 h-12 w-full text-[15.5px]">
                   Do obchodu za {formatCzk(product.offers[0]!.price)}
                   <Icon name="external-link" size={16} />
                 </a>
@@ -262,7 +262,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                   {o.shipping == null ? 'neuvedena' : o.shipping === 0 ? 'zdarma' : `od ${formatCzk(o.shipping)}`}
                 </p>
                 <p class="price text-[21px] md:text-right">{formatCzk(o.price)}</p>
-                <a href={o.url} rel="sponsored noopener" target="_blank" class:list={['btn col-span-2 md:col-span-1', i === 0 ? 'btn-primary' : '']}>
+                <a href={o.go ?? o.url} rel="sponsored nofollow noopener" target="_blank" class:list={['btn col-span-2 md:col-span-1', i === 0 ? 'btn-primary' : '']}>
                   Do obchodu
                   <Icon name="external-link" size={15} />
                 </a>

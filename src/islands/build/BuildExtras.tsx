@@ -107,7 +107,7 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
             <span class="text-[13px] leading-snug">{m.n}</span>
             <span class="flex items-center justify-between gap-2">
               <ShopLogo id={m.s} size="sm" />
-              <a class="btn btn-sm" href={m.u} rel="sponsored noopener" target="_blank">
+              <a class="btn btn-sm" href={m.u} rel="sponsored nofollow noopener" target="_blank">
                 <span class="num">{formatCzk(m.p)}</span>
                 <I n="external-link" size={13} />
               </a>

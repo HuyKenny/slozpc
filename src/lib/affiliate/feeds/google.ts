@@ -1,6 +1,7 @@
 // Streaming parser for Google Merchant XML feeds (rss/channel/item with g: fields). Untrusted input: values are
 // length-limited, URLs restricted to the shop's domain, descriptions not stored.
 import sax from 'sax';
+import { plainText } from '../../security/text';
 import type { Readable } from 'node:stream';
 import { safeHttpUrl, stripHtml } from '@/lib/affiliate/ehub/feed';
 
@@ -22,7 +23,7 @@ export interface GoogleItem {
   description?: string;
 }
 
-const clip = (s: string, n = 500) => s.replace(/\s+/g, ' ').trim().slice(0, n);
+const clip = (s: string, n = 500) => plainText(s, n);
 const money = (v: string | undefined) => {
   const m = (v ?? '').replace(/\s/g, '').replace(',', '.').match(/^(\d+(?:\.\d+)?)(CZK)?$/i);
   return m?.[1] ? Math.round(Number(m[1]) * 100) : null;

@@ -74,6 +74,26 @@ test('product page: offers, sponsored links, JSON-LD without ratings', async ({ 
   expect(JSON.stringify(product)).not.toContain('aggregateRating');
 });
 
+test('shop links go through /go/ and the redirect page rebuilds the network link', async ({ page, baseURL }) => {
+  await page.goto('/komponenty/procesory/ukazkovy-procesor-x6-am5/');
+  const href = (await page.locator('a[rel~="sponsored"]').first().getAttribute('href'))!;
+  expect(href).toMatch(/^\/go\/[a-z0-9-]+\/\?[ug]=/);
+  // never load the shop: abort every external request and record where the page wanted to go
+  let target = '';
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => {
+    target ||= route.request().url();
+    return route.abort();
+  });
+  await page.goto(href).catch(() => {});
+  await expect.poll(() => target).toMatch(/^https:\/\/(ehub\.cz|tracking\.affiliateport\.eu|www\.[a-z]+\.(com|net))\//);
+  // no open redirect
+  target = '';
+  await page.goto('/go/smarty/?g=' + encodeURIComponent('https://evil.example/')).catch(() => {});
+  await page.waitForTimeout(300);
+  expect(target).toBe('');
+  expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
+});
+
 test('404 page', async ({ page }) => {
   const res = await page.goto('/neexistuje-xyz/');
   expect(res?.status()).toBe(404);

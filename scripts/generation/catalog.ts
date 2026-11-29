@@ -11,6 +11,20 @@ import { emptyState, loadState, saveState, today, type RawProduct, type State } 
 import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
 import { extractSpecs } from '../../src/lib/catalog/params';
 import { MERCHANTS } from '../../src/lib/merchants';
+import { plainText } from '../../src/lib/security/text';
+import { goLink, learnTemplates, type GoStats } from '../../src/lib/affiliate/go';
+import { isCjClickUrl } from '../../src/lib/affiliate/cj/validation';
+
+/** Outbound links must be official network click links (fail-closed: anything else is dropped before publishing). */
+const NETWORK_HOSTS = new Set(['tracking.affiliateport.eu', 'ehub.cz']);
+const trustedLink = (u: string) => {
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && (NETWORK_HOSTS.has(x.hostname) || isCjClickUrl(u));
+  } catch {
+    return false;
+  }
+};
 
 const OUT_GEN = 'src/data/gen';
 const OUT_PUB = 'public/data';
@@ -66,6 +80,7 @@ function main() {
   const usedSlugs = new Set(Object.values(s.ids).map((x) => x.slug));
   const products: Product[] = [];
   let invalid = 0;
+  let dropped = 0;
   const specShops = new Set(MERCHANTS.filter((m) => m.role === 'specs').map((m) => m.id));
   for (const [key, rows] of groups) {
     // A product needs a row from a specs shop (parameters for compatibility); offer-only groups are skipped.
@@ -81,9 +96,14 @@ function main() {
       s.ids[key] = ids;
     }
     s.firstSeen[ids.id] ??= today();
-    const offers: Offer[] = rows.map((r) => ({ shop: r.shop, price: r.price, url: r.url, dispatchDays: r.dispatchDays, shipping: r.shipping ?? null, seen: s.feeds[r.shop]?.date ?? today(), title: r.title }));
+    const offers: Offer[] = rows.map((r) => ({ shop: r.shop, price: r.price, url: r.url, dispatchDays: r.dispatchDays, shipping: r.shipping ?? null, seen: s.feeds[r.shop]?.date ?? today(), title: plainText(r.title, 300) }));
     const alg = primary.ean ? s.allegro[primary.ean] : undefined;
     if (alg?.offer && daysAgo(alg.offer.seen) <= ALLEGRO_MAX_AGE_DAYS) offers.push(alg.offer);
+    const untrusted = offers.filter((o) => !trustedLink(o.url)).length;
+    if (untrusted) {
+      dropped += untrusted;
+      offers.splice(0, offers.length, ...offers.filter((o) => trustedLink(o.url)));
+    }
     offers.sort((a, b) => a.price - b.price);
     // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
     const specs = !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
@@ -99,7 +119,7 @@ function main() {
       id: ids.id,
       slug: ids.slug,
       cat: primary.cat,
-      name: primary.title,
+      name: plainText(primary.title, 300),
       brand: primary.brand,
       eans: [...new Set(rows.flatMap((r) => (r.ean ? [r.ean] : [])))],
       img: primary.img,
@@ -138,6 +158,19 @@ function main() {
     log('price history updated in state');
   }
 
+  if (dropped) log(`::warning::${dropped} offers dropped: link is not an official network click link`);
+  // Shop links via /go/<shop>/ (src/lib/affiliate/go.ts): short local links, the raw affiliate link is not shown on hover.
+  const prebuiltAll = Object.values(s.prebuilt ?? {}).flat().filter((x) => trustedLink(x.url));
+  const goTpl = learnTemplates([...products.flatMap((p) => p.offers.map((o) => ({ shop: o.shop, url: o.url }))), ...prebuiltAll.map((x) => ({ shop: x.shop, url: x.url }))]);
+  const goSt: GoStats = { u: 0, g: 0, kept: 0 };
+  for (const p of products) for (const o of p.offers) {
+    const go = goLink(o.shop, o.url, goTpl, goSt);
+    if (go.startsWith('/go/')) o.go = go;
+  }
+  const goTotal = goSt.u + goSt.g + goSt.kept || 1;
+  log(`go links: ${JSON.stringify(goSt)} (${Object.keys(goTpl).length} shops)`);
+  if ((goSt.g + goSt.kept) / goTotal > 0.05) log(`::warning::go links: ${(((goSt.g + goSt.kept) / goTotal) * 100).toFixed(1)} % of offers do not follow their shop's link template`);
+
   products.sort((a, b) => CATEGORY_KEYS.indexOf(a.cat) - CATEGORY_KEYS.indexOf(b.cat) || (a.offers[0]?.price ?? 0) - (b.offers[0]?.price ?? 0));
   const history: Record<string, PricePoint[]> = {};
   for (const p of products) if (s.history[p.id]?.length) history[p.id] = s.history[p.id]!;
@@ -167,17 +200,17 @@ function main() {
         s: new Set(p.offers.map((o) => o.shop)).size,
         d: p.offers.reduce<number | null>((m, o) => (o.dispatchDays == null ? m : m == null ? o.dispatchDays : Math.min(m, o.dispatchDays)), null),
         sp: p.specs,
-        o: p.offers.map((o) => [o.shop, o.price, o.dispatchDays, o.url, o.seen] as [string, number, number | null, string, string]),
+        o: p.offers.map((o) => [o.shop, o.price, o.dispatchDays, o.go ?? o.url, o.seen] as [string, number, number | null, string, string]),
       }));
     counts[c.key] = rows.length;
     writeFileSync(`${OUT_PUB}/c/${c.key}.json`, JSON.stringify({ v: 1, source, rows }));
   }
   // Prebuilt PCs for the "build vs. buy" comparison: only non-AIO PCs with a recognised processor and memory.
-  const prebuilt: PrebuiltRow[] = Object.values(s.prebuilt ?? {})
-    .flat()
+  const prebuilt: PrebuiltRow[] = prebuiltAll
     .filter((x) => !x.aio && x.cpu && x.ramGb && x.price > 0)
     .sort((a, b) => a.price - b.price)
-    .map((x) => ({ s: x.shop, n: x.name.slice(0, 140), p: x.price, u: x.url, img: x.img, cpu: x.cpu!, gpu: x.gpu, ram: x.ramGb!, disk: x.storageGb, win: x.windows }));
+    .map((x) => ({ s: x.shop, n: x.name.slice(0, 140), p: x.price, u: goLink(x.shop, x.url, goTpl), img: x.img, cpu: x.cpu!, gpu: x.gpu, ram: x.ramGb!, disk: x.storageGb, win: x.windows }));
+  writeFileSync(`${OUT_GEN}/go.json`, JSON.stringify(goTpl));
   writeFileSync(`${OUT_PUB}/prebuilt.json`, JSON.stringify({ v: 1, source, date: lastImport ?? null, rows: prebuilt }));
   writeFileSync(`${OUT_PUB}/search.json`, JSON.stringify(products.map((p) => [p.id, p.name, p.cat, p.slug, p.offers[0]?.price ?? null])));
   log(`${prebuilt.length} prebuilt PCs`);

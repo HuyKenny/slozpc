@@ -1,4 +1,5 @@
 ---
+import { jsonLd } from '@/lib/security/jsonLd';
 import '@/styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
@@ -23,7 +24,7 @@ const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const og = new URL(ogImage, Astro.site).href;
 const beacon = import.meta.env.PUBLIC_CF_BEACON as string | undefined;
 const speculation = JSON.stringify({
-  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/konfigurator/*', '/porovnani/*'] } }] }, eagerness: 'moderate' }],
+  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/konfigurator/*', '/porovnani/*', '/go/*'] } }] }, eagerness: 'moderate' }],
 });
 ---
 
@@ -55,7 +56,7 @@ const speculation = JSON.stringify({
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline type="speculationrules" set:html={speculation} />
-    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    {jsonld.map((j) => <script type="application/ld+json" set:html={jsonLd(j)} />)}
   </head>
   <body class="min-h-dvh">
     <a class="skip" href="#obsah">Přeskočit na obsah</a>

@@ -1,6 +1,7 @@
 // Streaming parser for Heureka-format XML feeds (SHOP/SHOPITEM). The feed is untrusted: values are length-limited,
 // HTML is stripped, URLs are checked against the shop's own domain, and nothing from the feed is ever executed.
 import sax from 'sax';
+import { plainText } from '../../security/text';
 import type { Readable } from 'node:stream';
 
 export interface FeedItem {
@@ -19,7 +20,7 @@ export interface FeedItem {
 }
 
 const MAX = 2000;
-const clip = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, MAX);
+const clip = (s: string) => plainText(s, MAX);
 
 export function stripHtml(s: string): string {
   return s

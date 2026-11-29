@@ -16,6 +16,11 @@
 /data/*
   Cache-Control: public, max-age=3600, must-revalidate
   X-Robots-Tag: noindex
+  Cross-Origin-Resource-Policy: same-origin
+
+/go/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /icons/*
   Cache-Control: public, max-age=604800

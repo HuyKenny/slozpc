@@ -1,0 +1,43 @@
+---
+// /go/<shop>/?u=/product-path — static redirect page to the shop (src/lib/affiliate/go.ts). noindex, robots Disallow,
+// excluded from speculation rules (a prerender would count as a click). Redirects only to the shop's own hosts.
+import type { GoTemplate } from '@/lib/affiliate/go';
+import { MERCHANT } from '@/lib/merchants';
+import goJson from '@/data/gen/go.json';
+
+export function getStaticPaths() {
+  const all = goJson as Record<string, GoTemplate>;
+  return Object.keys(all)
+    .filter((id) => /^[a-z0-9-]+$/.test(id))
+    .map((shop) => ({ params: { shop }, props: { t: all[shop]!, name: MERCHANT[shop]?.name ?? shop } }));
+}
+const { t, name } = Astro.props as { t: GoTemplate; name: string };
+const home = t.h || '/';
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Přesměrování do obchodu {name}</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 90vh; background: #f7f6f1; color: #14181f; }
+      a { color: #086a47; font-weight: 700; }
+    </style>
+  </head>
+  <body data-t={JSON.stringify(t)}>
+    <p>Přesměrováváme vás do obchodu <b>{name}</b>… <a id="go" href={home} rel="sponsored nofollow">Pokračovat</a></p>
+    <script>
+      import { resolveGo, type GoTemplate } from '@/lib/affiliate/go';
+      const t = JSON.parse(document.body.dataset.t ?? '{}') as GoTemplate;
+      const to = resolveGo(new URLSearchParams(location.search), t);
+      if (to) {
+        (document.getElementById('go') as HTMLAnchorElement).href = to;
+        location.replace(to);
+      }
+    </script>
+  </body>
+</html>
