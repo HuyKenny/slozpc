@@ -17,7 +17,8 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data: https://doc.smarty.cz https://*.allegroimg.com https://a.allegroimg.com",
+        // every shop whose feed images we show must be listed here (prebuilt PCs: HPmarket, Počítače24 via the Shoptet CDN)
+        "img-src 'self' data: https://doc.smarty.cz https://*.allegroimg.com https://a.allegroimg.com https://www.hpmarket.cz https://cdn.myshoptet.com",
         "font-src 'self' data:",
         "connect-src 'self' https://cloudflareinsights.com",
         "frame-src 'none'",
