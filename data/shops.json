@@ -96,6 +96,39 @@
       "lw": 360,
       "lh": 104,
       "logo_src": 18120
+    },
+    {
+      "id": "comfor",
+      "name": "Comfor.cz",
+      "domain": "comfor.cz",
+      "network": "affiliateport",
+      "networkId": "1767",
+      "feedKey": "ap_comfor",
+      "feedFormat": "google",
+      "role": "offers",
+      "marketplace": false,
+      "note": "Nabídky spárované s produkty v katalogu podle EAN, partnerský odkaz přes AffiliatePort.",
+      "logo": "/images/shops/comfor.webp",
+      "lw": 360,
+      "lh": 93,
+      "logo_src": 22622
+    },
+    {
+      "id": "xm",
+      "name": "XM.cz",
+      "domain": "xm.cz",
+      "imgDomain": "xm.cz",
+      "network": "ehub",
+      "networkId": "0ff74973",
+      "feedKey": "eh_xm",
+      "feedFormat": "heureka",
+      "role": "offers",
+      "marketplace": false,
+      "note": "Nabídky spárované s produkty v katalogu podle EAN, partnerský odkaz přes eHub.",
+      "logo": "/images/shops/xm.webp",
+      "lw": 333,
+      "lh": 120,
+      "logo_src": 23171
     }
   ]
 }

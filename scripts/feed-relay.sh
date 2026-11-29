@@ -14,7 +14,7 @@ case "${1:-}" in
     : "${FEED_URL:?FEED_URL missing}"
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    curl -fsS --max-time 300 -A 'SlozPC-import/1.0 (+https://slozpc.cz/zdroje-dat/)' -o "$tmp/feed.xml" "$FEED_URL"
+    curl -fsS --max-time 1500 -A 'SlozPC-import/1.0 (+https://slozpc.cz/zdroje-dat/)' -o "$tmp/feed.xml" "$FEED_URL"
     size=$(stat -c %s "$tmp/feed.xml")
     head -c 400 "$tmp/feed.xml" | grep -q '<rss\|<SHOP' || { echo "feed-relay: $id is not a feed"; exit 1; }
     [ "$size" -gt 100000 ] || { echo "feed-relay: $id too small ($size B)"; exit 1; }

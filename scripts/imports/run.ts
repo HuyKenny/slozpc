@@ -50,7 +50,7 @@ async function main() {
           continue;
         }
         let res: { items: number; kept: RawProduct[] };
-        if (m.feedFormat === 'google') {
+        if (m.role === 'offers') {
           const ref = new Map<string, RawProduct>();
           for (const x of feedShops.filter((y) => y.role === 'specs')) for (const p of s.raw[x.id] ?? []) if (p.ean && !ref.has(p.ean)) ref.set(p.ean, p);
           res = await importGoogleOffers(m, url, ref, s.queue, log);
