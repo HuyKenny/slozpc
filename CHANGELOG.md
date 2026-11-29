@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — 2026-11-29 — playful motion without a speed cost
+- CSS-only motion (no JS library), transform/opacity only, nothing on the LCP element, all off with `prefers-reduced-motion`.
+- Cross-document view transitions (header stays, content fades/lifts); `.hl` marker is drawn on load; homepage purpose tiles pop in (`.stagger`); hero price tag bobs (`.bob`).
+- Scroll reveal `.reveal` / `.reveal-grid` via scroll-driven animations behind `@supports` (no IntersectionObserver; unsupported browsers show content as is). Timeline sits in its own rule: the minifier otherwise folds it into the `animation` shorthand, which Chromium drops.
+- Logo pins power up on load and on hover; animated 404 (wobbling processor, flickering pins).
+- Configurator: parts slot in (`.slot-in`), total price bumps and status chip pops/shakes via `useBump` (Web Animations API, `src/islands/ui.tsx`); guide purpose pick hops.
+- Chips lean on hover, arrow icons nudge (`Icon.astro` adds `.nudge` to arrow-right), product sticker shine.
+
 ## 1.0.0 — 2026-11-29 — content gap vs. competitors (Ahrefs)
 - /herni-pc/ targets „herní pc / herní počítač“ (~20 tis. hledání): budget table with measured Cyberpunk FPS, buying guide, PAA answers (CPU and PSU for RTX 5070).
 - Budget pages always exist (herní PC do 10/15/20 tis.): honest answer when no gaming build fits — cheapest real build and how much over, an iGPU build within budget, real prebuilt PCs from the feeds; noindex without an alternative.
