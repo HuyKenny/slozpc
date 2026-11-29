@@ -1,0 +1,169 @@
+---
+// Server-rendered content of /konfigurator/ under the tool ("pc konfigurátor" 400/měs., KD 0; SEO 29. 11. 2026): how it
+// works, the real compatibility checks (titles straight from rules.ts), today's numbers, the three modes, shop configurator
+// vs. independent one, FAQ. Live numbers only from the catalog; never the number of shops (site rule).
+import { RULES } from '@/lib/compatibility/rules';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { catalog } from '@/lib/data';
+import { FPS } from '@/lib/games/fps';
+import { formatCzk } from '@/lib/pricing';
+import { czDate } from '@/lib/site';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  faq: [string, string][];
+}
+const { faq } = Astro.props;
+const parts = catalog().products.filter((p) => p.offers.length).length;
+const ok = presetResults().filter((x) => x.result.ok);
+const cheapest = ok.slice().sort((a, b) => a.result.total - b.result.total)[0];
+const gaming = ok.filter((x) => x.preset.req.purpose === 'gaming').sort((a, b) => a.result.total - b.result.total)[0];
+const date = catalog().lastImport;
+const fpsCards = new Set(FPS.gpus.map((g) => g.chip)).size;
+const steps = [
+  ['Účel a rozpočet', 'Řekneš, na co počítač bude (hry, práce, kancelář, střih videa, streamování, programování) a kolik chceš utratit. U her i rozlišení monitoru.'],
+  ['Návrh sestavy', 'Rozpočet rozdělíme mezi díly podle účelu a vybereme procesor, grafiku, desku, paměti, disk, zdroj a skříň, které spolu fungují. Ceny jsou z českých obchodů z dnešního rána.'],
+  ['Díl po dílu', 'U každé komponenty vidíš, proč jsme ji vybrali, levnější i lepší alternativu a celý seznam dílů, které do sestavy pasují. Cokoli vyměníš, kontrola běží znovu.'],
+];
+const modes = [
+  ['/konfigurator/', 'Průvodce', 'Nevíš, kde začít? Odpovíš na pár otázek a dostaneš hotový návrh, který si můžeš upravit.'],
+  ['/konfigurator/volny/', 'Volný konfigurátor', 'Skládáš sám jako stavebnici, díl po dílu. Nabízíme jen to, co k už vybraným dílům pasuje.'],
+  ['/konfigurator/expert/', 'Expertní režim', 'Celá sestava v jedné tabulce: rychlé výměny, stav kontroly u každého řádku a nejlevnější nákup.'],
+];
+const compare: [string, string, string][] = [
+  ['Ceny', 'jen jeden obchod', 'nabídky více českých obchodů, nejnižší cena u každého dílu'],
+  ['Kde nakoupíš', 'v tom obchodě', 'kde chceš; spočítáme i nejlevnější kombinaci obchodů'],
+  ['Kontrola kompatibility', 'různě podrobná', `${RULES.length} kontrol: patice, paměti, rozměry ve skříni, chlazení, zdroj a konektory`],
+  ['Výkon ve hrách', 'obvykle ne', 'naměřená FPS z citovaného testu u grafik, které test změřil'],
+  ['Pořadí nabídek', 'podle obchodu', 'podle ceny, nikdy podle provize'],
+];
+---
+
+<div class="mx-auto mt-14 grid max-w-[980px] grid-cols-[minmax(0,1fr)] gap-12">
+  <section aria-labelledby="how-h">
+    <h2 id="how-h" class="text-[26px] sm:text-[30px]">Jak PC konfigurátor funguje</h2>
+    <p class="mt-2 max-w-[70ch] text-[16px] text-ink-2">
+      SložPC je nezávislý PC konfigurátor zdarma. Sestavení PC zvládneš i bez znalostí: hlídáme, aby deska, procesor, paměti, chlazení, zdroj i skříň do sebe zapadly, a u každého dílu ukážeme, kde je dnes nejlevnější. Podobně jako zahraniční PCPartPicker, jen s českými obchody a cenami v korunách.
+    </p>
+    <ol class="reveal-grid mt-5 grid gap-3 md:grid-cols-3">
+      {
+        steps.map(([t, d], i) => (
+          <li class="card p-5">
+            <span class="grid h-9 w-9 place-items-center rounded-full border-2 border-frame bg-sun font-display text-[17px] font-extrabold text-[#14181f]">{i + 1}</span>
+            <h3 class="mt-3 text-[18px]">{t}</h3>
+            <p class="mt-1 text-[14.5px] text-ink-2">{d}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <h2 id="checks-h" class="text-[26px] sm:text-[30px]">Co konfigurátor kontroluje</h2>
+    <p class="mt-2 max-w-[70ch] text-[16px] text-ink-2">
+      Každou sestavu prověří {RULES.length} pravidel podle parametrů výrobců. Když údaj chybí, nehádáme: díl označíme „Nelze ověřit“ a řekneme, co zkontrolovat. <a href="/metodika-kompatibility/">Jak kontrola funguje</a>
+    </p>
+    <ul class="mt-4 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2">
+      {
+        RULES.map((r) => (
+          <li class="flex items-start gap-2">
+            <Icon name="circle-check" size={17} class="mt-0.5 text-accent-ink" />
+            {r.title}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="today-h" class="panel p-5 sm:p-7">
+    <h2 id="today-h" class="text-[22px] sm:text-[26px]">V konfigurátoru dnes</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+      <div>
+        <dt class="text-[13px] text-muted">Komponent s cenou</dt>
+        <dd class="font-display text-[28px] font-extrabold">{parts.toLocaleString('cs-CZ')}</dd>
+      </div>
+      {
+        cheapest && (
+          <div>
+            <dt class="text-[13px] text-muted">Nejlevnější kompatibilní sestava</dt>
+            <dd class="font-display text-[28px] font-extrabold">
+              <a class="no-underline hover:underline" href={`/sestavy/${cheapest.preset.slug}/`}>od {formatCzk(cheapest.result.total)}</a>
+            </dd>
+          </div>
+        )
+      }
+      {
+        gaming && (
+          <div>
+            <dt class="text-[13px] text-muted">Nejlevnější herní sestava</dt>
+            <dd class="font-display text-[28px] font-extrabold">
+              <a class="no-underline hover:underline" href={`/sestavy/${gaming.preset.slug}/`}>od {formatCzk(gaming.result.total)}</a>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+    <p class="mt-3 text-[13px] text-muted">Ceny k {czDate(date)}, bez dopravy. Naměřená FPS máme u {fpsCards} grafických čipů. <a href="/sestavy/">Všechny PC sestavy</a></p>
+  </section>
+
+  <section aria-labelledby="modes-h">
+    <h2 id="modes-h" class="text-[26px] sm:text-[30px]">Tři způsoby, jak si sestavit PC</h2>
+    <ul class="reveal-grid mt-4 grid gap-3 md:grid-cols-3">
+      {
+        modes.map(([href, t, d]) => (
+          <li>
+            <a href={href} class="card card-hover flex h-full flex-col p-5 no-underline">
+              <span class="font-display text-[19px] font-extrabold">{t}</span>
+              <span class="mt-1 text-[14.5px] text-ink-2">{d}</span>
+              <span class="mt-auto inline-flex items-center gap-1 pt-3 text-[14px] font-bold text-accent-ink">
+                Otevřít
+                <Icon name="arrow-right" size={14} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="vs-h">
+    <h2 id="vs-h" class="text-[26px] sm:text-[30px]">Konfigurátor obchodu, nebo nezávislý konfigurátor?</h2>
+    <p class="mt-2 max-w-[70ch] text-[16px] text-ink-2">Konfigurátor e-shopu ti sestaví počítač z jeho vlastní nabídky. My zboží neprodáváme, a tak porovnáváme.</p>
+    <div class="mt-4 overflow-x-auto">
+      <table class="tbl min-w-[560px]">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Konfigurátor e-shopu</th>
+            <th scope="col">SložPC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            compare.map(([k, a, b]) => (
+              <tr>
+                <th scope="row" class="!font-semibold">{k}</th>
+                <td class="text-ink-2">{a}</td>
+                <td class="font-semibold">{b}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-h">
+    <h2 id="faq-h" class="text-[26px] sm:text-[30px]">Časté otázky k PC konfigurátoru</h2>
+    <div class="mt-4 grid gap-2">
+      {
+        faq.map(([q, a], i) => (
+          <details class="card px-5 py-3" open={i === 0}>
+            <summary class="cursor-pointer font-bold">{q}</summary>
+            <p class="mt-2 text-[15px] text-ink-2" set:html={a} />
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</div>

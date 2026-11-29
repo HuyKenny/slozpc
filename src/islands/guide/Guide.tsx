@@ -194,15 +194,15 @@ export default function Guide() {
     setPhase('step');
   };
 
-  if (!store) return <p class="py-10 text-center text-muted">Načítám průvodce…</p>;
-
+  // No early 'loading' screen: the start step (purpose, budget) renders on the server too, so the page shows the real tool
+  // before the data arrives; the buttons stay disabled until the store and prices are loaded.
   const budgetH = useBudget ? budget * 100 : null;
   return (
     <div id="pruvodce" class="scroll-mt-20">
       {phase === 'start' && (
         <StartScreen
           {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet }}
-          busy={busy || !rows}
+          busy={busy || !rows || !store}
           fail={fail}
           onPropose={() => propose()}
           onManual={startManual}

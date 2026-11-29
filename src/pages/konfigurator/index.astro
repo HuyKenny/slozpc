@@ -1,17 +1,65 @@
 ---
+// /konfigurator/ — the "pc konfigurátor" page (400/měs., KD 0; SERP = shop configurators without text). The tool's first step
+// renders on the server (Guide), content + FAQ + WebApplication/FAQPage JSON-LD below it (KonfiguratorContent).
 import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import Guide from '@/islands/guide/Guide';
+import KonfiguratorContent from '@/components/configurator/KonfiguratorContent.astro';
 import { catalog } from '@/lib/data';
-import { czDate } from '@/lib/site';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { RULES } from '@/lib/compatibility/rules';
+import { formatCzk } from '@/lib/pricing';
+import { SITE, czDate } from '@/lib/site';
 import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
+
+const ok = presetResults().filter((x) => x.result.ok);
+const cheapest = ok.slice().sort((a, b) => a.result.total - b.result.total)[0];
+const gaming = ok.filter((x) => x.preset.req.purpose === 'gaming').sort((a, b) => a.result.total - b.result.total)[0];
+const faq: [string, string][] = [
+  [
+    'Jak si sestavit vlastní PC?',
+    'Vyber, na co počítač bude a kolik chceš utratit. PC konfigurátor navrhne kompatibilní sestavu a u každého dílu ukáže proč a čím ho nahradit. Až budeš mít díly doma, poskládáš je podle <a href="/navod/jak-slozit-pc/">návodu na složení PC</a> (12 kroků).',
+  ],
+  [
+    'Kolik stojí složení PC?',
+    `Díly na kompatibilní sestavu dnes vyjdou ${cheapest ? `od ${formatCzk(cheapest.result.total)}` : 'podle výběru'}${gaming ? `, na herní počítač od ${formatCzk(gaming.result.total)}` : ''} (ceny k ${czDate(catalog().lastImport)}). Samotné složení zvládneš sám zdarma; některé obchody ho nabízejí jako placenou službu.`,
+  ],
+  ['Jak zjistím konfiguraci svého PC?', 'Ve Windows ji ukáže Správce zařízení, nástroj msinfo32 nebo dxdiag. Postup krok za krokem je v článku <a href="/poradna/jak-zjistit-komponenty-v-pc/">Jak zjistit, jaké komponenty mám v PC</a>.'],
+  ['Je PC konfigurátor zdarma?', 'Ano. Nemusíš se registrovat ani nic kupovat. Sestavu si uložíš v prohlížeči nebo ji pošleš odkazem.'],
+  ['Musím nakoupit v jednom obchodě?', 'Ne. U každého dílu vidíš nabídky obchodů a konfigurátor spočítá i nejlevnější nákup, třeba rozdělený do dvou obchodů. Kupuješ přímo v obchodě, my zboží neprodáváme.'],
+  ['Co když díl s ostatními nefunguje?', `Konfigurátor sestavu prověří ${RULES.length} pravidly (patice, paměti, rozměry, chlazení, zdroj, konektory). Nekompatibilní díl označí a nabídne takové, které pasují. Když výrobce nějaký údaj neuvádí, napíšeme „Nelze ověřit“ místo hádání.`],
+  ['Funguje to i pro herní PC?', 'Ano. U herní sestavy zvolíš rozlišení monitoru a u grafik ukážeme naměřená FPS ve hrách z citovaného testu. Hotové návrhy najdeš i na stránce <a href="/herni-pc/">herní PC podle rozpočtu</a>.'],
+];
+const plain = (h: string) => h.replace(/<[^>]+>/g, '');
+const url = `${SITE.url}/konfigurator/`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'PC konfigurátor SložPC',
+    url,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'cs',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CZK' },
+    featureList: ['Kontrola kompatibility komponent', 'Ceny z českých obchodů', 'Návrh sestavy podle účelu a rozpočtu', 'Naměřená FPS grafických karet', 'Nejlevnější nákup napříč obchody'],
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
+];
 ---
 
-<Base title="PC konfigurátor: sestav si počítač s kontrolou kompatibility" description="PC konfigurátor zdarma: řekni, na co počítač potřebuješ a kolik chceš utratit. Navrhneme kompatibilní sestavu z cen českých obchodů a provedeme tě krok po kroku s vysvětlením a levnějšími i lepšími alternativami.">
-  <div class="wrap pt-6">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+<Base
+  title="PC konfigurátor zdarma s kontrolou kompatibility"
+  description="PC konfigurátor zdarma: řekni, na co počítač potřebuješ a kolik chceš utratit. Konfigurátor PC navrhne kompatibilní sestavu z cen českých obchodů a provede tě sestavením PC krok po kroku."
+  jsonld={jsonld}
+>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'PC konfigurátor', href: '/konfigurator/' }]} />
+    <div class="mb-6 mt-3 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="text-[32px] sm:text-[40px]">PC konfigurátor: sestavíme počítač spolu</h1>
-        <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Krok po kroku, s vysvětlením, proč který díl, a s levnější i lepší alternativou u každé komponenty.</p>
+        <h1 class="text-[32px] sm:text-[40px]">PC konfigurátor: sestav si počítač online</h1>
+        <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Krok po kroku, s vysvětlením, proč který díl, a s levnější i lepší alternativou u každé komponenty. Kompatibilitu hlídáme za tebe.</p>
       </div>
       <div class="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
         <ModeSwitch active="guide" />
@@ -20,5 +68,6 @@ import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
     </div>
     <div class="min-h-[100svh]"><Guide client:load /></div>
     <noscript><p class="card mt-4 p-4">Průvodce potřebuje zapnutý JavaScript. Komponenty můžeš procházet i bez něj v <a class="link" href="/komponenty/">katalogu</a>.</p></noscript>
+    <KonfiguratorContent faq={faq} />
   </div>
 </Base>
