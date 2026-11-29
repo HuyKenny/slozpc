@@ -4,9 +4,10 @@
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import Icon from '@/components/ui/Icon.astro';
+import { chipHref } from '@/lib/games/legacy';
 import { ranking, resLabel, short, type Ranking } from '@/lib/games/value';
 import { gpuPrice } from '@/lib/games/prices';
-import { allFacets, catalog } from '@/lib/data';
+import { catalog } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { SITE, czDate } from '@/lib/site';
 import { PAIRS, pairSlug } from '@/lib/games/pairs';
@@ -17,10 +18,7 @@ const tables = [
   { id: '4k', title: '4K', r: ranking('cb-gpu-2026', 2, gpuPrice) },
   { id: 'fhd', title: 'Full HD (1080p)', r: ranking('cb-low-end-2026', 0, gpuPrice) },
 ].filter((t): t is { id: string; title: string; r: Ranking } => !!t.r);
-const hub = (chip: string) => {
-  const f = allFacets().find((x) => x.key === 'gpuChip' && x.value === chip && x.index);
-  return f ? `/komponenty/graficke-karty/${f.slug}/` : null;
-};
+const hub = (chip: string) => chipHref(chip);
 const best = (r: Ranking) => {
   const priced = r.rows.filter((x) => x.perFps != null);
   return {

@@ -21,7 +21,7 @@ export interface Facet {
 export const MIN_PAGE = 6;
 export const MIN_INDEX = 10;
 
-const slugify = (s: string) =>
+export const slugify = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')

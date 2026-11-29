@@ -39,3 +39,21 @@ describe('ranking drops a card measured with different settings instead of the g
     expect(r.games).toHaveLength(5);
   });
 });
+
+import { replacement } from '@/lib/games/value';
+describe('replacement (čím ji nahradit)', () => {
+  const prices: Record<string, number> = { 'GeForce RTX 5050': 800000, 'GeForce RTX 5060': 900000, 'Radeon RX 9060 XT': 1000000 };
+  const priceOf = (chip: string) => (prices[chip] ? { low: prices[chip]!, cards: 1 } : null);
+  it('cheapest card on offer from the same test with at least the same average', () => {
+    const r = replacement('GeForce RTX 3060', 12, priceOf);
+    expect(r).not.toBeNull();
+    expect(r!.ranking.test.id).toBe('cb-low-end-2026');
+    expect(r!.pick.avg).toBeGreaterThanOrEqual(r!.me.avg);
+    // the cheapest qualifying card wins
+    const ok = r!.ranking.rows.filter((x) => x.price && x.avg >= r!.me.avg && x.gpu !== r!.me.gpu).map((x) => x.price!.low);
+    expect(r!.pick.price!.low).toBe(Math.min(...ok));
+  });
+  it('a card measured with other settings in most games gets no replacement (excluded from the ranking)', () => {
+    expect(replacement('Radeon RX 7800 XT', 16, priceOf)).toBeNull();
+  });
+});

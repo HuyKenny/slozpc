@@ -17,7 +17,14 @@ const ALL: Pair[] = [
   P('Radeon RX 9060 XT', 8, 'GeForce RTX 5060', 8),
   P('Radeon RX 9070', 16, 'GeForce RTX 5070', 12),
   P('GeForce RTX 5080', 16, 'GeForce RTX 5090', 32),
+  // upgrade questions from the previous generation (SEO round 2): "rtx 4060 vs 5060", "rtx 4070 vs 5070"
+  P('GeForce RTX 4060', 8, 'GeForce RTX 5060', 8),
+  P('GeForce RTX 3060', 12, 'GeForce RTX 5060', 8),
+  P('GeForce RTX 3060', 12, 'GeForce RTX 4060', 8),
+  P('GeForce RTX 4070', 12, 'GeForce RTX 5070', 12),
+  P('GeForce RTX 4090', 24, 'GeForce RTX 5090', 32),
+  P('Intel Arc B580', 12, 'GeForce RTX 5060', 8),
 ];
 export const PAIRS = ALL.filter((p) => versus(p.a.chip, p.a.vram, p.b.chip, p.b.vram));
-const slug = (chip: string) => chip.replace(/^(GeForce|Radeon) /, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const slug = (chip: string) => chip.replace(/^(GeForce|Radeon|Intel) /, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const pairSlug = (p: Pair) => `${slug(p.a.chip)}-vs-${slug(p.b.chip)}`;

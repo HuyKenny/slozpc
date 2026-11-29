@@ -4,6 +4,7 @@ import { CATEGORIES, CAT } from '@/lib/catalog/categories';
 import { allFacets, byCat, catalog, productUrl, products } from '@/lib/data';
 import { budgetIndexable, prebuiltRows } from '@/lib/recommendation/budget';
 import { MIN_PREBUILT_INDEX, PREBUILT_PAGES } from '@/lib/prebuilt/pages';
+import { legacyChips } from '@/lib/games/legacy';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { SITE } from '@/lib/site';
 import { PAIRS, pairSlug } from '@/lib/games/pairs';
@@ -46,6 +47,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     '/affiliate/',
   ].map((p) => ({ loc: abs(p) }));
   pages.push(...PAIRS.map((p) => ({ loc: abs(`/komponenty/graficke-karty/srovnani/${pairSlug(p)}/`) })));
+  pages.push(...legacyChips().map((l) => ({ loc: abs(`/komponenty/graficke-karty/${l.slug}/`) })));
   const pre = prebuiltRows();
   pages.push(...PREBUILT_PAGES.filter((p) => pre.filter(p.match).length >= MIN_PREBUILT_INDEX).map((p) => ({ loc: abs(`/hotove-pc/${p.slug ? `${p.slug}/` : ''}`) })));
   const builds = presetResults()

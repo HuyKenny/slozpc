@@ -1,0 +1,100 @@
+---
+// Previous-generation chips we have measured FPS for but (almost) no offers (src/lib/games/legacy.ts): measured FPS from
+// the cited test, the cards still on offer (if any) and "čím ji dnes nahradit" — the cheapest card from the SAME test with
+// at least the same average FPS. Chips with a product hub keep that hub ([cat]/[slug].astro); this route never shadows it.
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import ChipHub from '@/components/products/ChipHub.astro';
+import ProductList from '@/components/products/ProductList.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { legacyChips, chipHref, type LegacyChip } from '@/lib/games/legacy';
+import { replacement, resLabel, short } from '@/lib/games/value';
+import { gpuPrice } from '@/lib/games/prices';
+import { FPS } from '@/lib/games/fps';
+import { allFacets, byCat, catalog } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { SITE, clip, czDate } from '@/lib/site';
+
+export function getStaticPaths() {
+  return legacyChips().map((l) => ({ params: { chip: l.slug }, props: { l } }));
+}
+const { l } = Astro.props as { l: LegacyChip };
+const S = short(l.chip);
+const n1 = (x: number) => x.toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
+const date = catalog().lastImport ?? null;
+const test = FPS.tests.find((t) => t.id === l.gpu.test)!;
+const onOffer = byCat('gpu').filter((p) => p.offers.length && p.specs.gpuChip === l.chip).sort((a, b) => a.offers[0]!.price - b.offers[0]!.price);
+const rep = replacement(l.chip, l.gpu.vramGb, gpuPrice);
+const pick = rep?.pick;
+const pickHref = pick ? chipHref(pick.gpu.chip) : null;
+const pct = pick && rep ? Math.round(((pick.avg - rep.me.avg) / rep.me.avg) * 100) : 0;
+const others = allFacets()
+  .filter((f) => f.key === 'gpuChip' && f.index)
+  .map((f) => ({ href: `/komponenty/graficke-karty/${f.slug}/`, name: f.value, low: Math.min(...f.products.map((p) => p.offers[0]?.price ?? Infinity)) }))
+  .filter((o) => Number.isFinite(o.low))
+  .sort((a, b) => a.low - b.low)
+  .slice(0, 12);
+const title = `${S}: FPS ve hrách a čím ji dnes nahradit`;
+const description = clip(
+  `${l.chip} (${l.gpu.vramGb} GB): naměřená FPS ve hrách z testu ${test.source}${pick ? `. Stejný nebo vyšší výkon dnes nabízí ${short(pick.gpu.chip)} od ${formatCzk(pick.price!.low)}` : ''}${onOffer.length ? `, karty ${S} od ${formatCzk(onOffer[0]!.offers[0]!.price)}` : ''}.`,
+);
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    url: `${SITE.url}/komponenty/graficke-karty/${l.slug}/`,
+    about: { '@type': 'Thing', name: l.chip },
+  },
+];
+---
+
+<Base title={title} description={description} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: 'Grafické karty', href: '/komponenty/graficke-karty/' }, { name: S, href: `/komponenty/graficke-karty/${l.slug}/` }]} />
+    <header class="mt-3 max-w-[72ch]">
+      <h1 class="text-[28px] leading-tight sm:text-[34px]">{l.chip}: FPS ve hrách a čím ji nahradit</h1>
+      <p class="mt-2 text-[15.5px] text-ink-2">
+        {S} s {l.gpu.vramGb} GB paměti změřil {test.source} v testu „{test.title}“. {onOffer.length ? `Ve srovnání ji dnes máme v ${onOffer.length === 1 ? 'jedné nabídce' : `${onOffer.length} nabídkách`}.` : 'V nabídkách obchodů, které porovnáváme, ji dnes nenajdeš.'} Níž je, kolik FPS dává a která dnešní karta ze stejného testu dá aspoň tolik.
+      </p>
+    </header>
+
+    <section class="panel mt-5 p-5 sm:p-6" aria-labelledby="rep-h">
+      <h2 id="rep-h" class="panel-h">Čím {S} dnes nahradit</h2>
+      {
+        pick && rep ? (
+          <div class="mt-3 grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
+            <p class="text-[15.5px] text-ink-2">
+              Nejlevnější karta ze stejného testu s aspoň stejným průměrem FPS je <strong class="text-ink">{pick.gpu.chip} ({pick.gpu.vramGb} GB)</strong>: v {resLabel(rep.ranking.res)} průměrně <strong class="num text-ink">{n1(pick.avg)} FPS</strong> proti <span class="num">{n1(rep.me.avg)} FPS</span>
+              {pct > 0 ? ` (o ${pct} % víc)` : ''}, dnes od <strong class="num text-ink">{formatCzk(pick.price!.low)}</strong>. Průměr počítáme jen z her, které test u všech porovnávaných karet změřil se stejným nastavením ({rep.ranking.games.length} her).
+            </p>
+            {pickHref && (
+              <a class="btn btn-primary" href={pickHref}>
+                Karty {short(pick.gpu.chip)}
+                <Icon name="arrow-right" size={16} />
+              </a>
+            )}
+          </div>
+        ) : (
+          <p class="mt-2 text-[15px] text-ink-2">
+            Férově to spočítat nejde: {S} test měřil v části her s jiným nastavením (např. starší upscaling), nebo dnes v nabídce není karta ze stejného testu s aspoň stejným výkonem. Porovnej sám v <a href="/nejlepsi-graficke-karty/">žebříčku grafik podle ceny za FPS</a>.
+          </p>
+        )
+      }
+    </section>
+
+    {
+      onOffer.length > 0 && (
+        <section class="panel mt-3 p-5" aria-labelledby="offer-h">
+          <h2 id="offer-h" class="panel-h">Karty {S} v nabídce</h2>
+          <div class="mt-3">
+            <ProductList items={onOffer} />
+          </div>
+        </section>
+      )
+    }
+
+    <ChipHub chip={l.chip} products={onOffer} date={date} others={others} fpsVram={l.gpu.vramGb} />
+    <p class="mt-4 text-[12.5px] text-muted">FPS jsou hodnoty z citovaného testu beze změny, ceny k {date ? czDate(date) : 'poslední aktualizaci'}. <a href="/metodika-fps/">Jak s FPS pracujeme</a>.</p>
+  </div>
+</Base>

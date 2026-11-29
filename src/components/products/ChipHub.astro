@@ -14,20 +14,22 @@ interface Props {
   products: Product[];
   date: string | null;
   others: { href: string; name: string; low: number }[];
+  /** memory size of the measured card when no product is on offer (chips without offers) */
+  fpsVram?: number;
 }
-const { chip, products, date, others } = Astro.props;
+const { chip, products, date, others, fpsVram } = Astro.props;
 const priced = products.filter((p) => p.offers.length).sort((a, b) => a.offers[0]!.price - b.offers[0]!.price);
 const low = priced[0];
 const high = priced[priced.length - 1];
 const rows = chipRows(chip);
-const vrams = [...new Set(products.map((p) => p.specs.vramGb).filter((x): x is number => !!x))].sort((a, b) => a - b);
+const vrams = [...new Set([...products.map((p) => p.specs.vramGb), ...(products.length ? [] : [fpsVram])].filter((x): x is number => !!x))].sort((a, b) => a - b);
 const lens = products.map((p) => p.specs.gpuLengthMm).filter((x): x is number => !!x);
 const power = [...new Set(products.map((p) => p.specs.gpuPower).filter((x): x is string => !!x))];
 const board = rows.map((r) => r.boardPowerW).filter((x): x is number => !!x);
 const psu = rows.map((r) => r.psuW).filter((x): x is number => !!x);
 const src = rows[0]?.src;
 const vendor = /radeon|amd/i.test(chip) ? 'AMD' : /arc|intel/i.test(chip) ? 'Intel' : 'NVIDIA';
-const fps = vrams.map((v) => fpsFor(chip, v)).find(Boolean) ?? null;
+const fps = (fpsVram != null ? [fpsVram, ...vrams] : vrams).map((v) => fpsFor(chip, v)).find(Boolean) ?? null;
 const games = fps ? fps.games.slice(0, 12) : [];
 const range = (xs: number[], unit: string) => (xs.length ? (Math.min(...xs) === Math.max(...xs) ? `${Math.min(...xs)} ${unit}` : `${Math.min(...xs)}–${Math.max(...xs)} ${unit}`) : null);
 const short = chip.replace(/^(GeForce|Radeon) /, '');
@@ -43,7 +45,7 @@ if (fps) faq.push([`Kolik FPS má ${short} ve hrách?`, `Podle testu ${fps.test.
 <section class="panel mt-4 p-5" aria-labelledby="chip-facts-h">
   <h2 id="chip-facts-h" class="panel-h">{chip} v kostce</h2>
   <dl class="mt-3 grid gap-x-6 gap-y-2 text-[14.5px] sm:grid-cols-2 lg:grid-cols-3">
-    <div><dt class="text-muted">Cena karet</dt><dd class="font-bold">{low ? `${formatCzk(low.offers[0]!.price)}${high && high !== low ? ` – ${formatCzk(high.offers[0]!.price)}` : ''}` : 'Údaj není k dispozici'}</dd></div>
+    <div><dt class="text-muted">Cena karet</dt><dd class="font-bold">{low ? `${formatCzk(low.offers[0]!.price)}${high && high !== low ? ` – ${formatCzk(high.offers[0]!.price)}` : ''}` : products.length ? 'Údaj není k dispozici' : 'Dnes v nabídce není'}</dd></div>
     <div><dt class="text-muted">Počet karet ve srovnání</dt><dd class="font-bold">{products.length}</dd></div>
     <div><dt class="text-muted">Grafická paměť</dt><dd class="font-bold">{vrams.length ? vrams.map((v) => `${v} GB`).join(' / ') : 'Údaj není k dispozici'}</dd></div>
     <div><dt class="text-muted">Příkon karty ({vendor})</dt><dd class="font-bold">{range(board, 'W') ?? 'Údaj není k dispozici'}</dd></div>

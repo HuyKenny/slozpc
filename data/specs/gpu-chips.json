@@ -454,6 +454,74 @@
       "src": "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html",
       "checked": "2026-11-28",
       "note": "Intel 'TBP' 230 W; Intel also lists 'TBP - LP' 160-290 for partner boards. No PSU figure published."
+    },
+    {
+      "chip": "GeForce RTX 4090",
+      "match": [
+        "rtx 4090"
+      ],
+      "exclude": [
+        "rtx 4090 d",
+        "laptop"
+      ],
+      "boardPowerW": 450,
+      "psuW": 850,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "checked": "2026-11-29"
+    },
+    {
+      "chip": "GeForce RTX 4070",
+      "match": [
+        "rtx 4070"
+      ],
+      "exclude": [
+        "rtx 4070 ti",
+        "rtx 4070 super",
+        "laptop"
+      ],
+      "boardPowerW": 200,
+      "psuW": 650,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+      "checked": "2026-11-29"
+    },
+    {
+      "chip": "GeForce RTX 4060",
+      "match": [
+        "rtx 4060"
+      ],
+      "exclude": [
+        "rtx 4060 ti",
+        "laptop"
+      ],
+      "boardPowerW": 115,
+      "psuW": 550,
+      "src": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/",
+      "checked": "2026-11-29"
+    },
+    {
+      "chip": "Radeon RX 7800 XT",
+      "match": [
+        "rx 7800 xt"
+      ],
+      "exclude": [],
+      "boardPowerW": null,
+      "psuW": null,
+      "src": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "checked": "2026-11-29",
+      "note": "AMD page did not load on 2026-11-29: power not confirmed, left null"
+    },
+    {
+      "chip": "Intel Arc B580",
+      "match": [
+        "arc b580"
+      ],
+      "exclude": [
+        "arc pro"
+      ],
+      "boardPowerW": 190,
+      "psuW": 600,
+      "src": "https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html",
+      "checked": "2026-11-29"
     }
   ]
 }

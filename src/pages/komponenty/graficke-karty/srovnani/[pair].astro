@@ -7,6 +7,7 @@ import Icon from '@/components/ui/Icon.astro';
 import { PAIRS, pairSlug, type Pair } from '@/lib/games/pairs';
 import { versus, resLabel, short } from '@/lib/games/value';
 import { gpuPrice } from '@/lib/games/prices';
+import { chipHref } from '@/lib/games/legacy';
 import { chipRows } from '@/lib/catalog/gpuChip';
 import { allFacets, byCat, catalog } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
@@ -24,7 +25,7 @@ const side = (chip: string, vram: number) => {
   const row = chipRows(chip).find((r) => r.vramGb == null || r.vramGb === vram) ?? chipRows(chip)[0];
   const lens = byCat('gpu').filter((x) => x.offers.length && x.specs.gpuChip === chip && x.specs.vramGb === vram).map((x) => x.specs.gpuLengthMm).filter((x): x is number => !!x);
   const f = allFacets().find((x) => x.key === 'gpuChip' && x.value === chip && x.index);
-  return { chip, vram, price, power: row?.boardPowerW ?? null, psu: row?.psuW ?? null, src: row?.src, lens, hub: f ? `/komponenty/graficke-karty/${f.slug}/` : null };
+  return { chip, vram, price, power: row?.boardPowerW ?? null, psu: row?.psuW ?? null, src: row?.src, lens, hub: chipHref(chip), offers: !!f };
 };
 const a = side(p.a.chip, p.a.vram);
 const b = side(p.b.chip, p.b.vram);
@@ -80,7 +81,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'Article', headline
             <dt class="text-muted">Délka karet</dt>
             <dd class="num text-right">{range(x.lens)}</dd>
           </dl>
-          {x.hub && <a class="btn mt-4 w-full" href={x.hub}>Všechny karty {short(x.chip)}<Icon name="arrow-right" size={15} /></a>}
+          {x.hub && <a class="btn mt-4 w-full" href={x.hub}>{x.offers ? `Všechny karty ${short(x.chip)}` : `${short(x.chip)}: FPS a nástupce`}<Icon name="arrow-right" size={15} /></a>}
         </div>
       ))}
     </section>

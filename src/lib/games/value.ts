@@ -93,3 +93,18 @@ export function versus(chipA: string, vramA: number, chipB: string, vramB: numbe
 
 export const resLabel = (i: number) => RES[i] ?? '';
 export const short = (chip: string) => chip.replace(/^(GeForce|Radeon) /, '');
+
+/** "Čím ji nahradit": the cheapest card on offer today from the SAME test whose average (over the ranking's common clean
+ * games) is at least this card's. null when the card is not in a ranking (measured with different settings in most games)
+ * or nothing on offer matches. */
+export function replacement(chip: string, vramGb: number, priceOf: PriceOf, d: FpsData = FPS): { ranking: Ranking; me: RankRow; pick: RankRow } | null {
+  const g = d.gpus.find((x) => x.chip === chip && x.vramGb === vramGb);
+  if (!g) return null;
+  const res = [0, 1, 2].find((i) => Object.values(g.fps).some((v) => v[i] != null));
+  if (res == null) return null;
+  const r = ranking(g.test, res, priceOf, d);
+  const me = r?.rows.find((x) => x.gpu === g);
+  if (!r || !me) return null;
+  const pick = r.rows.filter((x) => x.gpu !== g && x.price && x.avg >= me.avg).sort((a, b) => a.price!.low - b.price!.low)[0];
+  return pick ? { ranking: r, me, pick } : null;
+}
