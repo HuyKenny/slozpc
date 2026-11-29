@@ -1,0 +1,30 @@
+name: perf
+# Manual Lighthouse (mobile) of key pages — measure before/after speed work. Runs in Actions, never on the Pi.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base URL'
+        default: 'https://slozpc.cz'
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Lighthouse
+        env:
+          BASE: ${{ inputs.base }}
+        run: |
+          case "$BASE" in https://slozpc.cz|https://slozpc-staging.huy-kenny.workers.dev) ;; *) echo "unknown base"; exit 1;; esac
+          npm i -g lighthouse@12.8.2 >/dev/null 2>&1
+          for p in / /komponenty/graficke-karty/ /komponenty/ssd-disky/patriot-burst-elite-2-5-sata-120gb/ /konfigurator/ /herni-pc/; do
+            for i in 1 2; do
+              lighthouse "$BASE$p" --quiet --only-categories=performance --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/lh.json >/dev/null 2>&1 || true
+              node -e "const r=require('/tmp/lh.json');const a=r.audits;console.log(process.argv[1],'run',process.argv[2],'score',Math.round(r.categories.performance.score*100),'FCP',a['first-contentful-paint'].displayValue,'LCP',a['largest-contentful-paint'].displayValue,'TBT',a['total-blocking-time'].displayValue,'CLS',a['cumulative-layout-shift'].displayValue,'bytes',Math.round(a['total-byte-weight'].numericValue/1024)+'kB','LCPel',JSON.stringify((a['largest-contentful-paint-element'].details?.items?.[0]?.items?.[0]?.node?.snippet||'').slice(0,90)));const o=['render-blocking-resources','unused-javascript','unused-css-rules','uses-responsive-images','server-response-time'].map(k=>k+'='+(a[k]?.displayValue||'-'));console.log('   ',o.join(' | '))" "$p" "$i" || true
+            done
+          done | tee -a "$GITHUB_STEP_SUMMARY"
