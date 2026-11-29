@@ -40,9 +40,9 @@ const plural = (n: number) => (n === 1 ? 'obchod' : n < 5 ? 'obchody' : 'obchodÅ
       {stock ? <span class="dot-ok font-bold text-ok">Skladem</span> : <span class="text-muted">dostupnost dle obchodu</span>}
       <span class="text-muted"> Â· {shops.length} {plural(shops.length)}</span>
     </p>
-    <div class="mt-2 flex items-center gap-1">
+    <div class="mt-2 flex min-w-0 flex-wrap items-center gap-1">
       {shops.slice(0, 2).map((s) => <ShopLogo id={s.shop} size="sm" />)}
-      {shops.length > 2 && <span class="chip">+{shops.length - 2}</span>}
+      {shops.length > 2 && <span class="chip !px-2">+{shops.length - 2}</span>}
     </div>
   </div>
 </div>
