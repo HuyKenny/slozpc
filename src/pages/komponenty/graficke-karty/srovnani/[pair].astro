@@ -1,0 +1,137 @@
+---
+// "RTX 5070 vs RX 9070 XT" pages: measured FPS of both cards from the SAME test, today's lowest prices, Kč per FPS,
+// official board power and PSU, card lengths. The verdict is arithmetic from these numbers, never an opinion.
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { PAIRS, pairSlug, type Pair } from '@/lib/games/pairs';
+import { versus, resLabel, short } from '@/lib/games/value';
+import { gpuPrice } from '@/lib/games/prices';
+import { chipRows } from '@/lib/catalog/gpuChip';
+import { allFacets, byCat, catalog } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { SITE, czDate, clip } from '@/lib/site';
+
+export function getStaticPaths() {
+  return PAIRS.map((p) => ({ params: { pair: pairSlug(p) }, props: { p } }));
+}
+const { p } = Astro.props as { p: Pair };
+const v = versus(p.a.chip, p.a.vram, p.b.chip, p.b.vram)!;
+const A = short(p.a.chip);
+const B = short(p.b.chip);
+const side = (chip: string, vram: number) => {
+  const price = gpuPrice(chip, vram);
+  const row = chipRows(chip).find((r) => r.vramGb == null || r.vramGb === vram) ?? chipRows(chip)[0];
+  const lens = byCat('gpu').filter((x) => x.offers.length && x.specs.gpuChip === chip && x.specs.vramGb === vram).map((x) => x.specs.gpuLengthMm).filter((x): x is number => !!x);
+  const f = allFacets().find((x) => x.key === 'gpuChip' && x.value === chip && x.index);
+  return { chip, vram, price, power: row?.boardPowerW ?? null, psu: row?.psuW ?? null, src: row?.src, lens, hub: f ? `/komponenty/graficke-karty/${f.slug}/` : null };
+};
+const a = side(p.a.chip, p.a.vram);
+const b = side(p.b.chip, p.b.vram);
+const main = v.avg.find((x) => x?.res === 1) ?? v.avg.find(Boolean)!;
+const pct = (x: number, y: number) => Math.round(((x - y) / y) * 100);
+const faster = main.a >= main.b ? 'a' : 'b';
+const diff = faster === 'a' ? pct(main.a, main.b) : pct(main.b, main.a);
+const priceDiff = a.price && b.price ? (faster === 'a' ? a.price.low - b.price.low : b.price.low - a.price.low) : null;
+const F = faster === 'a' ? A : B;
+const S = faster === 'a' ? B : A;
+const perA = a.price ? Math.round(a.price.low / main.a) : null;
+const perB = b.price ? Math.round(b.price.low / main.b) : null;
+const verdict =
+  diff === 0
+    ? `${A} a ${B} jsou v průměru ${resLabel(main.res)} stejně rychlé.`
+    : `${F} je v průměru ${resLabel(main.res)} o ${diff} % rychlejší než ${S}${priceDiff != null ? (priceDiff > 0 ? ` a dnes stojí o ${formatCzk(priceDiff)} víc` : priceDiff < 0 ? ` a dnes je dokonce o ${formatCzk(-priceDiff)} levnější` : ' za stejnou cenu') : ''}.`;
+const value = perA && perB ? (perA < perB ? `Víc FPS za korunu dává ${A} (${formatCzk(perA)} za FPS proti ${formatCzk(perB)}).` : perB < perA ? `Víc FPS za korunu dává ${B} (${formatCzk(perB)} za FPS proti ${formatCzk(perA)}).` : 'Cena za FPS vychází stejně.') : '';
+const year = (catalog().lastImport ?? '').slice(0, 4);
+const range = (xs: number[]) => (xs.length ? (Math.min(...xs) === Math.max(...xs) ? `${Math.min(...xs)} mm` : `${Math.min(...xs)}–${Math.max(...xs)} mm`) : '–');
+const others = PAIRS.filter((x) => pairSlug(x) !== pairSlug(p));
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${A} vs ${B}`, datePublished: v.test.date, dateModified: catalog().lastImport, author: { '@type': 'Organization', name: SITE.name, url: SITE.url } }];
+---
+
+<Base title={`${A} vs ${B}: FPS, cena a co se vyplatí víc (${year})`} description={clip(`${A}, nebo ${B}? ${verdict} ${value} Naměřená FPS v ${v.games.length} hrách, dnešní ceny, příkon a délka karet.`)} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Grafické karty', href: '/komponenty/graficke-karty/' }, { name: 'Nejlepší grafické karty', href: '/nejlepsi-graficke-karty/' }, { name: `${A} vs ${B}`, href: Astro.url.pathname }]} />
+    <header class="panel mt-3 p-5 sm:p-7">
+      <p class="eyebrow">Srovnání grafik · ceny k {czDate(catalog().lastImport)}</p>
+      <h1 class="mt-1 text-[30px] leading-[1.1] sm:text-[40px]">{A} vs {B}</h1>
+      <p class="mt-3 max-w-[70ch] text-[17px] text-ink">{verdict} {value}</p>
+      <p class="mt-2 text-[13px] text-muted">Obě karty změřil stejný test: <a class="link" href={v.test.url} rel="noopener nofollow" target="_blank">{v.test.source}</a>, {v.test.settings}, procesor {v.test.cpu}. Průměr {main.n} her bez odlišného nastavení.</p>
+    </header>
+
+    <section class="mt-4 grid gap-3 md:grid-cols-2" aria-label="Parametry">
+      {[a, b].map((x, i) => (
+        <div class:list={['card p-5', i === (faster === 'a' ? 0 : 1) && 'bg-accent-soft']}>
+          <p class="font-display text-[22px] font-extrabold">{short(x.chip)} {x.vram} GB</p>
+          <dl class="mt-2 grid grid-cols-[1fr_auto] gap-y-1 text-[14.5px]">
+            {v.avg.filter(Boolean).map((r) => (
+              <>
+                <dt class="text-muted">Ø FPS {resLabel(r!.res)}</dt>
+                <dd class="num text-right font-bold">{i === 0 ? r!.a : r!.b}</dd>
+              </>
+            ))}
+            <dt class="text-muted">Cena od</dt>
+            <dd class="num text-right font-bold">{x.price ? formatCzk(x.price.low) : '–'}</dd>
+            <dt class="text-muted">Kč za 1 FPS ({resLabel(main.res)})</dt>
+            <dd class="num text-right">{i === 0 ? (perA ? formatCzk(perA) : '–') : perB ? formatCzk(perB) : '–'}</dd>
+            <dt class="text-muted">Příkon karty</dt>
+            <dd class="num text-right">{x.power ? `${x.power} W` : '–'}</dd>
+            <dt class="text-muted">Doporučený zdroj</dt>
+            <dd class="num text-right">{x.psu ? `${x.psu} W` : '–'}</dd>
+            <dt class="text-muted">Délka karet</dt>
+            <dd class="num text-right">{range(x.lens)}</dd>
+          </dl>
+          {x.hub && <a class="btn mt-4 w-full" href={x.hub}>Všechny karty {short(x.chip)}<Icon name="arrow-right" size={15} /></a>}
+        </div>
+      ))}
+    </section>
+
+    <section class="panel mt-4 p-5" aria-labelledby="vs-games-h">
+      <h2 id="vs-games-h" class="panel-h">FPS ve hrách: {A} vs {B}</h2>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tbl min-w-[560px]">
+          <thead>
+            <tr>
+              <th scope="col">Hra</th>
+              {[0, 1, 2].filter((r) => v.games.some((g) => g.a[r] != null && g.b[r] != null)).map((r) => (
+                <th scope="col" class="text-right">{resLabel(r)}: {A} / {B}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {v.games.map((g) => (
+              <tr>
+                <th scope="row" class="!font-semibold">{g.name}{(g.noteA || g.noteB) && <sup class="text-muted"> *</sup>}</th>
+                {[0, 1, 2].filter((r) => v.games.some((x) => x.a[r] != null && x.b[r] != null)).map((r) => (
+                  <td class="num text-right">
+                    <span class:list={[g.a[r] != null && g.b[r] != null && g.a[r]! > g.b[r]! && 'font-bold text-accent-ink']}>{g.a[r] ?? '–'}</span> /{' '}
+                    <span class:list={[g.a[r] != null && g.b[r] != null && g.b[r]! > g.a[r]! && 'font-bold text-accent-ink']}>{g.b[r] ?? '–'}</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {v.games.some((g) => g.noteA || g.noteB) && (
+        <ul class="mt-2 grid gap-0.5 text-[12.5px] text-muted">
+          {v.games.filter((g) => g.noteA || g.noteB).map((g) => <li>* {g.name}: {[g.noteA && `${A}: ${g.noteA}`, g.noteB && `${B}: ${g.noteB}`].filter(Boolean).join('; ')} (do průměru nepočítáme)</li>)}
+        </ul>
+      )}
+    </section>
+
+    <section class="panel mt-4 p-5" aria-labelledby="vs-pick-h">
+      <h2 id="vs-pick-h" class="panel-h">Kterou vzít?</h2>
+      <div class="prose-sp mt-2 !max-w-none">
+        <p>{verdict} {value}</p>
+        <p>Rozhoduj podle monitoru: když ti na tvém rozlišení stačí FPS slabší karty, ušetři. Když hraješ v QHD nebo 4K a chceš rezervu do budoucna, sleduj i grafickou paměť ({A}: {p.a.vram} GB, {B}: {p.b.vram} GB) a doporučený zdroj.</p>
+        <p>Kartu si můžeš rovnou vložit do sestavy v <a href="/konfigurator/?ucel=gaming">konfigurátoru</a>, který ohlídá délku proti skříni i výkon zdroje.</p>
+      </div>
+      {others.length > 0 && (
+        <ul class="mt-3 flex flex-wrap gap-2">
+          <li><a class="chip" href="/nejlepsi-graficke-karty/">Žebříček všech grafik</a></li>
+          {others.map((o) => <li><a class="chip" href={`/komponenty/graficke-karty/srovnani/${pairSlug(o)}/`}>{short(o.a.chip)} vs {short(o.b.chip)}</a></li>)}
+        </ul>
+      )}
+    </section>
+  </div>
+</Base>

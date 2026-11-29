@@ -1,0 +1,23 @@
+// Chip pairs with a "X vs Y" page: only pairs measured in the SAME test (value.ts refuses others) and searched in CZ
+// (Ahrefs 29. 11. 2026: "5060 ti vs 5070", "9070 xt vs 5070", "9070 xt vs 5070 ti", "5080 vs 5070 ti", "9060 xt vs 5060 ti"…).
+import { versus } from './value';
+
+export interface Pair {
+  a: { chip: string; vram: number };
+  b: { chip: string; vram: number };
+}
+const P = (a: string, va: number, b: string, vb: number): Pair => ({ a: { chip: a, vram: va }, b: { chip: b, vram: vb } });
+const ALL: Pair[] = [
+  P('GeForce RTX 5060 Ti', 16, 'GeForce RTX 5070', 12),
+  P('Radeon RX 9070 XT', 16, 'GeForce RTX 5070', 12),
+  P('Radeon RX 9070 XT', 16, 'GeForce RTX 5070 Ti', 16),
+  P('GeForce RTX 5070 Ti', 16, 'GeForce RTX 5080', 16),
+  P('Radeon RX 9060 XT', 16, 'GeForce RTX 5060 Ti', 16),
+  P('GeForce RTX 5070', 12, 'GeForce RTX 5070 Ti', 16),
+  P('Radeon RX 9060 XT', 8, 'GeForce RTX 5060', 8),
+  P('Radeon RX 9070', 16, 'GeForce RTX 5070', 12),
+  P('GeForce RTX 5080', 16, 'GeForce RTX 5090', 32),
+];
+export const PAIRS = ALL.filter((p) => versus(p.a.chip, p.a.vram, p.b.chip, p.b.vram));
+const slug = (chip: string) => chip.replace(/^(GeForce|Radeon) /, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const pairSlug = (p: Pair) => `${slug(p.a.chip)}-vs-${slug(p.b.chip)}`;

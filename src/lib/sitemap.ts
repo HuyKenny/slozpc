@@ -5,6 +5,7 @@ import { allFacets, byCat, catalog, productUrl, products } from '@/lib/data';
 import { budgetIndexable } from '@/lib/recommendation/budget';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { SITE } from '@/lib/site';
+import { PAIRS, pairSlug } from '@/lib/games/pairs';
 
 export interface Url {
   loc: string;
@@ -20,6 +21,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     '/',
     '/konfigurator/',
     '/herni-pc/',
+    '/nejlepsi-graficke-karty/',
     '/komponenty/',
     '/sestavy/',
     '/porovnani/',
@@ -42,6 +44,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     '/aktualnost-cen/',
     '/affiliate/',
   ].map((p) => ({ loc: abs(p) }));
+  pages.push(...PAIRS.map((p) => ({ loc: abs(`/komponenty/graficke-karty/srovnani/${pairSlug(p)}/`) })));
   const builds = presetResults()
     .filter((x) => x.result.ok || (x.preset.req.purpose === 'gaming' && budgetIndexable(x.preset.req, x.result)))
     .map((x) => ({ loc: abs(`/sestavy/${x.preset.slug}/`), lastmod: day }));

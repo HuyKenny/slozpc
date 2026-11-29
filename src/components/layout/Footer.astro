@@ -23,7 +23,7 @@ const gamingLinks = [
 const year = new Date().getFullYear();
 const cols = [
   { title: 'Komponenty', links: CATEGORIES.filter((c) => c.core).slice(0, 9).map((c) => ({ href: `/komponenty/${c.slug}/`, label: c.name })) },
-  ...(chipLinks.length ? [{ title: 'Grafické karty', links: chipLinks }] : []),
+  ...(chipLinks.length ? [{ title: 'Grafické karty', links: [{ href: '/nejlepsi-graficke-karty/', label: 'Nejlepší grafiky' }, ...chipLinks.slice(0, 7)] }] : []),
   { title: 'Herní PC', links: gamingLinks },
   {
     title: 'Nástroje',

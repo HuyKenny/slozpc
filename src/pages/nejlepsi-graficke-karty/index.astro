@@ -1,0 +1,143 @@
+---
+// "nejlepší grafické karty" (geekboy ranks with a hand-picked listicle): a data ranking instead — average of verbatim FPS
+// from ONE test per table, today's lowest price of a card with the same chip and memory, Kč per FPS. Rules in src/lib/games/value.ts.
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { ranking, resLabel, short, type Ranking } from '@/lib/games/value';
+import { gpuPrice } from '@/lib/games/prices';
+import { allFacets, catalog } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { SITE, czDate } from '@/lib/site';
+import { PAIRS, pairSlug } from '@/lib/games/pairs';
+
+const year = (catalog().lastImport ?? new Date().toISOString()).slice(0, 4);
+const tables = [
+  { id: 'qhd', title: 'QHD (1440p)', r: ranking('cb-gpu-2026', 1, gpuPrice) },
+  { id: '4k', title: '4K', r: ranking('cb-gpu-2026', 2, gpuPrice) },
+  { id: 'fhd', title: 'Full HD (1080p)', r: ranking('cb-low-end-2026', 0, gpuPrice) },
+].filter((t): t is { id: string; title: string; r: Ranking } => !!t.r);
+const hub = (chip: string) => {
+  const f = allFacets().find((x) => x.key === 'gpuChip' && x.value === chip && x.index);
+  return f ? `/komponenty/graficke-karty/${f.slug}/` : null;
+};
+const best = (r: Ranking) => {
+  const priced = r.rows.filter((x) => x.perFps != null);
+  return {
+    value: priced.slice().sort((a, b) => a.perFps! - b.perFps!)[0],
+    fastest: r.rows[0],
+    cheapest: priced.slice().sort((a, b) => a.price!.low - b.price!.low)[0],
+  };
+};
+const picks = tables.map((t) => ({ t, b: best(t.r) }));
+const qhd = picks.find((p) => p.t.id === 'qhd');
+const fhd = picks.find((p) => p.t.id === 'fhd');
+const date = catalog().lastImport;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Nejlepší grafické karty ${year} podle ceny za FPS`,
+    itemListElement: (qhd?.t.r.rows ?? []).filter((x) => x.perFps).sort((a, b) => a.perFps! - b.perFps!).map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.gpu.chip, ...(hub(x.gpu.chip) ? { url: new URL(hub(x.gpu.chip)!, SITE.url).href } : {}) })),
+  },
+];
+---
+
+<Base title={`Nejlepší grafické karty ${year}: žebříček podle ceny za FPS`} description={`Které grafické karty se vyplatí? Žebříček z naměřených FPS a dnešních cen: Kč za 1 FPS ve Full HD, QHD i 4K, nejvýkonnější i nejlevnější karta. Aktualizace každý den.`} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Grafické karty', href: '/komponenty/graficke-karty/' }, { name: 'Nejlepší grafické karty', href: '/nejlepsi-graficke-karty/' }]} />
+    <header class="panel mt-3 p-5 sm:p-7">
+      <p class="eyebrow">Žebříček · ceny k {czDate(date)}</p>
+      <h1 class="mt-1 text-[28px] leading-[1.1] sm:text-[38px]">Nejlepší grafické karty {year}: <span class="hl">kolik stojí 1 FPS</span></h1>
+      <p class="mt-3 max-w-[72ch] text-[15.5px] text-ink-2">
+        Žádné „podle nás nejlepší“. Vzali jsme naměřená FPS z jednoho velkého testu, spočítali průměr přes stejné hry a vydělili jím dnešní nejnižší cenu karty se stejným čipem a pamětí. Vyjde cena za jeden snímek za sekundu. Čím nižší, tím víc výkonu za korunu.
+      </p>
+    </header>
+
+    {
+      picks.length > 0 && (
+        <ul class="mt-4 grid gap-3 md:grid-cols-3">
+          {qhd?.b.value && (
+            <li class="card bg-accent-soft p-5">
+              <p class="eyebrow">Nejvíc výkonu za korunu (QHD)</p>
+              <p class="font-display mt-1 text-[24px] font-extrabold">{short(qhd.b.value.gpu.chip)} {qhd.b.value.gpu.vramGb} GB</p>
+              <p class="text-[14.5px] text-ink-2">{formatCzk(qhd.b.value.perFps!)} za FPS · Ø {qhd.b.value.avg} FPS · od {formatCzk(qhd.b.value.price!.low)}</p>
+            </li>
+          )}
+          {fhd?.b.value && (
+            <li class="card bg-sun-soft p-5">
+              <p class="eyebrow">Nejvíc výkonu za korunu (Full HD)</p>
+              <p class="font-display mt-1 text-[24px] font-extrabold">{short(fhd.b.value.gpu.chip)} {fhd.b.value.gpu.vramGb} GB</p>
+              <p class="text-[14.5px] text-ink-2">{formatCzk(fhd.b.value.perFps!)} za FPS · Ø {fhd.b.value.avg} FPS · od {formatCzk(fhd.b.value.price!.low)}</p>
+            </li>
+          )}
+          {qhd?.b.fastest && (
+            <li class="card p-5">
+              <p class="eyebrow">Nejvýkonnější v testu</p>
+              <p class="font-display mt-1 text-[24px] font-extrabold">{short(qhd.b.fastest.gpu.chip)} {qhd.b.fastest.gpu.vramGb} GB</p>
+              <p class="text-[14.5px] text-ink-2">Ø {qhd.b.fastest.avg} FPS v QHD{qhd.b.fastest.price ? ` · od ${formatCzk(qhd.b.fastest.price.low)}` : ''}</p>
+            </li>
+          )}
+        </ul>
+      )
+    }
+
+    {
+      tables.map(({ id, title, r }) => (
+        <section id={id} class="panel mt-4 scroll-mt-40 p-5" aria-labelledby={`${id}-h`}>
+          <h2 id={`${id}-h`} class="panel-h">Žebříček pro {title}</h2>
+          <p class="mt-1 text-[13.5px] text-muted">
+            Průměr z {r.games.length} her ({r.games.map((g) => g.name).join(', ')}). Test <a class="link" href={r.test.url} rel="noopener nofollow" target="_blank">{r.test.source}</a>, {r.test.settings}, procesor {r.test.cpu}.
+          </p>
+          <div class="mt-3 overflow-x-auto">
+            <table class="tbl min-w-[640px]">
+              <thead>
+                <tr>
+                  <th scope="col">Grafika</th>
+                  <th scope="col" class="text-right">Ø FPS ({resLabel(r.res)})</th>
+                  <th scope="col" class="text-right">Cena od</th>
+                  <th scope="col" class="text-right">Kč za 1 FPS</th>
+                  <th scope="col" class="text-right">Karet</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.rows.map((x) => (
+                  <tr>
+                    <th scope="row" class="!font-semibold">{hub(x.gpu.chip) ? <a href={hub(x.gpu.chip)!}>{x.gpu.chip} {x.gpu.vramGb} GB</a> : `${x.gpu.chip} ${x.gpu.vramGb} GB`}</th>
+                    <td class="num text-right">{x.avg}</td>
+                    <td class="num text-right">{x.price ? formatCzk(x.price.low) : '–'}</td>
+                    <td class="num text-right font-bold">{x.perFps ? formatCzk(x.perFps) : '–'}</td>
+                    <td class="num text-right">{x.price?.cards ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-[12.5px] text-muted">„–“ = kartu s tímto čipem a pamětí dnes žádný ze sledovaných obchodů nenabízí. Hry s odlišným nastavením u některé karty (starší upscaling, snížené textury) do průměru nepočítáme.</p>
+        </section>
+      ))
+    }
+
+    <section class="panel mt-4 p-5 sm:p-7" aria-labelledby="how-h">
+      <h2 id="how-h" class="panel-h">Jak číst žebříček</h2>
+      <div class="prose-sp mt-3 !max-w-none">
+        <p><strong>Kč za 1 FPS</strong> je cena nejlevnější karty s daným čipem a pamětí vydělená průměrnými FPS. Neříká, jestli ti karta stačí, jen kolik výkonu dostaneš za korunu. Nejdřív si podle rozlišení monitoru urči, kolik FPS chceš, a teprve pak hledej nejnižší cenu za FPS.</p>
+        <p><strong>Proč jen jeden test na tabulku?</strong> Každá redakce testuje jinými hrami, procesorem a nastavením. Čísla z různých testů nejdou poctivě porovnávat, takže je nemícháme. Full HD tabulka je z testu levnějších karet, QHD a 4K z velkého testu 2026.</p>
+        <p><strong>Ceny se mění každý den.</strong> Pořadí se proto může měnit i bez nového testu. Karty konkrétních výrobců se stejným čipem mají podobný výkon; liší se chlazením, hlučností a délkou. Ty najdeš na stránce každého čipu.</p>
+      </div>
+      {
+        PAIRS.length > 0 && (
+          <div class="mt-4">
+            <p class="font-bold">Srovnání dvou karet</p>
+            <ul class="mt-2 flex flex-wrap gap-2">
+              {PAIRS.map((p) => (
+                <li><a class="chip" href={`/komponenty/graficke-karty/srovnani/${pairSlug(p)}/`}>{short(p.a.chip)} vs {short(p.b.chip)}</a></li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <a class="btn btn-primary mt-5" href="/konfigurator/?ucel=gaming"><Icon name="plus" size={16} />Postav sestavu kolem vybrané grafiky</a>
+    </section>
+  </div>
+</Base>

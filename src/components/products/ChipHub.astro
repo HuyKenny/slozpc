@@ -6,6 +6,7 @@ import type { Product } from '@/types/catalog';
 import { chipRows } from '@/lib/catalog/gpuChip';
 import { RES, fpsFor } from '@/lib/games/fps';
 import { formatCzk } from '@/lib/pricing';
+import { PAIRS, pairSlug } from '@/lib/games/pairs';
 import { czDate } from '@/lib/site';
 
 interface Props {
@@ -30,6 +31,7 @@ const fps = vrams.map((v) => fpsFor(chip, v)).find(Boolean) ?? null;
 const games = fps ? fps.games.slice(0, 12) : [];
 const range = (xs: number[], unit: string) => (xs.length ? (Math.min(...xs) === Math.max(...xs) ? `${Math.min(...xs)} ${unit}` : `${Math.min(...xs)}–${Math.max(...xs)} ${unit}`) : null);
 const short = chip.replace(/^(GeForce|Radeon) /, '');
+const vsPairs = PAIRS.filter((x) => x.a.chip === chip || x.b.chip === chip);
 const faq: [string, string][] = [];
 if (low) faq.push([`Kolik stojí ${short}?`, `Nejlevnější karta s čipem ${chip} stojí ${formatCzk(low.offers[0]!.price)} (${low.name})${high && high !== low ? `, nejdražší ${formatCzk(high.offers[0]!.price)}` : ''}. Ceny jsou z ${date ? czDate(date) : 'poslední aktualizace'} a mění se každý den.`]);
 if (vrams.length) faq.push([`Kolik paměti má ${short}?`, `Karty s čipem ${chip}, které porovnáváme, mají ${vrams.map((v) => `${v} GB`).join(' nebo ')} grafické paměti.`]);
@@ -83,6 +85,18 @@ if (fps) faq.push([`Kolik FPS má ${short} ve hrách?`, `Podle testu ${fps.test.
         </ul>
       )}
     </section>
+  )
+}
+
+{
+  vsPairs.length > 0 && (
+    <nav class="panel mt-3 p-5" aria-label="Srovnání">
+      <h2 class="panel-h">Srovnej {short} s konkurencí</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {vsPairs.map((x) => <li><a class="chip" href={`/komponenty/graficke-karty/srovnani/${pairSlug(x)}/`}>{x.a.chip.replace(/^(GeForce|Radeon) /, '')} vs {x.b.chip.replace(/^(GeForce|Radeon) /, '')}</a></li>)}
+        <li><a class="chip" href="/nejlepsi-graficke-karty/">Žebříček grafik podle ceny za FPS</a></li>
+      </ul>
+    </nav>
   )
 }
 

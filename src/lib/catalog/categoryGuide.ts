@@ -33,6 +33,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Rozměry a napájení', p: 'Porovnej délku karty s maximální délkou grafiky, kterou uvádí výrobce skříně. Výkonné karty potřebují přídavné napájení (8pin nebo 16pin 12V-2x6) a zdroj s výkonem, který doporučuje výrobce čipu.' },
     ],
     links: [
+      { href: '/nejlepsi-graficke-karty/', label: 'Žebříček: cena za FPS' },
       { href: '/poradna/jak-vybrat-grafickou-kartu/', label: 'Jak vybrat grafickou kartu' },
       { href: '/metodika-fps/', label: 'Naměřená FPS ve hrách' },
       { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
