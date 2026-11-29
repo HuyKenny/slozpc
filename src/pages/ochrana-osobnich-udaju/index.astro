@@ -3,14 +3,19 @@ import Page from '@/layouts/Page.astro';
 import { OPERATOR, SITE } from '@/lib/site';
 ---
 
-<Page title="Ochrana osobních údajů" description="Jaké údaje SložPC zpracovává: žádné účty, sestavy jen ve vašem prohlížeči, anonymní statistika návštěvnosti bez cookies." updated="28. 11. 2026">
+<Page title="Ochrana osobních údajů" description="Jaké údaje SložPC zpracovává: žádné účty, sestavy jen ve vašem prohlížeči, měření návštěvnosti Google Analytics jen s vaším souhlasem." updated="29. 11. 2026">
   <h2>Správce</h2>
   <p>{OPERATOR.name}, {OPERATOR.address}, IČO {OPERATOR.ico}. Kontakt: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
   <h2>Co zpracováváme</h2>
   <ul>
     <li><strong>Žádné účty ani formuláře.</strong> Web nevyžaduje registraci.</li>
     <li><strong>Sestavy a porovnání</strong> se ukládají jen do úložiště vašeho prohlížeče (localStorage). Na server je neposíláme.</li>
-    <li><strong>Statistika návštěvnosti:</strong> pokud je zapnutá, používáme Cloudflare Web Analytics, která nepoužívá cookies a nesleduje návštěvníky napříč weby.</li>
+    <li>
+      <strong>Měření návštěvnosti:</strong> Google Tag Manager a Google Analytics (Google Ireland Ltd.) v režimu souhlasu. Bez vašeho souhlasu se neukládají cookies ani identifikátory a Google dostane jen anonymní
+      signál bez cookies. Se souhlasem (právní základ: souhlas) zpracováváme pseudonymní údaje o návštěvě: navštívené stránky, prokliky do obchodů, typ zařízení a přibližnou polohu podle IP adresy. Data se mohou
+      předávat do USA podle rámce EU–USA pro ochranu osobních údajů. Souhlas odvoláte odkazem „Nastavení cookies“ v patičce. Podrobnosti na stránce <a href="/cookies/">Cookies</a>.
+    </li>
+    <li><strong>Statistika Cloudflare:</strong> pokud je zapnutá, používáme i Cloudflare Web Analytics, která nepoužívá cookies a nesleduje návštěvníky napříč weby.</li>
     <li><strong>Provozní záznamy:</strong> poskytovatel hostingu Cloudflare zpracovává technické údaje (IP adresa, prohlížeč) pro doručení stránky a ochranu před útoky.</li>
     <li><strong>E-mail:</strong> pokud nám napíšete, použijeme vaši adresu jen k odpovědi.</li>
   </ul>

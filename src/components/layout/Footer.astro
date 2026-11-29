@@ -1,12 +1,12 @@
 ---
 import Logo from './Logo.astro';
 import { CATEGORIES } from '@/lib/catalog/categories';
-import { OPERATOR, SITE } from '@/lib/site';
+import { IS_PROD, OPERATOR, SITE } from '@/lib/site';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
 import { MERCHANTS } from '@/lib/merchants';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/lib/icons';
-import { allFacets } from '@/lib/data';
+import { allFacets, isFixture } from '@/lib/data';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { prebuiltRows } from '@/lib/recommendation/budget';
 import { MIN_PREBUILT_INDEX, PREBUILT_PAGES } from '@/lib/prebuilt/pages';
@@ -54,6 +54,7 @@ const cols = [
     ],
   },
 ] as { title: string; links: { href: string; label: string }[]; chips?: { href: string; label: string; name?: string }[] }[];
+const gtm = IS_PROD && !isFixture();
 const legal = [
   { href: '/o-nas/', label: 'O nás' },
   { href: '/kontakt/', label: 'Kontakt' },
@@ -136,6 +137,13 @@ const legal = [
                 </a>
               </li>
             ))}
+            {gtm && (
+              <li>
+                <button type="button" data-consent-open class="cursor-pointer text-[#c9d3cc] hover:text-white hover:underline">
+                  Nastavení cookies
+                </button>
+              </li>
+            )}
           </ul>
         </nav>
         <p>© {year} {SITE.name} · Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico} · Ceny a dostupnost přebíráme od obchodů; platí údaje v obchodě v okamžiku nákupu.</p>

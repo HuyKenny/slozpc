@@ -1,9 +1,11 @@
 ---
+import { createHash } from 'node:crypto';
 import { jsonLd } from '@/lib/security/jsonLd';
 import '@/styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
-import { IS_PROD, SITE } from '@/lib/site';
+import { CONSENT_KEY, GTM_ID, IS_PROD, SITE } from '@/lib/site';
+import Consent from '@/components/layout/Consent.astro';
 import { isFixture } from '@/lib/data';
 
 interface Props {
@@ -25,9 +27,27 @@ const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).href;
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const og = new URL(ogImage, Astro.site).href;
 const beacon = import.meta.env.PUBLIC_CF_BEACON as string | undefined;
+// GTM on production only, Consent Mode v2: "denied" until the visitor agrees in the bar (Consent.astro). gtm.js loads when the
+// browser is idle after load or at the first interaction, never inside a speculative prerender, so it stays off the LCP path.
+const gtm = IS_PROD && !fixture ? GTM_ID : null;
+const gtmBoot = gtm
+  ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;` +
+    `var g="denied";try{if(localStorage.getItem(${JSON.stringify(CONSENT_KEY)})==="yes")g="granted"}catch(e){}` +
+    `gtag("consent","default",{analytics_storage:g,ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",wait_for_update:500});` +
+    `gtag("set","ads_data_redaction",true);dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});` +
+    `(function(){var d=0;function l(){if(d)return;d=1;var s=document.createElement("script");s.async=true;` +
+    `s.src="https://www.googletagmanager.com/gtm.js?id=${gtm}";document.head.appendChild(s)}` +
+    `function idle(){(window.requestIdleCallback||function(f){setTimeout(f,1)})(l,{timeout:3500})}` +
+    `function go(){if(document.readyState==="complete")setTimeout(idle,3500);else addEventListener("load",function(){setTimeout(idle,3500)});` +
+    `["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,l,{once:true,passive:true})})}` +
+    `if(document.prerendering)document.addEventListener("prerenderingchange",go,{once:true});else go()})();`
+  : '';
 const speculation = JSON.stringify({
   prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/konfigurator/*', '/porovnani/*', '/go/*'] } }] }, eagerness: 'moderate' }],
 });
+// Astro hashes only the scripts it processes: is:inline ones need their hash added by hand, or the CSP blocks them.
+const sha = (code: string) => `sha256-${createHash('sha256').update(code).digest('base64')}` as const;
+for (const code of [speculation, gtmBoot].filter(Boolean)) Astro.csp?.insertScriptHash(sha(code));
 ---
 
 <!doctype html>
@@ -60,6 +80,7 @@ const speculation = JSON.stringify({
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content={ogImage.includes('/poradna/') ? '675' : '630'} />
     <meta name="twitter:card" content="summary_large_image" />
+    {gtm && <script is:inline set:html={gtmBoot} />}
     <script is:inline type="speculationrules" set:html={speculation} />
     {jsonld.map((j) => <script type="application/ld+json" set:html={jsonLd(j)} />)}
   </head>
@@ -77,6 +98,7 @@ const speculation = JSON.stringify({
       <slot />
     </main>
     <Footer />
+    {gtm && <Consent />}
     {beacon && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />}
   </body>
 </html>

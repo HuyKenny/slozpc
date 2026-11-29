@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — 2026-11-29 — Google Tag Manager
+- GTM GTM-NQV7SSJ2 (GA4 inside the container) on production only, Consent Mode v2: everything „denied“ until the visitor
+  agrees in the consent bar (`Consent.astro`, choice in localStorage `slozpc:consent`, „Nastavení cookies“ in the footer).
+  gtm.js loads when the browser is idle after load or at the first interaction, never in a speculative prerender.
+- CSP: googletagmanager.com scripts, GA collect hosts. Inline scripts (GTM boot, speculation rules) get their hash via
+  `Astro.csp.insertScriptHash`: Astro hashes only processed scripts, so the speculation rules had been blocked since launch.
+- Cookies and privacy pages describe GA4 under consent.
+
 ## 1.3.0 — 2026-11-29 — „PC konfigurátor“ + new shops
 - Target „pc konfigurátor“ (400/měs., KD 0; cluster ~1 500 incl. konfigurátor pc, sestavení pc, pc na míru). SERP: Alza
   (DR 81, URL with 3 RD), Smarty (7 RD), TSBOHEMIA, hal3000, CZC article, forgaming (0 RD), Mironet; PAA „Jak si sestavit
