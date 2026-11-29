@@ -12,7 +12,7 @@
     "build": "tsx scripts/generation/asset-hashes.ts && astro build",
     "assets": "tsx scripts/generation/asset-hashes.ts",
     "preview": "astro preview --port 4321",
-    "check": "astro check",
+    "check": "tsx scripts/generation/asset-hashes.ts && astro check",
     "lint": "eslint src tests scripts",
     "format": "prettier --write .",
     "test": "vitest run",
