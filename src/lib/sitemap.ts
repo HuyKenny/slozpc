@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { CATEGORIES, CAT } from '@/lib/catalog/categories';
 import { allFacets, byCat, catalog, productUrl, products } from '@/lib/data';
+import { budgetIndexable } from '@/lib/recommendation/budget';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { SITE } from '@/lib/site';
 
@@ -42,7 +43,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     '/affiliate/',
   ].map((p) => ({ loc: abs(p) }));
   const builds = presetResults()
-    .filter((x) => x.result.ok)
+    .filter((x) => x.result.ok || (x.preset.req.purpose === 'gaming' && budgetIndexable(x.preset.req, x.result)))
     .map((x) => ({ loc: abs(`/sestavy/${x.preset.slug}/`), lastmod: day }));
   const cats: Url[] = [
     ...CATEGORIES.filter((c) => byCat(c.key).filter((p) => p.offers.length).length >= 5).map((c) => ({ loc: abs(`/komponenty/${c.slug}/`), lastmod: day })),

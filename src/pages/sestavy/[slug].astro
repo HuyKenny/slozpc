@@ -10,15 +10,25 @@ import { catalog, productById, productUrl } from '@/lib/data';
 import { SITE, clip, czDate } from '@/lib/site';
 import type { Preset } from '@/lib/recommendation/presets';
 import type { Result } from '@/lib/recommendation';
+import BuildFps from '@/components/builds/BuildFps.astro';
+import BuildCollage from '@/components/builds/BuildCollage.astro';
+import ShopLogo from '@/components/ui/ShopLogo.astro';
+import { budgetAnswer, type BudgetAnswer } from '@/lib/recommendation/budget';
 
 export function getStaticPaths() {
+  // Gaming budgets the engine cannot fill still get a page with an honest answer (budget.ts).
   return presetResults()
-    .filter((x) => x.result.ok)
-    .map((x) => ({ params: { slug: x.preset.slug }, props: x }));
+    .filter((x) => x.result.ok || x.preset.req.purpose === 'gaming')
+    .map((x) => ({ params: { slug: x.preset.slug }, props: { ...x, answer: x.result.ok ? null : budgetAnswer(x.preset.req, x.result) } }));
 }
-const { preset, result } = Astro.props as { preset: Preset; result: Result };
+const { preset, result: own, answer } = Astro.props as { preset: Preset; result: Result; answer: BudgetAnswer | null };
+// over-budget page shows the cheapest gaming build that exists
+const result: Result = own.ok ? own : (answer?.cheapest ?? own);
+const over = !own.ok && answer?.cheapest ? answer.cheapest.total - preset.req.budget : 0;
 const link = `/konfigurator/?b=${encodeBuild(result.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 })))}`;
 const others = presetResults().filter((x) => x.result.ok && x.preset.slug !== preset.slug);
+const budget = formatCzk(preset.req.budget);
+const indexable = own.ok || !!(answer && (answer.prebuilt.length || answer.igpu));
 const jsonld = [
   {
     '@context': 'https://schema.org',
@@ -32,14 +42,72 @@ const jsonld = [
 ];
 ---
 
-<Base title={`${preset.name}: sestava za ${formatCzk(result.total)}${preset.req.purpose === 'gaming' ? ' s FPS' : ''}`} description={clip(`${preset.lead} Aktuální sestava za ${formatCzk(result.total)} s kontrolou kompatibility a vysvětlením výběru každé komponenty.`)} jsonld={jsonld}>
+<Base
+  title={own.ok ? `${preset.name}: sestava za ${formatCzk(result.total)}${preset.req.purpose === 'gaming' ? ' s FPS' : ''}` : `${preset.name}? Co za ${budget} dnes reálně koupíš`}
+  description={clip(
+    own.ok
+      ? `${preset.lead} Aktuální sestava za ${formatCzk(result.total)} s kontrolou kompatibility a vysvětlením výběru každé komponenty.`
+      : `Herní PC do ${budget}: kolik dnes stojí nejlevnější kompatibilní herní sestava, co se do rozpočtu vejde s grafikou v procesoru a jaké hotové PC obchody nabízejí.`,
+  )}
+  jsonld={jsonld}
+  noindex={!indexable}
+>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Doporučené sestavy', href: '/sestavy/' }, { name: preset.name, href: `/sestavy/${preset.slug}/` }]} />
     <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div>
         <h1 class="text-[28px] font-semibold">{preset.name}</h1>
-        <p class="mt-1 text-ink-2">{preset.lead}</p>
-        <div class="mt-6"><BuildTable picks={result.picks} /></div>
+        {
+          own.ok ? (
+            <p class="mt-1 text-ink-2">{preset.lead}</p>
+          ) : (
+            <div class="panel mt-3 border-l-4 !border-l-sun p-4 text-[15px]">
+              <p class="font-bold">Na rovinu: za {budget} dnes herní sestavu se samostatnou grafikou nesložíš.</p>
+              <p class="mt-1 text-ink-2">
+                {answer?.cheapest
+                  ? <>Nejlevnější kompatibilní herní sestava z dnešních cen vychází na <strong>{formatCzk(answer.cheapest.total)}</strong>, tedy o {formatCzk(over)} víc. Níž ji najdeš celou, i s naměřenými FPS. Pod ní je, co se do {budget} opravdu vejde.</>
+                  : <>Z dnešních cen jsme kompatibilní herní sestavu nesložili. Níž je, co se do {budget} vejde.</>}
+              </p>
+            </div>
+          )
+        }
+        {result.picks.length > 0 && (
+          <>
+            {!own.ok && <h2 class="mt-6 text-[21px]">Nejlevnější herní sestava dnes: {formatCzk(result.total)}</h2>}
+            <div class="mt-4"><BuildCollage picks={result.picks} fallback="gaming" size="lg" /></div>
+            <div class="mt-4"><BuildTable picks={result.picks} /></div>
+            {preset.req.purpose === 'gaming' && <div class="mt-4"><BuildFps picks={result.picks} resolution={preset.req.resolution} max={8} /></div>}
+          </>
+        )}
+        {
+          answer && answer.igpu && (
+            <section class="mt-8" aria-labelledby="igpu-h">
+              <h2 id="igpu-h" class="text-[21px]">Do {budget}: sestava s grafikou v procesoru za {formatCzk(answer.igpu.total)}</h2>
+              <p class="mt-1 text-[14.5px] text-ink-2">Bez samostatné grafické karty. Na kancelář, filmy a nenáročné hry; herní FPS pro integrovanou grafiku nemáme naměřená, proto je neuvádíme. Grafiku můžeš dokoupit později, pokud bude zdroj a skříň stačit.</p>
+              <div class="mt-3"><BuildTable picks={answer.igpu.picks} /></div>
+            </section>
+          )
+        }
+        {
+          answer && answer.prebuilt.length > 0 && (
+            <section class="mt-8" aria-labelledby="pre-h">
+              <h2 id="pre-h" class="text-[21px]">Hotové počítače do {budget}</h2>
+              <p class="mt-1 text-[14.5px] text-ink-2">Skutečné nabídky obchodů z dnešních feedů. Grafiku a procesor bereme z jejich parametrů.</p>
+              <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+                {answer.prebuilt.map((r) => (
+                  <li class="card flex flex-col gap-2 p-4">
+                    <span class="font-bold leading-snug">{r.n}</span>
+                    <span class="text-[13.5px] text-muted">{[r.cpu, r.gpu ?? 'grafika v procesoru', `${r.ram} GB RAM`, r.disk ? `${r.disk >= 1000 ? r.disk / 1000 + ' TB' : r.disk + ' GB'} disk` : null, r.win ? 'Windows' : null].filter(Boolean).join(' · ')}</span>
+                    <span class="mt-auto flex items-center justify-between gap-2">
+                      <span class="price text-[20px]">{formatCzk(r.p)}</span>
+                      <a class="btn btn-sm btn-primary" href={r.u} rel="sponsored nofollow noopener" target="_blank"><ShopLogo id={r.s} size="sm" />Do obchodu</a>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
         {
           result.notes.length > 0 && (
             <ul class="mt-4 grid gap-1 text-[13px] text-muted">
@@ -52,9 +120,9 @@ const jsonld = [
         <section class="prose-sp mt-8">
           <h2>Jak sestavu skládáme</h2>
           <p>
-            Rozpočet rozdělíme mezi komponenty podle účelu počítače. U procesoru a grafické karty vybereme nejvyšší model, jehož nejlevnější nabídka se vejde do jeho části rozpočtu; ostatní díly bereme nejlevnější, které s nimi prošly kontrolou kompatibility. Výkon ve hrách neodhadujeme — nemáme k dispozici ověřená měření, která bychom smět zveřejnit.
+            Rozpočet rozdělíme mezi komponenty podle účelu počítače. U procesoru a grafické karty vybereme nejvyšší model, jehož nejlevnější nabídka se vejde do jeho části rozpočtu; ostatní díly bereme nejlevnější, které s nimi prošly kontrolou kompatibility. Výkon ve hrách neodhadujeme: FPS ukazujeme jen naměřená v publikovaném testu stejné grafiky.
           </p>
-          <p>Sestava se mění každý den podle cen. Pokud by se do rozpočtu přestala vejít, stránku skryjeme.</p>
+          <p>Sestava se mění každý den podle cen. Když se do rozpočtu nevejde, řekneme ti to na rovinu a ukážeme, co se do něj vejde.</p>
         </section>
       </div>
       <aside class="lg:sticky lg:top-[72px] lg:self-start">

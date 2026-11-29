@@ -1,0 +1,40 @@
+---
+// Measured FPS of a build's graphics card (one published review, verbatim; data/games/fps.json). Nothing when not measured.
+import { productById } from '@/lib/data';
+import { RES, fpsFor } from '@/lib/games/fps';
+
+interface Props {
+  picks: { slot: string; cand: { id: string } }[];
+  resolution?: 'fhd' | 'qhd' | '4k';
+  max?: number;
+  compact?: boolean;
+}
+const { picks, resolution = 'fhd', max = 6, compact = false } = Astro.props;
+const gpuId = picks.find((x) => x.slot === 'gpu')?.cand.id;
+const g = gpuId ? productById(gpuId) : undefined;
+const fps = g ? fpsFor(g.specs.gpuChip, g.specs.vramGb) : null;
+const want = resolution === '4k' ? 2 : resolution === 'qhd' ? 1 : 0;
+const res = fps ? (fps.resolutions.includes(want) ? want : fps.resolutions[0]!) : 0;
+const games = fps ? fps.games.filter((x) => x.fps[res] != null).slice(0, max) : [];
+---
+
+{
+  fps && games.length > 0 && (
+    <div class:list={['rounded-md border-2 border-line', compact ? 'p-3' : 'p-4']}>
+      <p class:list={['font-bold', compact ? 'text-[13px]' : 'text-[15px]']}>
+        Naměřená FPS ({g!.specs.gpuChip} {fps.gpu.vramGb} GB, {RES[res]})
+      </p>
+      <ul class:list={['mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1', compact ? 'text-[13.5px]' : 'text-[14.5px]']}>
+        {games.map((x) => (
+          <li class="flex justify-between gap-2">
+            <span class="truncate">{x.name}</span>
+            <strong class="num">{x.fps[res]} FPS</strong>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-1.5 text-[11.5px] text-muted">
+        Zdroj: <a class="link" href={fps.test.url} rel="noopener nofollow" target="_blank">{fps.test.source}</a>, {fps.test.settings}. <a class="link" href="/metodika-fps/">Jak s FPS pracujeme</a>
+      </p>
+    </div>
+  )
+}

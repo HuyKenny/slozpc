@@ -17,9 +17,9 @@ const chipLinks = allFacets()
 const gamingLinks = [
   { href: '/herni-pc/', label: 'Herní PC podle rozpočtu' },
   ...presetResults()
-    .filter((x) => x.result.ok && x.preset.slug.startsWith('herni-pc-do-'))
+    .filter((x) => x.preset.slug.startsWith('herni-pc-do-'))
     .map((x) => ({ href: `/sestavy/${x.preset.slug}/`, label: x.preset.name })),
-].slice(0, 9);
+].slice(0, 12);
 const year = new Date().getFullYear();
 const cols = [
   { title: 'Komponenty', links: CATEGORIES.filter((c) => c.core).slice(0, 9).map((c) => ({ href: `/komponenty/${c.slug}/`, label: c.name })) },

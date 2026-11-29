@@ -4,12 +4,15 @@
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import BuildCollage from '@/components/builds/BuildCollage.astro';
+import BuildFps from '@/components/builds/BuildFps.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
 import { catalog, productById } from '@/lib/data';
 import { RES, fpsFor } from '@/lib/games/fps';
 import { SITE, czDate } from '@/lib/site';
+import { allFacets } from '@/lib/data';
+import { chipRows } from '@/lib/catalog/gpuChip';
 
 const builds = presetResults().filter((x) => x.result.ok && x.preset.slug.startsWith('herni-pc-do-'));
 const rows = builds.map(({ preset, result }) => {
@@ -22,9 +25,23 @@ const rows = builds.map(({ preset, result }) => {
   return { preset, result, cpu: pick('cpu')?.n, gpu: gpu?.n, chip: g?.specs.gpuChip, fps, games, resIdx };
 });
 const cheapest = rows[0];
+const under = presetResults().filter((x) => !x.result.ok && x.preset.slug.startsWith('herni-pc-do-'));
+const chipHref = (chip?: string) => {
+  const f = chip ? allFacets().find((x) => x.key === 'gpuChip' && x.value === chip && x.index) : undefined;
+  return f ? `/komponenty/graficke-karty/${f.slug}/` : null;
+};
+const cyber = (r: (typeof rows)[number]) => r.fps?.games.find((g) => g.slug === 'cyberpunk-2077');
+// "Jaký procesor k RTX 5070?" (People also ask): answered from today's builds, not from opinion
+const pairs = new Map<string, Set<string>>();
+for (const r of rows) if (r.chip && r.cpu) (pairs.get(r.chip) ?? pairs.set(r.chip, new Set()).get(r.chip)!).add(r.cpu);
+const r5070 = pairs.get('GeForce RTX 5070');
+const psu5070 = chipRows('GeForce RTX 5070')[0]?.psuW;
 const date = catalog().lastImport;
 const faq: [string, string][] = [];
 if (cheapest) faq.push(['Kolik stojí herní PC?', `Nejlevnější kompatibilní herní sestava z dnešních cen vychází na ${formatCzk(cheapest.result.total)} (${cheapest.preset.name}, ceny k ${czDate(date)}). S vyšším rozpočtem roste hlavně výkon grafické karty, která ve hrách rozhoduje nejvíc.`]);
+faq.push(['Je herní PC a herní počítač totéž?', 'Ano. Herní PC (herní počítač) je stolní počítač se samostatnou grafickou kartou, výkonným procesorem a dost rychlou pamětí, aby hry běžely plynule. Rozhoduje hlavně grafika: ta určuje, kolik FPS ve hře uvidíš.']);
+if (r5070) faq.push(['Jaký procesor k RTX 5070?', `V našich dnešních kompatibilních sestavách s RTX 5070 je ${[...r5070].join(' nebo ')}. Pro hraní obvykle stačí 6–8 jader; víc rozhoduje grafika.`]);
+if (psu5070) faq.push(['Jaký zdroj pro RTX 5070?', `NVIDIA pro GeForce RTX 5070 doporučuje zdroj alespoň ${psu5070} W pro celý počítač. Přesnou potřebu tvé sestavy spočítá konfigurátor.`]);
 if (rows.length > 1) faq.push(['Jakou grafiku dostanu za svůj rozpočet?', rows.map((r) => `${r.preset.short}: ${r.chip ?? r.gpu ?? '–'}`).join('; ') + '. Sestavy přepočítáváme každý den.']);
 faq.push(['Vyplatí se herní PC složit, nebo koupit hotové?', 'Složené PC bývá levnější a víš přesně, jaké díly v něm jsou; hotové má jednu záruku a je hned připravené. Po sestavení ti konfigurátor ukáže srovnatelný hotový počítač a rozdíl v ceně.']);
 faq.push(['Odkud jsou FPS?', 'FPS přebíráme beze změny z jednoho publikovaného testu pro každou kartu (např. ComputerBase), shodného čipu i velikosti paměti. Neodhadujeme je; karta bez testu FPS nemá.']);
@@ -38,13 +55,13 @@ const jsonld = [
 ];
 ---
 
-<Base title={`Herní PC: sestavy od ${cheapest ? formatCzk(cheapest.result.total) : ''} s naměřenými FPS`} description={`Herní PC podle rozpočtu${cheapest ? ` od ${formatCzk(cheapest.result.total)}` : ''}: kompatibilní sestavy z dnešních cen českých obchodů, naměřená FPS grafiky ve hrách a srovnání s hotovým počítačem.`} jsonld={jsonld}>
+<Base title={`Herní PC (herní počítač) od ${cheapest ? formatCzk(cheapest.result.total) : ''}: sestavy s FPS`} description={`Herní PC a herní počítače podle rozpočtu${cheapest ? ` od ${formatCzk(cheapest.result.total)}` : ''}: sestavy z dnešních cen, naměřená FPS ve hrách, co dostaneš za 25, 30 i 50 tisíc a srovnání s hotovým PC.`} jsonld={jsonld}>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Herní PC', href: '/herni-pc/' }]} />
     <div class="panel mt-3 p-5 sm:p-6">
       <h1 class="text-[28px] sm:text-[36px]">Herní PC podle rozpočtu</h1>
       <p class="mt-2 max-w-[72ch] text-[15.5px] text-ink-2">
-        Herní sestavy skládáme každý den znovu z aktuálních cen. Zveřejníme jen sestavu, u které kontrola kompatibility nenašla konflikt ani chybějící údaj. U každé grafiky ukazujeme naměřená FPS ve hrách z publikovaného testu. Ceny k {czDate(date)}.
+        Herní počítač, který dnes dává smysl, se mění každý týden, protože se mění ceny. Proto ho neskládáme jednou do článku, ale každé ráno znovu z aktuálních nabídek. Zveřejníme jen sestavu, kterou kontrola kompatibility pustí bez výhrad, a u grafiky ukážeme naměřená FPS ze skutečného testu. Ceny k {czDate(date)}.
       </p>
       <div class="mt-4 flex flex-wrap gap-2.5">
         <a class="btn btn-primary" href="/konfigurator/?ucel=gaming"><Icon name="plus" size={17} />Navrhnout vlastní herní PC</a>
@@ -68,27 +85,66 @@ const jsonld = [
               </div>
               <span class="tag-price !text-[19px]"><small>od</small>{formatCzk(r.result.total)}</span>
             </div>
-            {r.fps && r.games.length > 0 ? (
-              <div class="mt-3 rounded-md border-2 border-line p-3">
-                <p class="text-[13px] font-bold">Naměřená FPS ({r.chip} {r.fps.gpu.vramGb} GB, {RES[r.resIdx]})</p>
-                <ul class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-[13.5px]">
-                  {r.games.map((g) => (
-                    <li class="flex justify-between gap-2">
-                      <span class="truncate">{g.name}</span>
-                      <strong class="num">{g.fps[r.resIdx]} FPS</strong>
-                    </li>
-                  ))}
-                </ul>
-                <p class="mt-1.5 text-[11.5px] text-muted">Zdroj: <a class="link" href={r.fps.test.url} rel="noopener nofollow" target="_blank">{r.fps.test.source}</a>, {r.fps.test.settings}</p>
-              </div>
-            ) : (
-              <p class="mt-3 text-[13px] text-muted">Pro tuto grafiku zatím nemáme naměřená FPS z testu se shodným čipem a pamětí.</p>
-            )}
+            <div class="mt-3">
+              <BuildFps picks={r.result.picks} resolution={r.preset.req.resolution} max={4} compact />
+            </div>
             <a class="btn mt-3 self-start" href={`/sestavy/${r.preset.slug}/`}>Zobrazit sestavu<Icon name="arrow-right" size={15} /></a>
           </li>
         ))
       }
     </ul>
+
+    <section class="panel mt-4 p-5" aria-labelledby="hp-table-h">
+      <h2 id="hp-table-h" class="panel-h">Co dnes dostaneš za svůj rozpočet</h2>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tbl min-w-[560px]">
+          <thead>
+            <tr><th scope="col">Rozpočet</th><th scope="col">Grafika</th><th scope="col">Procesor</th><th scope="col" class="text-right">Cyberpunk 2077</th><th scope="col" class="text-right">Cena sestavy</th></tr>
+          </thead>
+          <tbody>
+            {under.map((u) => (
+              <tr>
+                <th scope="row"><a href={`/sestavy/${u.preset.slug}/`}>{u.preset.short}</a></th>
+                <td colspan="3" class="text-muted">herní sestava se do rozpočtu nevejde, <a class="link" href={`/sestavy/${u.preset.slug}/`}>co se vejde</a></td>
+                <td class="text-right">–</td>
+              </tr>
+            ))}
+            {rows.map((r) => {
+              const c = cyber(r);
+              const href = chipHref(r.chip);
+              return (
+                <tr>
+                  <th scope="row"><a href={`/sestavy/${r.preset.slug}/`}>{r.preset.short}</a></th>
+                  <td>{href ? <a href={href}>{r.chip}</a> : (r.chip ?? '–')}</td>
+                  <td class="text-[13.5px]">{r.cpu ?? '–'}</td>
+                  <td class="num text-right">{c && c.fps[r.resIdx] != null ? `${c.fps[r.resIdx]} FPS (${RES[r.resIdx]})` : '–'}</td>
+                  <td class="num text-right font-bold">{formatCzk(r.result.total)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-[12.5px] text-muted">FPS naměřená v testu dané grafiky (zdroj u každé sestavy), cílové rozlišení podle rozpočtu. „–“ = pro tuto kartu a rozlišení měření nemáme.</p>
+    </section>
+
+    <section class="panel mt-3 p-5 sm:p-7" aria-labelledby="hp-guide-h">
+      <h2 id="hp-guide-h" class="panel-h">Jak vybrat herní PC, aby hry běžely</h2>
+      <div class="prose-sp mt-3 !max-w-none columns-1 gap-10 lg:columns-2">
+        <h3>Grafika rozhoduje o FPS</h3>
+        <p>Ve hrách odvádí nejvíc práce grafická karta. Proto na ni v herní sestavě jde největší kus rozpočtu, často třetina až polovina. Výkon určuje čip (třeba RTX 5060 Ti nebo RX 9070 XT), ne výrobce karty. Každý čip má u nás stránku se všemi kartami, cenami a naměřenými FPS.</p>
+        <h3>Rozlišení monitoru určuje, kolik grafiky potřebuješ</h3>
+        <p>Full HD (1080p) zvládne i střední třída. Na QHD (1440p) chceš výkonnější čip a 12–16 GB grafické paměti, na 4K to nejsilnější, co rozpočet dovolí. Technologie DLSS a FSR pomůžou, ale nevyrobí výkon z ničeho.</p>
+        <h3>Procesor: dost, ale ne přehnaně</h3>
+        <p>Na hraní obvykle stačí 6–8 jader. Dražší procesor má smysl, když streamuješ, stříháš video nebo hraješ hry, které na procesor tlačí. Ušetřené peníze dej radši do grafiky.</p>
+        <h3>RAM, disk a zdroj</h3>
+        <p>Dnes je rozumný základ 32 GB DDR5 nebo 16–32 GB DDR4, SSD M.2 NVMe s 1–2 TB a zdroj s výkonem, který doporučuje výrobce grafiky. Na zdroji se nešetří: slabý zdroj znamená pády ve hrách.</p>
+        <h3>Složit, nebo koupit hotové?</h3>
+        <p>Složené PC bývá levnější a víš přesně, co v něm je. Hotové má jednu záruku na celek a je hned připravené. Po sestavení v konfigurátoru ti ukážeme srovnatelný hotový počítač z nabídky obchodů a rozdíl v ceně.</p>
+        <h3>Co si ohlídat před nákupem</h3>
+        <p>Patici procesoru a desky, typ pamětí, délku grafiky proti skříni, výšku chladiče a konektory zdroje. Tohle všechno hlídá náš konfigurátor automaticky; když nějaký údaj chybí, řekne „Nelze ověřit“ a co si zkontrolovat.</p>
+      </div>
+    </section>
 
     <section class="panel mt-4 p-5" aria-labelledby="hp-faq-h">
       <h2 id="hp-faq-h" class="panel-h">Časté otázky k hernímu PC</h2>

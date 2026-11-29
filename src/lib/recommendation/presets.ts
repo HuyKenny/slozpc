@@ -19,6 +19,7 @@ const g = (k: number, res: Request['resolution']): Preset => ({
 });
 
 export const PRESETS: Preset[] = [
+  g(10, 'fhd'),
   g(15, 'fhd'),
   g(20, 'fhd'),
   g(25, 'fhd'),
