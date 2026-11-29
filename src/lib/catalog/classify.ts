@@ -61,7 +61,10 @@ export function classify(path: string, title: string, p: Params): CategoryKey | 
     if (leaf === 'pevne disky') return /extern|prenosn|usb/.test(t) ? null : 'hdd';
     return null;
   }
-  if (/pocitace a notebooky \/ monitory$/.test(all) || (leaf === 'monitory' && !/repasovan|prislusenstvi/.test(all))) return 'monitor';
+  if (/pocitace a notebooky \/ monitory$/.test(all) || (leaf === 'monitory' && !/repasovan|prislusenstvi/.test(all))) {
+    // Shops occasionally file coolers or headphones under "Monitory" (seen 29. 11. 2026: DEEPCOOL AK400, ROG Kithara).
+    return /chladic|cooler|sluchatk|headset|drzak|rameno/.test(t) ? null : 'monitor';
+  }
   if (/klavesnice a mysi/.test(all)) {
     if (leaf === 'klavesnice') return 'keyboard';
     if (leaf === 'mysi') return 'mouse';

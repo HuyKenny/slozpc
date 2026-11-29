@@ -12,6 +12,7 @@ import CategoryBrowser from '@/islands/CategoryBrowser';
 import { CAT } from '@/lib/catalog/categories';
 import type { Facet } from '@/lib/catalog/facets';
 import { NA, specRows } from '@/lib/catalog/specLabels';
+import { describe } from '@/lib/catalog/describe';
 import { imgAt } from '@/lib/catalog/images';
 import { alternatives, compatibleWith } from '@/lib/catalog/related';
 import { allFacets, catalog, historyOf, productUrl, products, shopCount } from '@/lib/data';
@@ -37,6 +38,7 @@ let jsonld: Record<string, unknown>[] = [];
 let title = '';
 let description = '';
 let rows: Array<[string, string]> = [];
+let about: string[] = [];
 let hist = historyOf('');
 let compat: ReturnType<typeof compatibleWith> = [];
 let alts: Product[] = [];
@@ -46,6 +48,7 @@ if (props.kind === 'product') {
   const p = (product = props.product);
   const low = p.offers[0]?.price;
   rows = specRows(p.cat, p.specs);
+  about = describe(p, { all: products() });
   hist = historyOf(p.id);
   compat = compatibleWith(p, products());
   alts = alternatives(p, products());
@@ -59,7 +62,10 @@ if (props.kind === 'product') {
   altDown = near.filter((x) => x.delta < 0).sort((a, b) => b.delta - a.delta)[0] ?? null;
   altUp = near.filter((x) => x.delta > 0 && x.up).sort((a, b) => a.delta - b.delta)[0] ?? null;
   title = `${p.name}${low ? ` od ${formatCzk(low)}` : ''}`;
-  description = clip(
+  const lead = about[0]?.split(/(?<=\.)\s/)[0];
+  description = lead
+    ? clip(`${lead} ${low ? `Od ${formatCzk(low)}, ${shopCount(p) > 1 ? `ceny v ${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`)
+    : clip(
     `${p.name}: ${rows
       .filter(([, v]) => v !== NA)
       .slice(0, 4)
@@ -79,6 +85,7 @@ if (props.kind === 'product') {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: p.name,
+      ...(about.length ? { description: about.join(' ') } : {}),
       ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
       ...(p.img ? { image: [p.img] } : {}),
       ...(p.eans[0] ? { gtin13: p.eans[0] } : {}),
@@ -217,6 +224,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
           <ul class="flex gap-1 overflow-x-auto py-1.5 text-[14px] font-bold">
             {[
               ['#nabidky', `Nabídky (${product.offers.length})`],
+              ...(about.length ? [['#popis', 'Popis']] : []),
               ['#parametry', 'Parametry'],
               ['#historie', 'Historie cen'],
               ...(compat.length ? [['#kompatibilni', 'Kompatibilní díly']] : []),
@@ -299,6 +307,16 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 ) : null,
               )}
             </div>
+          </section>
+        )}
+
+        {about.length > 0 && (
+          <section id="popis" class="panel mt-3 scroll-mt-40 p-5" aria-labelledby="about-h">
+            <h2 id="about-h" class="panel-h">Popis</h2>
+            <div class="mt-2 grid max-w-[78ch] gap-2 text-[15px] leading-relaxed text-ink-2">
+              {about.map((t) => <p>{t}</p>)}
+            </div>
+            <p class="mt-2 text-[12.5px] text-muted">Text vychází z technických parametrů v tabulce níže. Před nákupem je ověřte u obchodu nebo výrobce.</p>
           </section>
         )}
 

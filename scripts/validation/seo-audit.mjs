@@ -10,7 +10,7 @@ const pages = [];
 const walk = (d) => {
   for (const n of readdirSync(d)) {
     const p = join(d, n);
-    if (statSync(p).isDirectory()) walk(p);
+    if (statSync(p).isDirectory()) { if (p !== join(d, 'go') || d !== dist) walk(p); } // /go/ = noindex redirect pages to shops
     else if (n === 'index.html') pages.push(p);
   }
 };
@@ -23,6 +23,7 @@ for (const n of readdirSync(dist).filter((n) => /^sitemap-.*\.xml$/.test(n) && n
 const hard = [];
 const soft = [];
 const existing = new Set(pages.map(urlOf));
+if (existsSync(join(dist, 'go'))) for (const shop of readdirSync(join(dist, 'go'))) existing.add(`/go/${shop}/`);
 const titles = new Map();
 let indexable = 0;
 for (const p of pages) {
