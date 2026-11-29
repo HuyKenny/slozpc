@@ -133,7 +133,14 @@ const siblingFacets = facet ? allFacets().filter((f) => f.cat === facet.cat && f
 const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && f.products.some((x) => x.id === product!.id) && f.index) : [];
 ---
 
-<Base title={title} description={description} jsonld={jsonld} noindex={facet ? !facet.index : !product?.offers.length} ogType={product ? 'product' : 'website'}>
+<Base
+  title={title}
+  description={description}
+  jsonld={jsonld}
+  noindex={facet ? !facet.index : !product?.offers.length}
+  ogType={product ? 'product' : 'website'}
+  preloadImage={product?.img ? { src: imgAt(product.img, 600)!, srcset: `${imgAt(product.img, 300)} 300w, ${imgAt(product.img, 600)} 600w`, sizes: '(min-width: 1024px) 400px, 92vw' } : undefined}
+>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: cat.name, href: `/komponenty/${cat.slug}/` }, { name: product?.name ?? facet!.h1, href: Astro.url.pathname }]} />
   </div>

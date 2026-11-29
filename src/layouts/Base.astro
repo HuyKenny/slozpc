@@ -15,8 +15,10 @@ interface Props {
   jsonld?: Record<string, unknown>[];
   /** Canonical path override (e.g. for paginated or filtered variants). */
   canonicalPath?: string;
+  /** LCP image to preload from <head> (product photo on the shop CDN). */
+  preloadImage?: { src: string; srcset?: string; sizes?: string };
 }
-const { title, description, noindex = false, ogImage = '/images/social/og-default.png', ogType = 'website', jsonld = [], canonicalPath } = Astro.props;
+const { title, description, noindex = false, ogImage = '/images/social/og-default.png', ogType = 'website', jsonld = [], canonicalPath, preloadImage } = Astro.props;
 const fixture = isFixture();
 const robotsNoindex = noindex || !IS_PROD || fixture;
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).href;
@@ -34,6 +36,7 @@ const speculation = JSON.stringify({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {['/fonts/figtree-1.woff2', '/fonts/bricolage-1.woff2'].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage.src} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" referrerpolicy="no-referrer" />}
     <link rel="preconnect" href="https://doc.smarty.cz" />
     <link rel="dns-prefetch" href="https://a.allegroimg.com" />
     <title>{fullTitle}</title>
