@@ -19,6 +19,6 @@ import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
         <span class="text-[12px] text-muted">Ceny aktualizovány {czDate(catalog().lastImport)}</span>
       </div>
     </div>
-    <Configurator client:load />
+    <div class="min-h-[100svh]"><Configurator client:load /></div>
   </div>
 </Base>

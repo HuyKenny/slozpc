@@ -22,7 +22,7 @@ import { czDate } from '@/lib/site';
         <span class="text-[12px] text-muted">Ceny k {czDate(catalog().lastImport)}</span>
       </div>
     </div>
-    <FreeBuilder client:load />
+    <div class="min-h-[100svh]"><FreeBuilder client:load /></div>
     <noscript><p class="card mt-4 p-4">Konfigurátor potřebuje zapnutý JavaScript. Komponenty můžete procházet i bez něj v <a class="link" href="/komponenty/">katalogu</a>.</p></noscript>
   </div>
 </Base>

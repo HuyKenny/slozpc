@@ -14,7 +14,7 @@ const { picks, fallback, size = 'sm' } = Astro.props;
 const img = (slot: string) => {
   const id = picks.find((x) => x.slot === slot)?.cand.id;
   const p = id ? productById(id) : undefined;
-  return p?.img ? imgAt(p.img, 300) : null;
+  return p?.img ? imgAt(p.img, 200) : null;
 };
 const main = img('case');
 const sub = [img('gpu'), img('cooler') ?? img('cpu')].filter((x): x is string => !!x);

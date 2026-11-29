@@ -33,7 +33,7 @@ const updated = czDate(catalog().lastImport);
 <header data-site class="sticky top-0 z-40 border-b-2 border-frame bg-bg">
   <div class="wrap flex h-[70px] items-center gap-3 sm:gap-6">
     <a href="/" class="shrink-0 no-underline" aria-label="SložPC – úvod"><Logo /></a>
-    <div class="hidden min-w-0 flex-1 md:block"><SearchBox client:idle big /></div>
+    <div class="hidden min-w-0 flex-1 md:block"><SearchBox client:media="(min-width: 768px)" big /></div>
     <div class="ml-auto flex items-center gap-1 md:ml-0">
       <BuildBadge client:idle />
       <button type="button" class="btn btn-ghost btn-sm !px-2" data-theme-toggle aria-label="Přepnout světlý a tmavý režim" title="Světlý / tmavý režim">
@@ -59,7 +59,7 @@ const updated = czDate(catalog().lastImport);
     </div>
   </div>
   <div class="border-t-2 border-line md:hidden">
-    <div class="wrap py-2"><SearchBox client:idle big placeholder="Hledat komponentu…" /></div>
+    <div class="wrap py-2"><SearchBox client:media="(max-width: 767.98px)" big placeholder="Hledat komponentu…" /></div>
   </div>
   <nav aria-label="Hlavní navigace" class="hidden border-t-2 border-line lg:block">
     <ul class="wrap flex h-[52px] items-center gap-1 text-[14.5px] font-bold">

@@ -9,6 +9,6 @@ import CompareView from '@/islands/CompareView';
     <Breadcrumbs items={[{ name: 'Porovnání', href: '/porovnani/' }]} />
     <h1 class="mt-4 text-[28px] font-semibold">Porovnání komponent</h1>
     <p class="mt-1 mb-6 text-ink-2">Až čtyři produkty stejné kategorie vedle sebe. Výběr se ukládá jen ve vašem prohlížeči.</p>
-    <CompareView client:load />
+    <div class="min-h-[60svh]"><CompareView client:load /></div>
   </div>
 </Base>

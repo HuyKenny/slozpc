@@ -18,7 +18,7 @@ import ModeSwitch from '@/components/configurator/ModeSwitch.astro';
         <span class="text-[12px] text-muted">Ceny k {czDate(catalog().lastImport)}</span>
       </div>
     </div>
-    <Guide client:load />
+    <div class="min-h-[100svh]"><Guide client:load /></div>
     <noscript><p class="card mt-4 p-4">Průvodce potřebuje zapnutý JavaScript. Komponenty můžete procházet i bez něj v <a class="link" href="/komponenty/">katalogu</a>.</p></noscript>
   </div>
 </Base>
