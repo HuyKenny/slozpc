@@ -46,9 +46,9 @@ Všechny tři údaje uvádí výrobce skříně a [konfigurátor](/konfigurator/
 
 - Konektory na předním panelu: USB-A, **USB-C** (potřebuje odpovídající konektor na desce), audio.
 - Prostor pro vedení kabelů za základní deskou.
-- Pozice pro 2,5" a 3,5" disky, pokud je potřebujete.
+- Pozice pro 2,5" a 3,5" disky, pokud je potřebuješ.
 - Boční okno z tvrzeného skla, nebo plná bočnice.
 
 ## Shrnutí
 
-Nejdřív vyberte grafiku, chladič a desku, teprve potom skříň, která je pojme. Skříně porovnáte v kategorii [PC skříně](/komponenty/pc-skrine/).
+Nejdřív vyber grafiku, chladič a desku, teprve potom skříň, která je pojme. Skříně porovnáš v kategorii [PC skříně](/komponenty/pc-skrine/).

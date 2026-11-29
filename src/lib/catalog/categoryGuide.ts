@@ -30,7 +30,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     blocks: [
       { h: 'Výkon určuje čip', p: 'Karty různých výrobců se stejným čipem (např. GeForce RTX 5070) mají podobný výkon; liší se chladičem, hlučností, délkou a cenou. Proto má každý čip u nás vlastní stránku se všemi kartami a naměřenými FPS.' },
       { h: 'Grafická paměť', p: 'Na Full HD stačí karty s 8 GB, pro vyšší rozlišení a nové hry s vysokými detaily je bezpečnější 12–16 GB. U stejného čipu bývá varianta s větší pamětí dražší.' },
-      { h: 'Rozměry a napájení', p: 'Porovnejte délku karty s maximální délkou grafiky, kterou uvádí výrobce skříně. Výkonné karty potřebují přídavné napájení (8pin nebo 16pin 12V-2x6) a zdroj s výkonem, který doporučuje výrobce čipu.' },
+      { h: 'Rozměry a napájení', p: 'Porovnej délku karty s maximální délkou grafiky, kterou uvádí výrobce skříně. Výkonné karty potřebují přídavné napájení (8pin nebo 16pin 12V-2x6) a zdroj s výkonem, který doporučuje výrobce čipu.' },
     ],
     links: [
       { href: '/poradna/jak-vybrat-grafickou-kartu/', label: 'Jak vybrat grafickou kartu' },
@@ -43,7 +43,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     blocks: [
       { h: 'Patice a čipová sada', p: 'Deska musí mít stejnou patici jako procesor. Čipová sada určuje výbavu: počet linek PCIe, portů USB a slotů M.2. U Intelu jde procesor přetaktovat jen na deskách s čipsetem řady Z.' },
       { h: 'Formát a skříň', p: 'ATX je běžná velikost, Micro-ATX (mATX) je menší a levnější, Mini-ITX se vejde do malých skříní, ale má jen dva sloty na paměť. Skříň musí daný formát podporovat.' },
-      { h: 'Paměti, disky a připojení', p: 'Deska podporuje buď DDR4, nebo DDR5. Sledujte počet slotů M.2 pro NVMe disky, porty SATA, Wi-Fi a zadní konektory. Pro nejnovější procesory může být nutná aktualizace BIOSu; seznam podporovaných procesorů zveřejňuje výrobce desky.' },
+      { h: 'Paměti, disky a připojení', p: 'Deska podporuje buď DDR4, nebo DDR5. Sleduj počet slotů M.2 pro NVMe disky, porty SATA, Wi-Fi a zadní konektory. Pro nejnovější procesory může být nutná aktualizace BIOSu; seznam podporovaných procesorů zveřejňuje výrobce desky.' },
     ],
     links: [
       { href: '/poradna/jak-vybrat-zakladni-desku/', label: 'Jak vybrat základní desku' },
@@ -55,7 +55,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     blocks: [
       { h: 'DDR4, nebo DDR5', p: 'Typ paměti musí odpovídat základní desce, moduly DDR4 a DDR5 mají jiný zářez a nejsou zaměnitelné. Nové platformy AM5 a LGA1851 podporují jen DDR5.' },
       { h: 'Kapacita a počet modulů', p: 'Dva moduly (kit 2 × 8 GB, 2 × 16 GB) běží ve dvoukanálovém režimu, který je rychlejší než jeden modul stejné kapacity. Kolik paměti je potřeba podle použití, rozebíráme v poradně.' },
-      { h: 'Rychlost a profily', p: 'Rychlost (MT/s) a časování (CL) se zapnou profilem XMP nebo EXPO v BIOSu; bez něj paměť běží na základní rychlost. Ověřte, jakou rychlost podporuje deska i procesor.' },
+      { h: 'Rychlost a profily', p: 'Rychlost (MT/s) a časování (CL) se zapnou profilem XMP nebo EXPO v BIOSu; bez něj paměť běží na základní rychlost. Ověř, jakou rychlost podporuje deska i procesor.' },
     ],
     links: [
       { href: '/poradna/kolik-ram-potrebuji/', label: 'Kolik RAM potřebuji' },
@@ -67,14 +67,14 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     blocks: [
       { h: 'NVMe, nebo SATA', p: 'Disky M.2 NVMe se zasouvají přímo do desky a jsou výrazně rychlejší než SATA disky ve formátu 2,5", které se připojují kabelem. SATA SSD se hodí jako levné rozšíření starších počítačů.' },
       { h: 'Generace PCIe', p: 'PCIe 4.0 je dnes běžný standard, PCIe 5.0 je rychlejší, ale dražší a víc hřeje. Disk vyšší generace funguje i ve starším slotu, jen pomaleji.' },
-      { h: 'Kapacita a slot', p: 'Pro systém a pár her je rozumný základ 1 TB, na větší herní knihovnu 2 TB. Ověřte, že deska má volný slot M.2 a podporuje délku disku (nejčastěji 2280).' },
+      { h: 'Kapacita a slot', p: 'Pro systém a pár her je rozumný základ 1 TB, na větší herní knihovnu 2 TB. Ověř, že deska má volný slot M.2 a podporuje délku disku (nejčastěji 2280).' },
     ],
     links: [{ href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' }],
   },
   psu: {
     title: 'Jak vybrat napájecí zdroj',
     blocks: [
-      { h: 'Výkon s rezervou', p: 'Výkon zdroje odvoďte od příkonu procesoru a grafiky a nechte si rezervu. Výrobci grafických čipů uvádějí doporučený zdroj pro celou sestavu; náš konfigurátor spotřebu spočítá.' },
+      { h: 'Výkon s rezervou', p: 'Výkon zdroje odvoď od příkonu procesoru a grafiky a nech si rezervu. Výrobci grafických čipů uvádějí doporučený zdroj pro celou sestavu; náš konfigurátor spotřebu spočítá.' },
       { h: 'Konektory pro grafiku', p: 'Nové karty používají 16pin konektor 12V-2x6 (dříve 12VHPWR), starší a slabší 8pin PCIe. Zdroj s nativním 16pin kabelem se obejde bez redukce.' },
       { h: 'Účinnost, modularita, formát', p: 'Certifikace 80 PLUS (Bronze, Gold, Platinum) udává účinnost. Modulární kabeláž usnadní stavbu. Většina skříní bere zdroj ATX, malé skříně SFX.' },
     ],
@@ -88,7 +88,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     blocks: [
       { h: 'Formát desky', p: 'Skříň musí podporovat formát základní desky: do skříně pro ATX se vejde i Micro-ATX a Mini-ITX, opačně to neplatí.' },
       { h: 'Délka grafiky a výška chladiče', p: 'Výrobce skříně uvádí maximální délku grafické karty a výšku chladiče procesoru. Výkonné grafiky často měří přes 300 mm a velké věžové chladiče přes 155 mm.' },
-      { h: 'Chlazení a výbava', p: 'Sledujte počet ventilátorů v balení, místo pro radiátory vodního chlazení, prachové filtry a konektory na předním panelu (USB-C).' },
+      { h: 'Chlazení a výbava', p: 'Sleduj počet ventilátorů v balení, místo pro radiátory vodního chlazení, prachové filtry a konektory na předním panelu (USB-C).' },
     ],
     links: [{ href: '/poradna/jak-vybrat-pc-skrin/', label: 'Jak vybrat PC skříň' }],
   },
@@ -97,7 +97,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     blocks: [
       { h: 'Patice a montáž', p: 'Chladič musí podporovat patici procesoru (montážní sady bývají v balení). Na AM5 pasuje většina chladičů pro AM4, protože rozteč úchytů zůstala stejná.' },
       { h: 'Chladicí výkon', p: 'Uváděný chladicí výkon (TDP) by měl odpovídat procesoru s rezervou. Větší chladič se stejným výkonem může běžet tišeji.' },
-      { h: 'Výška a skříň', p: 'Velké věžové chladiče mívají kolem 150–170 mm; porovnejte výšku s maximem, které uvádí výrobce skříně, a hlídejte i vysoké moduly pamětí.' },
+      { h: 'Výška a skříň', p: 'Velké věžové chladiče mívají kolem 150–170 mm; porovnej výšku s maximem, které uvádí výrobce skříně, a hlídej i vysoké moduly pamětí.' },
     ],
     links: [{ href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' }],
   },
@@ -105,7 +105,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     title: 'Jak vybrat vodní chlazení',
     blocks: [
       { h: 'Velikost radiátoru', p: 'Radiátor 240 mm stačí na většinu procesorů, 360 mm má rezervu pro nejvýkonnější modely. Skříň musí mít pro radiátor místo; výrobce skříně ho uvádí.' },
-      { h: 'Patice a výbava', p: 'Ověřte podporu patice procesoru a délku hadic. Uzavřené AIO chlazení se neplní ani neudržuje.' },
+      { h: 'Patice a výbava', p: 'Ověř podporu patice procesoru a délku hadic. Uzavřené AIO chlazení se neplní ani neudržuje.' },
     ],
     links: [{ href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' }],
   },

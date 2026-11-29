@@ -36,7 +36,7 @@ export default function EnergyCalculator() {
         </label>
         <label class="grid gap-1 text-[14px] sm:col-span-2">
           Cena elektřiny včetně distribuce (Kč za kWh)
-          <input class="field" inputMode="decimal" placeholder="Najdete ji ve vyúčtování od dodavatele" value={price} onInput={(e) => setPrice((e.target as HTMLInputElement).value)} />
+          <input class="field" inputMode="decimal" placeholder="Najdeš ji ve vyúčtování od dodavatele" value={price} onInput={(e) => setPrice((e.target as HTMLInputElement).value)} />
         </label>
       </form>
       <div class="card p-4" aria-live="polite">
@@ -52,7 +52,7 @@ export default function EnergyCalculator() {
             <dd class="num text-right font-semibold">{kc(kwhDay * 365 * p)}</dd>
           </dl>
         ) : (
-          <p class="mt-1 text-[13px] text-muted">Zadejte cenu elektřiny ze svého vyúčtování.</p>
+          <p class="mt-1 text-[13px] text-muted">Zadej cenu elektřiny ze svého vyúčtování.</p>
         )}
       </div>
     </div>

@@ -105,7 +105,7 @@ export default function Configurator() {
       await navigator.clipboard.writeText(text);
       flash(ok);
     } catch {
-      flash('Kopírování se nepovedlo. Označte text ručně.');
+      flash('Kopírování se nepovedlo. Označ text ručně.');
     }
   };
   const asText = () =>
@@ -161,7 +161,7 @@ export default function Configurator() {
               </select>
             </>
           )}
-          <span class="ml-auto text-[12px] text-muted">Ukládá se jen ve vašem prohlížeči</span>
+          <span class="ml-auto text-[12px] text-muted">Ukládá se jen ve tvém prohlížeči</span>
         </div>
 
         <div class="card overflow-hidden">
@@ -383,7 +383,7 @@ export default function Configurator() {
           <p class="text-[11px] text-muted">{`Odkaz obsahuje jen kódy produktů; nic neukládáme na server.`}</p>
         </div>
         <p class="mt-3 text-[11px] text-muted">
-          Ceny přebíráme z obchodů jednou denně. Před nákupem ověřte cenu a dostupnost v obchodě. Odkazy do obchodů jsou partnerské. <a class="link" href="/affiliate/">Více</a>
+          Ceny přebíráme z obchodů jednou denně. Před nákupem ověř cenu a dostupnost v obchodě. Odkazy do obchodů jsou partnerské. <a class="link" href="/affiliate/">Více</a>
         </p>
       </aside>
 

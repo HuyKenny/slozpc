@@ -1,6 +1,6 @@
 ---
 title: "Jak vybrat grafickou kartu: čip, paměť, rozměry a zdroj"
-description: "Podle čeho vybrat grafickou kartu do herního PC: proč rozhoduje čip, kolik grafické paměti potřebujete, jak ověřit délku karty a jaký zdroj k ní patří."
+description: "Podle čeho vybrat grafickou kartu do herního PC: proč rozhoduje čip, kolik grafické paměti potřebuješ, jak ověřit délku karty a jaký zdroj k ní patří."
 published: "2026-11-29"
 updated: "2026-11-29"
 image:
@@ -26,9 +26,9 @@ Grafická karta rozhoduje o výkonu ve hrách víc než kterýkoli jiný díl. P
 
 ## Výkon určuje čip, ne výrobce karty
 
-Karty od ASUSu, MSI, Gigabyte nebo Sapphire se stejným čipem (například GeForce RTX 5070 nebo Radeon RX 9070 XT) mají velmi podobný výkon. Liší se chladičem, hlučností, délkou, továrním přetaktováním a cenou. Nejdřív proto vyberte **čip** a teprve potom konkrétní kartu.
+Karty od ASUSu, MSI, Gigabyte nebo Sapphire se stejným čipem (například GeForce RTX 5070 nebo Radeon RX 9070 XT) mají velmi podobný výkon. Liší se chladičem, hlučností, délkou, továrním přetaktováním a cenou. Nejdřív proto vyber **čip** a teprve potom konkrétní kartu.
 
-Každý čip má u nás vlastní stránku se všemi kartami, cenami, oficiálním příkonem a [naměřenými FPS ve hrách](/metodika-fps/). Začít můžete v kategorii [grafické karty](/komponenty/graficke-karty/).
+Každý čip má u nás vlastní stránku se všemi kartami, cenami, oficiálním příkonem a [naměřenými FPS ve hrách](/metodika-fps/). Začít můžeš v kategorii [grafické karty](/komponenty/graficke-karty/).
 
 ## Kolik grafické paměti
 
@@ -38,11 +38,11 @@ Každý čip má u nás vlastní stránku se všemi kartami, cenami, oficiální
 
 ## Rozlišení a technologie
 
-Na Full HD dnes stačí karta střední třídy, na QHD a 4K potřebujete výkonnější čip. Technologie **DLSS** (NVIDIA) a **FSR** (AMD) vykreslují obraz v nižším rozlišení a dopočítávají ho, takže zvýší FPS. Rozdíly mezi jejich verzemi popisují výrobci na svých stránkách.
+Na Full HD dnes stačí karta střední třídy, na QHD a 4K potřebuješ výkonnější čip. Technologie **DLSS** (NVIDIA) a **FSR** (AMD) vykreslují obraz v nižším rozlišení a dopočítávají ho, takže zvýší FPS. Rozdíly mezi jejich verzemi popisují výrobci na svých stránkách.
 
 ## Rozměry: vejde se do skříně?
 
-Výkonné karty mívají přes 300 mm a zabírají dva až tři sloty. Výrobce skříně uvádí **maximální délku grafické karty**. Porovnejte ji s délkou karty a nechte si rezervu na kabely. Konfigurátor tuto kontrolu dělá automaticky.
+Výkonné karty mívají přes 300 mm a zabírají dva až tři sloty. Výrobce skříně uvádí **maximální délku grafické karty**. Porovnej ji s délkou karty a nech si rezervu na kabely. Konfigurátor tuto kontrolu dělá automaticky.
 
 ## Napájení a zdroj
 
@@ -52,7 +52,7 @@ Výkonné karty mívají přes 300 mm a zabírají dva až tři sloty. Výrobce 
 
 ## Shrnutí
 
-1. Podle rozlišení a her vyberte čip.
-2. Zvolte variantu paměti.
-3. Najděte kartu, která se vejde do skříně a kterou utáhne zdroj.
-4. Porovnejte ceny stejné karty v obchodech. Rozdíly bývají stovky korun.
+1. Podle rozlišení a her vyber čip.
+2. Zvol variantu paměti.
+3. Najdi kartu, která se vejde do skříně a kterou utáhne zdroj.
+4. Porovnej ceny stejné karty v obchodech. Rozdíly bývají stovky korun.

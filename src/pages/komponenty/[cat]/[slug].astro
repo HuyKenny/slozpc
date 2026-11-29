@@ -63,7 +63,8 @@ if (props.kind === 'product') {
     .filter((x) => x.diffs.length > 0 && Math.abs(x.delta) >= Math.max(10000, low0 * 0.03) && Math.abs(x.delta) <= low0 * 0.6);
   altDown = near.filter((x) => x.delta < 0).sort((a, b) => b.delta - a.delta)[0] ?? null;
   altUp = near.filter((x) => x.delta > 0 && x.up).sort((a, b) => a.delta - b.delta)[0] ?? null;
-  title = `${p.name}${low ? ` od ${formatCzk(low)}` : ''}`;
+  const base = `${p.name}${low ? `: cena od ${formatCzk(low)}` : ''}`;
+  title = base.length <= 46 ? `${base}, parametry` : base;
   const lead = about[0]?.split(/(?<=\.)\s/)[0];
   description = lead
     ? clip(`${lead} ${low ? `Od ${formatCzk(low)}, ${shopCount(p) > 1 ? `ceny v ${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`)
@@ -74,8 +75,10 @@ if (props.kind === 'product') {
       .map(([l, v]) => `${l.toLowerCase()} ${v}`)
       .join(', ')}. ${low ? `Nejnižší cena ${formatCzk(low)} v ${shopCount(p) > 1 ? `${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`,
   );
+  const mpn = p.params.find(([k]) => /^(kód výrobce|part number|mpn|označení výrobce)$/i.test(k))?.[1];
   const offers = p.offers.map((o) => ({
     '@type': 'Offer',
+    itemCondition: 'https://schema.org/NewCondition',
     price: (o.price / 100).toFixed(2),
     priceCurrency: 'CZK',
     url: new URL(productUrl(p), SITE.url).href,
@@ -87,6 +90,8 @@ if (props.kind === 'product') {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: p.name,
+      sku: p.id,
+      ...(mpn ? { mpn } : {}),
       ...(about.length ? { description: about.join(' ') } : {}),
       ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
       ...(p.img ? { image: [p.img] } : {}),
@@ -104,7 +109,11 @@ if (props.kind === 'product') {
 const facet = props.kind === 'facet' ? props.facet : null;
 if (facet) {
   const low = Math.min(...facet.products.map((p) => p.offers[0]?.price ?? Infinity));
-  title = `${facet.title}${Number.isFinite(low) ? ` od ${formatCzk(low)}` : ''}`;
+  const shortChip = facet.value.replace(/^(GeForce|Radeon) /, '');
+  title =
+    facet.key === 'gpuChip'
+      ? `${shortChip}: cena od ${formatCzk(low)}, ${facet.products.length} karet a FPS`
+      : `${facet.title}${Number.isFinite(low) ? ` od ${formatCzk(low)}` : ''}`;
   description = facet.key === 'gpuChip'
     ? clip(`${facet.value}: ${facet.products.length} grafických karet${Number.isFinite(low) ? ` od ${formatCzk(low)}` : ''} v českých obchodech. Příkon, doporučený zdroj, délka karet, naměřená FPS ve hrách a kontrola kompatibility.`)
     : clip(`${facet.lead} ${facet.products.length} produktů s aktuální cenou v českých obchodech${Number.isFinite(low) ? `, nejlevněji od ${formatCzk(low)}` : ''}. Filtrování podle parametrů a kontrola kompatibility.`);
@@ -313,7 +322,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                     {x.p.img && <img src={imgAt(x.p.img, 100)} alt="" width="80" height="80" loading="lazy" referrerpolicy="no-referrer" class="h-20 w-20 shrink-0 rounded-xl bg-white object-contain" />}
                     <div class="min-w-0">
                       <p class:list={['text-[13px] font-extrabold', i === 0 ? 'text-ok' : 'text-accent-ink']}>
-                        {i === 0 ? `Ušetříte ${formatCzk(-x.delta)}` : `Za +${formatCzk(x.delta)}`}
+                        {i === 0 ? `Ušetříš ${formatCzk(-x.delta)}` : `Za +${formatCzk(x.delta)}`}
                       </p>
                       <p class="line-clamp-2 font-bold leading-snug">{x.p.name}</p>
                       <ul class="mt-2 flex flex-wrap gap-1">
@@ -343,7 +352,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 ))}
               </p>
             )}
-            <p class="mt-2 text-[12.5px] text-muted">Text vychází z technických parametrů v tabulce níže. Před nákupem je ověřte u obchodu nebo výrobce.</p>
+            <p class="mt-2 text-[12.5px] text-muted">Text vychází z technických parametrů v tabulce níže. Před nákupem je ověř u obchodu nebo výrobce.</p>
           </section>
         )}
 
@@ -393,7 +402,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                   </a>
                 </>
               )}
-              . Před nákupem ověřte údaje na webu výrobce{product.brand ? ` ${product.brand}` : ''}. <a class="link" href="/nahlasit-chybu/">Nahlásit chybu</a>
+              . Před nákupem ověř údaje na webu výrobce{product.brand ? ` ${product.brand}` : ''}. <a class="link" href="/nahlasit-chybu/">Nahlásit chybu</a>
             </p>
           </section>
 
@@ -476,7 +485,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
           {facet.lead} {facet.products.length} produktů s aktuální nabídkou. <a class="link" href={`/komponenty/${cat.slug}/`}>Všechny {cat.name.toLowerCase()}</a>
         </p>
         <div class="mt-6">
-          <CategoryBrowser client:idle cat={facet.cat} preset={{ [facet.key]: facet.value }} />
+          <CategoryBrowser client:idle cat={facet.cat} preset={facet.preset ?? { [facet.key]: facet.value }} />
           <ProductList id="ssr-list" items={facet.products.slice(0, 30)} />
         </div>
         {facet.key === 'gpuChip' && <ChipHub chip={facet.value} products={facet.products} date={catalog().lastImport ?? null} others={chipOthers} />}

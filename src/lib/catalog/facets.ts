@@ -11,6 +11,8 @@ export interface Facet {
   lead: string;
   key: keyof Specs | 'brand';
   value: string;
+  /** Filters locked on the page (defaults to { [key]: value }); compound pages lock two. */
+  preset?: Record<string, string>;
 }
 
 /** Generated only from MIN_PAGE products; indexable from MIN_INDEX (thinner pages are noindex, follow). */
@@ -54,6 +56,29 @@ const valuesOf = (p: Product, key: Facet['key']): string[] => {
   return v === undefined || v === null ? [] : Array.isArray(v) ? v.map(String) : [String(v)];
 };
 
+/** Two-attribute pages only where people search the combination (Ahrefs CZ 29. 11. 2026: „ddr5 32gb“ 1 700/měs.,
+ * „ssd disk 1tb“ 1 500). Same thresholds as single facets. */
+const COMBOS: Array<{ cat: CategoryKey; slug: string; h1: string; title: string; lead: string; preset: Record<string, string>; match: (s: Specs) => boolean }> = [
+  ...([['DDR5', 32], ['DDR5', 16], ['DDR5', 64], ['DDR4', 16], ['DDR4', 32]] as const).map(([t, gb]) => ({
+    cat: 'ram' as const,
+    slug: `${t.toLowerCase()}-${gb}-gb`,
+    h1: `Paměti ${t} ${gb} GB`,
+    title: `${t} ${gb} GB: srovnání cen pamětí`,
+    lead: `Sady pamětí ${t} s celkovou kapacitou ${gb} GB pro stolní PC.`,
+    preset: { memoryType: t, ramTotalGb: String(gb) },
+    match: (s: Specs) => s.memoryType === t && s.ramTotalGb === gb,
+  })),
+  ...([1000, 2000] as const).map((gb) => ({
+    cat: 'ssd' as const,
+    slug: `nvme-${tb(gb).replace(' ', '-').toLowerCase()}`,
+    h1: `SSD disky ${tb(gb)} NVMe`,
+    title: `SSD ${tb(gb)} NVMe: srovnání cen`,
+    lead: `Rychlé SSD disky M.2 NVMe s kapacitou ${tb(gb)}.`,
+    preset: { capacityGb: String(gb) },
+    match: (s: Specs) => s.capacityGb === gb && /nvme/i.test(s.storageInterface ?? ''),
+  })),
+];
+
 export function buildFacets(products: Product[], productSlugs: Set<string>): Array<Facet & { products: Product[]; index: boolean }> {
   const out: Array<Facet & { products: Product[]; index: boolean }> = [];
   const seen = new Set<string>();
@@ -69,6 +94,14 @@ export function buildFacets(products: Product[], productSlugs: Set<string>): Arr
       seen.add(id);
       out.push({ ...g, cat: r.cat, key: r.key, value: v, products: ps, index: ps.length >= (r.min ?? MIN_INDEX) });
     }
+  }
+  for (const c of COMBOS) {
+    const ps = products.filter((p) => p.cat === c.cat && p.offers.length && c.match(p.specs));
+    const id = `${c.cat}/${c.slug}`;
+    if (ps.length < MIN_PAGE || seen.has(id) || productSlugs.has(id)) continue;
+    seen.add(id);
+    const [key, value] = Object.entries(c.preset)[0]!;
+    out.push({ cat: c.cat, slug: c.slug, h1: c.h1, title: c.title, lead: c.lead, key: key as Facet['key'], value, preset: c.preset, products: ps, index: ps.length >= MIN_INDEX });
   }
   return out;
 }

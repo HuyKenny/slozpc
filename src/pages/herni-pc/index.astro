@@ -26,7 +26,7 @@ const date = catalog().lastImport;
 const faq: [string, string][] = [];
 if (cheapest) faq.push(['Kolik stojí herní PC?', `Nejlevnější kompatibilní herní sestava z dnešních cen vychází na ${formatCzk(cheapest.result.total)} (${cheapest.preset.name}, ceny k ${czDate(date)}). S vyšším rozpočtem roste hlavně výkon grafické karty, která ve hrách rozhoduje nejvíc.`]);
 if (rows.length > 1) faq.push(['Jakou grafiku dostanu za svůj rozpočet?', rows.map((r) => `${r.preset.short}: ${r.chip ?? r.gpu ?? '–'}`).join('; ') + '. Sestavy přepočítáváme každý den.']);
-faq.push(['Vyplatí se herní PC složit, nebo koupit hotové?', 'Složené PC bývá levnější a víte přesně, jaké díly v něm jsou; hotové má jednu záruku a je hned připravené. Po sestavení vám konfigurátor ukáže srovnatelný hotový počítač a rozdíl v ceně.']);
+faq.push(['Vyplatí se herní PC složit, nebo koupit hotové?', 'Složené PC bývá levnější a víš přesně, jaké díly v něm jsou; hotové má jednu záruku a je hned připravené. Po sestavení ti konfigurátor ukáže srovnatelný hotový počítač a rozdíl v ceně.']);
 faq.push(['Odkud jsou FPS?', 'FPS přebíráme beze změny z jednoho publikovaného testu pro každou kartu (např. ComputerBase), shodného čipu i velikosti paměti. Neodhadujeme je; karta bez testu FPS nemá.']);
 const jsonld = [
   {

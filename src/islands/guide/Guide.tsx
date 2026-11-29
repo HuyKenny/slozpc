@@ -163,7 +163,7 @@ export default function Guide() {
     const r = recommend(req, pool);
     setBusy(false);
     if (!r.ok) {
-      if (again) flash('Jiná kompatibilní sestava se do rozpočtu nevešla. Zkuste vyšší rozpočet nebo začněte od nuly.');
+      if (again) flash('Jiná kompatibilní sestava se do rozpočtu nevešla. Zkus vyšší rozpočet nebo začni od nuly.');
       else setFail(r);
       return;
     }
@@ -177,7 +177,7 @@ export default function Guide() {
     setStepIdx(0);
     if (again) {
       setPhase('summary');
-      flash('Hotovo, tady je jiný návrh. Předchozí sestavu najdete v přehledu sestav.');
+      flash('Hotovo, tady je jiný návrh. Předchozí sestavu najdeš v přehledu sestav.');
     } else setPhase('step');
   };
   const startOver = () => {
@@ -251,7 +251,7 @@ export default function Guide() {
           slot={picker}
           onClose={() => setPicker(null)}
           onChoose={(id) => {
-            setSlot(picker, id, 'Vybrali jste ručně.');
+            setSlot(picker, id, 'Vybral jsi ručně.');
             setPicker(null);
           }}
           statusFor={(row, cat) => candidateStatus({ ...partsBuild, [picker]: [] }, picker, toPart(row, cat, 1, merchantName))}
@@ -299,7 +299,7 @@ function StartScreen(p: StartProps) {
     <div class="grid gap-8">
       {p.hasBuild && (
         <div class="card flex flex-wrap items-center justify-between gap-3 bg-accent-soft p-4">
-          <p class="text-[15px]">Máte rozpracovanou sestavu.</p>
+          <p class="text-[15px]">Máš rozpracovanou sestavu.</p>
           <button type="button" class="btn btn-primary btn-sm" onClick={p.onContinue}>
             Pokračovat v ní
             <I n="arrow-right" size={16} />
@@ -309,7 +309,7 @@ function StartScreen(p: StartProps) {
       <section aria-labelledby="g-ucel">
         <p class="eyebrow">Krok 1 ze 2</p>
         <h2 id="g-ucel" class="mt-1 text-[24px] sm:text-[28px]">
-          Na co budete počítač používat?
+          Na co bude mašina?
         </h2>
         <p class="mt-1 min-h-[22px] text-[14.5px] text-ink-2" aria-live="polite">
           {p.purpose ? (
@@ -317,7 +317,7 @@ function StartScreen(p: StartProps) {
               Vybráno: <strong class="text-accent-ink">{PURPOSE_INFO[p.purpose]?.label}</strong>
             </>
           ) : (
-            'Vyberte jednu možnost.'
+            'Vyber jednu možnost.'
           )}
         </p>
         <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -353,7 +353,7 @@ function StartScreen(p: StartProps) {
       <section aria-labelledby="g-rozpocet">
         <p class="eyebrow">Krok 2 ze 2</p>
         <h2 id="g-rozpocet" class="mt-1 text-[24px] sm:text-[28px]">
-          Kolik chcete utratit?
+          Kolik do toho chceš pustit?
         </h2>
         <div class="card mt-4 p-5">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -458,7 +458,7 @@ function StartScreen(p: StartProps) {
         </button>
       </div>
       <p class="text-[13px] text-muted">
-        Návrh skládá pravidlový algoritmus z dnešních cen a kontroluje kompatibilitu. Každou komponentu pak projdete krok po kroku a můžete ji vyměnit.
+        Návrh skládá pravidlový algoritmus z dnešních cen a kontroluje kompatibilitu. Každou komponentu pak projdeš krok po kroku a můžeš ji vyměnit.
       </p>
     </div>
   );
@@ -569,8 +569,8 @@ function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }:
           </div>
         ) : (
           <div class="card mt-5 p-5">
-            <p class="font-bold">Vyberte {step.title.toLowerCase()}</p>
-            <p class="mt-1 text-[14px] text-muted">Nabízíme jen díly, které podle parametrů pasují k tomu, co už v sestavě máte. Nejlevnější možnosti:</p>
+            <p class="font-bold">Vyber {step.title.toLowerCase()}</p>
+            <p class="mt-1 text-[14px] text-muted">Nabízíme jen díly, které podle parametrů pasují k tomu, co už v sestavě máš. Nejlevnější možnosti:</p>
             <ul class="mt-3 grid gap-2">
               {quick.map((c) => {
                 const r = rows.get(c.id)!.row;
@@ -583,14 +583,14 @@ function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }:
                     </div>
                     <div class="text-right">
                       <p class="num font-extrabold">{formatCzk(c.p)}</p>
-                      <button type="button" class="btn btn-primary btn-sm mt-1" onClick={() => onSet(step.slot, c.id, 'Vybrali jste z nejlevnějších kompatibilních možností.')}>
+                      <button type="button" class="btn btn-primary btn-sm mt-1" onClick={() => onSet(step.slot, c.id, 'Vybral jsi z nejlevnějších kompatibilních možností.')}>
                         Vybrat
                       </button>
                     </div>
                   </li>
                 );
               })}
-              {!quick.length && <li class="text-[14px] text-muted">Žádný kompatibilní díl teď nenabízíme. Zkuste změnit předchozí kroky.</li>}
+              {!quick.length && <li class="text-[14px] text-muted">Žádný kompatibilní díl teď nenabízíme. Zkus změnit předchozí kroky.</li>}
             </ul>
             <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" class="btn btn-sm" onClick={() => onPick(step.slot)}>
@@ -781,7 +781,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
           <I n="rotate-ccw" size={16} />
           Začít úplně od nuly
         </span>
-        <span class="mt-1 block text-[13.5px] text-ink-2">Znovu vyberete účel a rozpočet. Tahle sestava zůstane uložená.</span>
+        <span class="mt-1 block text-[13.5px] text-ink-2">Znovu vybereš účel a rozpočet. Tahle sestava zůstane uložená.</span>
       </button>
     </div>
   );
@@ -791,7 +791,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p class="eyebrow">Hotovo</p>
-            <h2 class="text-[28px] sm:text-[32px]">Vaše sestava</h2>
+            <h2 class="text-[28px] sm:text-[32px]">Tvoje sestava</h2>
           </div>
           <button type="button" class="btn btn-sm" aria-expanded={again} onClick={() => setAgain(!again)}>
             <I n="rotate-ccw" size={14} />
@@ -829,7 +829,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
         <div class="card mt-4 flex flex-wrap items-center gap-4 bg-accent-soft p-5">
           <img src={asset('/images/categories/case.webp')} alt="" width="72" height="72" class="h-16 w-16 rounded-2xl bg-bg-3 p-1" />
           <div class="min-w-0 flex-1">
-            <p class="text-[17px] font-bold">Máte díly? Složte je podle návodu</p>
+            <p class="text-[17px] font-bold">Máš díly? Slož je podle návodu</p>
             <p class="text-[14px] text-ink-2">12 kroků od procesoru po instalaci systému, s tipy a nejčastějšími chybami.</p>
           </div>
           <a class="btn btn-primary" href="/navod/jak-slozit-pc/">

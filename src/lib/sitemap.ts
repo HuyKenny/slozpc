@@ -8,6 +8,7 @@ import { SITE } from '@/lib/site';
 export interface Url {
   loc: string;
   lastmod?: string;
+  image?: string;
 }
 const abs = (p: string) => new URL(p, SITE.url).href;
 export const PRODUCTS_PER_FILE = 5000;
@@ -49,7 +50,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
       .filter((f) => f.index)
       .map((f) => ({ loc: abs(`/komponenty/${CAT[f.cat].slug}/${f.slug}/`), lastmod: day })),
   ];
-  const guides = (await getCollection('poradna')).map((a) => ({ loc: abs(`/poradna/${a.id}/`), lastmod: a.data.updated }));
+  const guides = (await getCollection('poradna')).map((a) => ({ loc: abs(`/poradna/${a.id}/`), lastmod: a.data.updated, image: abs(a.data.image.src) }));
   const prods = products()
     .filter((p) => p.offers.length)
     .map((p) => ({ loc: abs(productUrl(p)), lastmod: p.offers[0]?.seen }));
@@ -60,4 +61,4 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const urlset = (urls: Url[]) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${urls.some((u) => u.image) ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''}>\n${urls.map((u) => `<url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${u.image ? `<image:image><image:loc>${esc(u.image)}</image:loc></image:image>` : ''}</url>`).join('\n')}\n</urlset>\n`;

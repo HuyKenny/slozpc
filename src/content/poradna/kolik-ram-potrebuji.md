@@ -35,7 +35,7 @@ Doporučení vychází z běžných nároků současných programů; konkrétní
 
 ## Dva moduly místo jednoho
 
-Stolní procesory mají dvoukanálový řadič pamětí. Se **dvěma stejnými moduly** (např. 2 × 16 GB) využijete oba kanály. Nejjistější je koupit sadu (kit) dvou modulů — moduly jsou otestované spolu.
+Stolní procesory mají dvoukanálový řadič pamětí. Se **dvěma stejnými moduly** (např. 2 × 16 GB) využiješ oba kanály. Nejjistější je koupit sadu (kit) dvou modulů — moduly jsou otestované spolu.
 
 ## Co zkontrolovat u desky
 
@@ -43,4 +43,4 @@ Stolní procesory mají dvoukanálový řadič pamětí. Se **dvěma stejnými m
 - **Počet slotů** — Mini-ITX desky mají obvykle dva, větší čtyři.
 - **Maximální kapacitu** — uvádí ji výrobce desky.
 
-Pokud plánujete paměť později rozšířit, zvolte desku se čtyřmi sloty a obsaďte zatím dva.
+Pokud plánuješ paměť později rozšířit, zvol desku se čtyřmi sloty a obsaď zatím dva.

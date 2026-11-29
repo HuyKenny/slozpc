@@ -29,7 +29,7 @@ const home = t.h || '/';
     </style>
   </head>
   <body data-t={JSON.stringify(t)}>
-    <p>Přesměrováváme vás do obchodu <b>{name}</b>… <a id="go" href={home} rel="sponsored nofollow">Pokračovat</a></p>
+    <p>Přesměrováváme tě do obchodu <b>{name}</b>… <a id="go" href={home} rel="sponsored nofollow">Pokračovat</a></p>
     <script>
       import { resolveGo, type GoTemplate } from '@/lib/affiliate/go';
       const t = JSON.parse(document.body.dataset.t ?? '{}') as GoTemplate;

@@ -54,7 +54,7 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
         <h3 id="pb-h" class="mt-1 text-[20px] leading-tight">
           {save ? (
             <>
-              Složením ušetříte <span class="num text-accent-ink">{formatCzk(cmp.saving)}</span>
+              Složením ušetříš <span class="num text-accent-ink">{formatCzk(cmp.saving)}</span>
             </>
           ) : (
             <>
@@ -66,14 +66,14 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
           Porovnáno s nejlevnějším hotovým počítačem {cmp.ours.gpu ? `se stejnou grafikou (${cmp.ours.gpu})` : 'bez samostatné grafiky'}
           {cmp.cpuUnchecked ? '' : ', podobnou třídou procesoru'} a aspoň srovnatelnou pamětí.
         </p>
-        {withWin != null && <p class="mt-1 text-[13.5px] text-ink-2">Hotový má Windows. I s licencí Windows 11 Home za {formatCzk(win!.p)} {withWin > 0 ? `ušetříte ${formatCzk(withWin)}.` : `je hotový levnější o ${formatCzk(-withWin)}.`}</p>}
+        {withWin != null && <p class="mt-1 text-[13.5px] text-ink-2">Hotový má Windows. I s licencí Windows 11 Home za {formatCzk(win!.p)} {withWin > 0 ? `ušetříš ${formatCzk(withWin)}.` : `je hotový levnější o ${formatCzk(-withWin)}.`}</p>}
       </div>
       <table class="w-full text-[13.5px]">
         <thead>
           <tr class="text-left text-[12px] text-muted">
             <th class="px-5 pt-3 font-medium" scope="col" />
             <th class="pt-3 font-medium" scope="col">
-              Vaše sestava
+              Tvoje sestava
             </th>
             <th class="pr-5 pt-3 font-medium" scope="col">
               Hotový PC
@@ -116,7 +116,7 @@ export function PrebuiltCard({ build, total }: { build: Build; total: number }) 
         ))}
       </ul>
       <p class="border-t border-line px-5 py-3 text-[12px] text-muted">
-        Hotový počítač má záruku na celek a je složený. U vlastní sestavy máte záruku na každý díl zvlášť a můžete ho kdykoli vyměnit. Procesory porovnáváme jen podle řady v názvu, ne podle testů. Ceny z
+        Hotový počítač má záruku na celek a je složený. U vlastní sestavy máš záruku na každý díl zvlášť a můžeš ho kdykoli vyměnit. Procesory porovnáváme jen podle řady v názvu, ne podle testů. Ceny z
         feedů obchodů.
       </p>
     </section>

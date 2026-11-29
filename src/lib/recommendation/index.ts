@@ -223,7 +223,7 @@ export function recommend(req: Request, pool: Cand[]): Result {
   const notes: string[] = [];
   const ffAllowed = req.size === 'itx' ? ['ITX'] : req.size === 'compact' ? ['ITX', 'mATX'] : ['ITX', 'mATX', 'ATX'];
   const ctx: Ctx = { req, prof, owned, by, ffAllowed };
-  if (owned.size) notes.push(`Díly, které už máte (${[...owned].map((s) => SLOT[s].name.toLowerCase()).join(', ')}), do sestavy ani ceny nepočítáme a jejich kompatibilitu neověřujeme.`);
+  if (owned.size) notes.push(`Díly, které už máš (${[...owned].map((s) => SLOT[s].name.toLowerCase()).join(', ')}), do sestavy ani ceny nepočítáme a jejich kompatibilitu neověřujeme.`);
 
   // Candidate processors and graphics cards (one product per model, cheapest offer).
   let cpus: Array<Cand | null> = [null];
@@ -284,7 +284,7 @@ export function recommend(req: Request, pool: Cand[]): Result {
   }
   for (const p of best.picks) {
     if (p.slot === 'cpu' && (req.purpose === 'office' || req.purpose === 'study' || req.purpose === 'server'))
-      p.why = `Nejlevnější procesor${!prof.gpu ? ' s integrovanou grafikou' : ''}, se kterým celá sestava prošla kontrolou kompatibility. Pro ${PURPOSES[req.purpose].toLowerCase()} vyšší výkon nepotřebujete — ušetřené peníze zůstanou vám.`;
+      p.why = `Nejlevnější procesor${!prof.gpu ? ' s integrovanou grafikou' : ''}, se kterým celá sestava prošla kontrolou kompatibility. Pro ${PURPOSES[req.purpose].toLowerCase()} vyšší výkon nepotřebuješ — ušetřené peníze zůstanou ti.`;
     else if (p.slot === 'cpu')
       p.why = `Z procesorů${prof.minCores ? ` s alespoň ${prof.minCores} jádry` : ''}${!prof.gpu ? ' s integrovanou grafikou' : ''} jsme vybrali ten, se kterým se celá kompatibilní sestava vešla do rozpočtu a zbylo co nejvíc na ${prof.gpu ? 'grafiku a procesor' : 'procesor'}. Výkon odhadujeme jen podle ceny modelu, ne podle testů; procesor má stát alespoň ${Math.round(minCpuShare * 100)} % ceny grafické karty, aby sestava byla vyvážená.`;
     if (p.slot === 'gpu')

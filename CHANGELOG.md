@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 2026-11-29 — centred guides, clean categories, copy for players, on-page SEO
+- Poradna as a centred blog (white sheet, reading time, sticky contents + configurator CTA, „Čti dál“), overview with lead article and topics; all text pages centred.
+- Images are linked with a content hash (`?v=`, `scripts/generation/asset-hashes.ts` before every build): replaced icons never show a stale white version from a 7-day cache. No white tiles behind icons.
+- Categories keep only real parts (`src/lib/catalog/plausible.ts`): USB blanking plate, GPU holder, UPS units, cables, fan filters and brackets, TPM module… are dropped; the catalog log lists them.
+- Copy: tykání with a wink for men around 30 (`docs/copy.md`) — homepage, header/footer, guide steps, configurators, category intros, 404, guides.
+- SEO: keyword-first titles (products „…: cena od X Kč“, chips „RTX 5070: cena od…, N karet a FPS“, builds „… s FPS“), Product `sku` + `itemCondition`, compound landing pages DDR5/DDR4 16/32/64 GB and SSD 1/2 TB NVMe, presets 35 and 45 tis., footer columns for GPU chips and gaming builds, „Co se teď nejvíc hledá“ on the homepage, image sitemap for guides, product photo alts, title/description length warnings.
+
 ## 0.8.0 — 2026-11-29 — chip logo, /go/ links, descriptions, speed, security, SEO
 - Logo v4.1: a processor from above (green package, yellow pins, mint die with „SP“); favicons without letters. Homepage hero halved, sharper hero image.
 - UI: uniform tinted purpose tiles; product grids 12/12/6 instead of carousels; preset cards show a collage of the build's real part photos (+ purpose badge); no site-wide shop count anywhere; selected purpose in the guide is a filled green tile with a check; „Nelze ověřit“/„Upozornění“ chip opens the reasons (click/hover); expert table actions no longer overlap the status.

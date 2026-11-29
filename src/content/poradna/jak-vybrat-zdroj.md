@@ -20,7 +20,7 @@ sources:
 related: [jak-sestavit-pocitac]
 ---
 
-Zdroj napájí všechny díly počítače. Slabý nebo nevhodně vybavený zdroj se projeví nestabilitou při zátěži, a když chybí konektor pro grafickou kartu, počítač ani nesložíte.
+Zdroj napájí všechny díly počítače. Slabý nebo nevhodně vybavený zdroj se projeví nestabilitou při zátěži, a když chybí konektor pro grafickou kartu, počítač ani nesložíš.
 
 ## Výkon
 
@@ -31,13 +31,13 @@ Náš [kalkulátor zdroje](/nastroje/kalkulacka-zdroje/) sečte TDP procesoru, p
 ## Konektory pro grafickou kartu
 
 - **PCIe 8pin (6+2)** — starší a menší karty potřebují jeden až tři.
-- **16pinový 12V-2x6** (dříve 12VHPWR) — používají ho výkonnější karty generace RTX 40 a 50 i některé karty AMD. Zdroje podle specifikace ATX 3.x ho obvykle mají nativně — ověřte to v parametrech zdroje.
+- **16pinový 12V-2x6** (dříve 12VHPWR) — používají ho výkonnější karty generace RTX 40 a 50 i některé karty AMD. Zdroje podle specifikace ATX 3.x ho obvykle mají nativně — ověř to v parametrech zdroje.
 
 Karta s 16pinovým konektorem jde často připojit i redukcí z několika 8pinových konektorů, pokud je redukce v balení karty. Konfigurátor v takovém případě zobrazí upozornění a uvede, kolik 8pinových konektorů je potřeba.
 
 ## Formát a rozměry
 
-Většina skříní je pro zdroje **ATX**. Kompaktní skříně mohou vyžadovat **SFX**. Skříně uvádějí maximální délku zdroje — u dlouhých zdrojů s modulární kabeláží ji zkontrolujte.
+Většina skříní je pro zdroje **ATX**. Kompaktní skříně mohou vyžadovat **SFX**. Skříně uvádějí maximální délku zdroje — u dlouhých zdrojů s modulární kabeláží ji zkontroluj.
 
 ## Účinnost 80 PLUS
 
@@ -45,4 +45,4 @@ Certifikace 80 PLUS (Bronze, Silver, Gold, Platinum, Titanium) vyjadřuje **úč
 
 ## Modularita
 
-U plně modulárního zdroje připojujete jen kabely, které potřebujete. Usnadní to stavbu, na funkci počítače to vliv nemá.
+U plně modulárního zdroje připojuješ jen kabely, které potřebuješ. Usnadní to stavbu, na funkci počítače to vliv nemá.

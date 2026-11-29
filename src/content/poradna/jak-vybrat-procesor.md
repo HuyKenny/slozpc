@@ -1,6 +1,6 @@
 ---
 title: "Jak vybrat procesor: patice, jádra, grafika a chlazení"
-description: "Jak vybrat procesor do stolního PC: patice a kompatibilita s deskou, kolik jader potřebujete, co znamenají písmena F, K, X3D a G a kdy dokoupit chladič."
+description: "Jak vybrat procesor do stolního PC: patice a kompatibilita s deskou, kolik jader potřebuješ, co znamenají písmena F, K, X3D a G a kdy dokoupit chladič."
 published: "2026-11-29"
 updated: "2026-11-29"
 image:
@@ -22,7 +22,7 @@ sources:
 related: [jak-vybrat-zakladni-desku, ddr4-vs-ddr5, teplovodiva-pasta-a-chlazeni]
 ---
 
-Procesor určuje, jakou základní desku a jaké paměti můžete použít. Výběr proto začíná u **patice**, ne u počtu jader.
+Procesor určuje, jakou základní desku a jaké paměti můžeš použít. Výběr proto začíná u **patice**, ne u počtu jader.
 
 ## Patice a platforma
 
@@ -56,8 +56,8 @@ Rozdíl mezi integrovanou a samostatnou grafikou popisujeme v článku [Integrov
 
 ## Shrnutí
 
-1. Vyberte platformu (patici) podle rozpočtu a pamětí.
-2. Podle použití zvolte počet jader.
-3. Ověřte, jestli potřebujete integrovanou grafiku a chladič v balení.
+1. Vyber platformu (patici) podle rozpočtu a pamětí.
+2. Podle použití zvol počet jader.
+3. Ověř, jestli potřebuješ integrovanou grafiku a chladič v balení.
 
 Kompatibilitu s deskou a pamětmi zkontroluje [konfigurátor](/konfigurator/).

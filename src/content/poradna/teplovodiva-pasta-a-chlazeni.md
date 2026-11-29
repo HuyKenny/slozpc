@@ -24,25 +24,25 @@ Mezi procesorem a chladičem jsou mikroskopické nerovnosti se vzduchem, který 
 
 ## Mám pastu kupovat?
 
-Většina nových chladičů má pastu **už nanesenou** na základně, nebo ji má přibalenou. Samostatnou pastu potřebujete, když chladič sundáváte a nasazujete znovu, nebo při výměně staré zaschlé pasty.
+Většina nových chladičů má pastu **už nanesenou** na základně, nebo ji má přibalenou. Samostatnou pastu potřebuješ, když chladič sundáváš a nasazuješ znovu, nebo při výměně staré zaschlé pasty.
 
 ## Jak pastu nanést
 
-1. Odmastěte procesor i chladič (isopropylalkohol a hadřík, který nepouští vlákna).
-2. Naneste **malé množství**: kapku zhruba velikosti hrášku doprostřed, u velkých procesorů případně křížek nebo linku podle doporučení výrobce pasty či chladiče.
-3. Nasaďte chladič a utahujte šrouby **do kříže**, postupně. Tlak pastu rozprostře.
+1. Odmasti procesor i chladič (isopropylalkohol a hadřík, který nepouští vlákna).
+2. Nanes **malé množství**: kapku zhruba velikosti hrášku doprostřed, u velkých procesorů případně křížek nebo linku podle doporučení výrobce pasty či chladiče.
+3. Nasaď chladič a utahuj šrouby **do kříže**, postupně. Tlak pastu rozprostře.
 
-Příliš mnoho pasty chlazení nezlepší a může přetéct přes okraj. Vodivé tekuté kovy nechte zkušeným, protože zkrat může poškodit desku.
+Příliš mnoho pasty chlazení nezlepší a může přetéct přes okraj. Vodivé tekuté kovy nech zkušeným, protože zkrat může poškodit desku.
 
 ## Kdy pastu měnit
 
-Pasta časem vysychá. Když teploty procesoru při stejné zátěži výrazně stoupnou, nebo když chladič sundáváte, vyměňte ji. Starou pastu vždy odstraňte.
+Pasta časem vysychá. Když teploty procesoru při stejné zátěži výrazně stoupnou, nebo když chladič sundáváš, vyměň ji. Starou pastu vždy odstraň.
 
 ## Jak vybrat chladič
 
 - **Patice:** chladič musí podporovat patici procesoru. Montážní sady pro běžné patice bývají v balení. Na AM5 pasuje většina chladičů pro AM4.
 - **Chladicí výkon (TDP):** měl by odpovídat procesoru s rezervou. Větší chladič se stejným výkonem běží tišeji.
-- **Výška:** porovnejte s maximální výškou chladiče, kterou uvádí výrobce skříně. Pozor i na vysoké paměti pod velkým chladičem.
+- **Výška:** porovnej s maximální výškou chladiče, kterou uvádí výrobce skříně. Pozor i na vysoké paměti pod velkým chladičem.
 - **Vodní chlazení (AIO):** radiátor 240 mm zvládne většinu procesorů, 360 mm nejvýkonnější. Skříň musí mít pro radiátor místo.
 
-Chladiče porovnáte v kategoriích [chladiče procesoru](/komponenty/chladice-procesoru/) a [vodní chlazení](/komponenty/vodni-chlazeni/).
+Chladiče porovnáš v kategoriích [chladiče procesoru](/komponenty/chladice-procesoru/) a [vodní chlazení](/komponenty/vodni-chlazeni/).

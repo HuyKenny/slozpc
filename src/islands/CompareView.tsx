@@ -30,7 +30,7 @@ export default function CompareView() {
     return (
       <div class="card p-8 text-center">
         <p class="text-[15px]">Porovnání je zatím prázdné.</p>
-        <p class="mt-1 text-[14px] text-muted">U produktu v katalogu klikněte na „Porovnat“. Porovnat lze až 4 produkty ze stejné kategorie.</p>
+        <p class="mt-1 text-[14px] text-muted">U produktu v katalogu klikni na „Porovnat“. Porovnat lze až 4 produkty ze stejné kategorie.</p>
         <a class="btn mt-4" href="/komponenty/">
           Procházet komponenty
         </a>
@@ -97,7 +97,7 @@ export default function CompareView() {
           })}
         </tbody>
       </table>
-      <p class="mt-3 text-[12px] text-muted">Zvýrazněné řádky se mezi produkty liší. Vítěze neurčujeme — záleží na tom, k čemu počítač potřebujete.</p>
+      <p class="mt-3 text-[12px] text-muted">Zvýrazněné řádky se mezi produkty liší. Vítěze neurčujeme — záleží na tom, k čemu počítač potřebuješ.</p>
     </div>
   );
 }

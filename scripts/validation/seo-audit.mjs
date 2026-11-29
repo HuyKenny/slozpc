@@ -48,6 +48,9 @@ for (const p of pages) {
   else if (canon.replace(SITE, '') !== url) hard.push(`${url}: canonical points elsewhere (${canon})`);
   if (!sitemapUrls.has(url) && url !== '/404/') soft.push(`${url}: indexable but not in a sitemap`);
   if (titles.has(title)) soft.push(`${url}: duplicate title with ${titles.get(title)}`);
+  if (title.length > 70) soft.push(`${url}: title ${title.length} chars (Google shows ~60)`);
+  const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+  if (desc.length > 170) soft.push(`${url}: description ${desc.length} chars`);
   titles.set(title, url);
 }
 for (const u of sitemapUrls) if (!existing.has(u)) hard.push(`sitemap lists a missing page ${u}`);

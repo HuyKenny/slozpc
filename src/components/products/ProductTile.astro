@@ -25,7 +25,7 @@ const plural = (n: number) => (n === 1 ? 'obchod' : n < 5 ? 'obchody' : 'obchod�
 
 <div class="card card-hover group relative flex h-full flex-col p-3">
   <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-white p-2">
-    {p.img ? <img src={imgAt(p.img, 300)} srcset={imgAt(p.img, 200) !== imgAt(p.img, 300) ? `${imgAt(p.img, 200)} 200w, ${imgAt(p.img, 300)} 300w` : undefined} sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw" alt="" width="300" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain transition-transform group-hover:-rotate-2 group-hover:scale-[1.05]" /> : <span class="text-[12px] text-muted">bez fotky</span>}
+    {p.img ? <img src={imgAt(p.img, 300)} srcset={imgAt(p.img, 200) !== imgAt(p.img, 300) ? `${imgAt(p.img, 200)} 200w, ${imgAt(p.img, 300)} 300w` : undefined} sizes="(min-width: 1024px) 190px, (min-width: 640px) 30vw, 45vw" alt={p.name} width="300" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-contain transition-transform group-hover:-rotate-2 group-hover:scale-[1.05]" /> : <span class="text-[12px] text-muted">bez fotky</span>}
     </div>
   {diff && <span class="sticker absolute -right-2 -top-2 z-[1] rotate-[5deg] !text-[11.5px]">Rozdíl až {formatCzk(diff)}</span>}
   {label && <p class="eyebrow mt-2 !text-[11px]">{label}</p>}

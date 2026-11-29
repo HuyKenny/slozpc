@@ -71,7 +71,7 @@ export default function FreeBuilder() {
     const has = (k: SlotKey) => k === slot || next.some((x) => x.slot === k);
     const nextSlot = MAIN.find((k) => !has(k) && (SLOT[k].required || k === 'gpu' || k === 'ssd'));
     if (nextSlot) go(nextSlot);
-    else flash('Hlavní díly máte vybrané. Zkontrolujte souhrn.');
+    else flash('Hlavní díly máš vybrané. Zkontroluj souhrn.');
   };
   const remove = (id: string, s: SlotKey) => commit(items.filter((x) => !(x.slot === s && x.id === id)));
   const setQty = (id: string, s: SlotKey, qty: number) => commit(items.map((x) => (x.slot === s && x.id === id ? { ...x, qty: Math.max(1, Math.min(SLOT[s].maxQty, qty)) } : x)));
@@ -79,7 +79,7 @@ export default function FreeBuilder() {
     if (!items.length) return;
     commit([]);
     go('cpu');
-    flash('Sestava je prázdná. Původní vrátíte tlačítkem Vrátit.');
+    flash('Sestava je prázdná. Původní vrátíš tlačítkem Vrátit.');
   };
   const back = () => {
     const prev = undo[undo.length - 1];
@@ -248,7 +248,7 @@ export default function FreeBuilder() {
       {/* summary */}
       <aside id="souhrn" class="grid min-w-0 scroll-mt-20 content-start gap-4 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto">
         <div class="card p-5">
-          <p class="eyebrow">Vaše sestava</p>
+          <p class="eyebrow">Tvoje sestava</p>
           <p class="num text-[34px] font-extrabold leading-none">{formatCzk(total)}</p>
           <div class="mt-3">
             {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="pozor" /> : <StatusChip status="UNKNOWN" label="Zatím prázdná" />}

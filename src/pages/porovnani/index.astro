@@ -4,11 +4,11 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import CompareView from '@/islands/CompareView';
 ---
 
-<Base title="Porovnání komponent" description="Porovnejte až čtyři komponenty stejné kategorie: ceny, dostupnost a technické parametry vedle sebe se zvýrazněnými rozdíly.">
+<Base title="Porovnání komponent" description="Porovnej až čtyři komponenty stejné kategorie: ceny, dostupnost a technické parametry vedle sebe se zvýrazněnými rozdíly.">
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Porovnání', href: '/porovnani/' }]} />
     <h1 class="mt-4 text-[28px] font-semibold">Porovnání komponent</h1>
-    <p class="mt-1 mb-6 text-ink-2">Až čtyři produkty stejné kategorie vedle sebe. Výběr se ukládá jen ve vašem prohlížeči.</p>
+    <p class="mt-1 mb-6 text-ink-2">Až čtyři produkty stejné kategorie vedle sebe. Výběr se ukládá jen ve tvém prohlížeči.</p>
     <div class="min-h-[60svh]"><CompareView client:load /></div>
   </div>
 </Base>

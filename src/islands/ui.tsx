@@ -20,7 +20,7 @@ export function StatusChip({ status, label }: { status: Status; label?: string }
 
 const ST_TEXT: Record<Status, string> = {
   COMPATIBLE: 'Všechny kontrolované díly do sebe zapadají.',
-  WARNING: 'Sestava funguje, ale na tyhle věci dejte pozor:',
+  WARNING: 'Sestava funguje, ale na tyhle věci dej pozor:',
   INCOMPATIBLE: 'Tyto díly spolu nefungují:',
   UNKNOWN: 'U některých dílů chybí údaj, takže kontrolu nejde dokončit:',
 };

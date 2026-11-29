@@ -39,7 +39,7 @@ export default function PowerCalculator() {
         <label class="grid gap-1 text-[14px]">
           Procesor
           <select class="field" value={cpu} onChange={(e) => setCpu((e.target as HTMLSelectElement).value)}>
-            <option value="">Vyberte procesor</option>
+            <option value="">Vyber procesor</option>
             {cpus.map((c) => (
               <option value={c.id}>
                 {c.n} ({c.sp.tdpW} W TDP)

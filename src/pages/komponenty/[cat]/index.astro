@@ -39,7 +39,7 @@ if (faqKey) {
   const t = top(faqKey);
   if (t.length >= 2) faq.push([`Jaké ${c.name.toLowerCase()} najdu nejčastěji?`, `V nabídce obchodů je nejvíc produktů s parametrem ${t.map(([v, n]) => `${faqLabel[faqKey]!(v)} (${n})`).join(', ')}.`]);
 }
-faq.push([`Jak poznám, že ${c.one.toLowerCase()} bude kompatibilní?`, `Vyberte ho v konfigurátoru: pravidla kompatibility zkontrolují patici, paměti, rozměry i napájení vůči ostatním dílům a chybějící údaj označí jako „Nelze ověřit“.`]);
+faq.push([`Jak poznám, že ${c.one.toLowerCase()} bude kompatibilní?`, `Vyber ho v konfigurátoru: pravidla kompatibility zkontrolují patici, paměti, rozměry i napájení vůči ostatním dílům a chybějící údaj označí jako „Nelze ověřit“.`]);
 const description = clip(`${c.intro} ${items.length} produktů s aktuální cenou v českých obchodech. Filtry podle parametrů, kontrola kompatibility a historie cen.`);
 const jsonld = [
   {

@@ -4,11 +4,11 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import EnergyCalculator from '@/islands/EnergyCalculator';
 ---
 
-<Base title="Kalkulačka spotřeby počítače – kolik stojí elektřina" description="Kolik stojí provoz počítače za měsíc a rok: zadejte příkon, dobu používání a svou cenu elektřiny.">
+<Base title="Kalkulačka spotřeby počítače – kolik stojí elektřina" description="Kolik stojí provoz počítače za měsíc a rok: zadej příkon, dobu používání a svou cenu elektřiny.">
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Nástroje', href: '/nastroje/' }, { name: 'Kalkulačka spotřeby', href: '/nastroje/kalkulacka-spotreby/' }]} />
     <h1 class="mt-4 text-[28px] font-semibold">Kalkulačka spotřeby</h1>
-    <p class="mt-1 mb-6 max-w-[72ch] text-ink-2">Příkon při zátěži odhadne <a class="link" href="/nastroje/kalkulacka-zdroje/">kalkulačka zdroje</a>. Cenu elektřiny za kWh včetně distribuce najdete ve vyúčtování.</p>
+    <p class="mt-1 mb-6 max-w-[72ch] text-ink-2">Příkon při zátěži odhadne <a class="link" href="/nastroje/kalkulacka-zdroje/">kalkulačka zdroje</a>. Cenu elektřiny za kWh včetně distribuce najdeš ve vyúčtování.</p>
     <EnergyCalculator client:visible />
   </div>
 </Base>

@@ -4,7 +4,7 @@ import Base from '@/layouts/Base.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
 import { CATEGORIES } from '@/lib/catalog/categories';
-import { byCat, catalog, historyOf, productUrl, products } from '@/lib/data';
+import { allFacets, byCat, catalog, historyOf, productUrl, products } from '@/lib/data';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
 import { MERCHANTS } from '@/lib/merchants';
@@ -58,6 +58,11 @@ const quick = [
   { label: 'SSD 2 TB', href: `/komponenty/${CAT.ssd.slug}/#f.capacityGb=2000` },
   { label: 'Zdroje od 750 W', href: `/komponenty/${CAT.psu.slug}/#r.psuW=750-` },
 ];
+const facetLow = (f: ReturnType<typeof allFacets>[number]) => Math.min(...f.products.map((p) => p.offers[0]?.price ?? Infinity));
+const popular = [
+  ...allFacets().filter((f) => f.key === 'gpuChip' && f.index).sort((a, b) => b.products.length - a.products.length).slice(0, 8).map((f) => ({ f, label: f.value.replace(/^(GeForce|Radeon) /, '') })),
+  ...allFacets().filter((f) => f.preset && f.index).map((f) => ({ f, label: f.h1.replace(/^(Paměti|SSD disky) /, (m) => (m.startsWith('SSD') ? 'SSD ' : '')) })),
+].map(({ f, label }) => ({ href: `/komponenty/${CAT[f.cat].slug}/${f.slug}/`, label, low: facetLow(f) }));
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'cs' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png` },
@@ -68,9 +73,9 @@ const jsonld = [
   <section class="pcb-bg border-b-2 border-frame bg-bg-3" aria-labelledby="hero-h">
     <div class="wrap grid items-center gap-5 py-5 sm:py-7 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div class="min-w-0">
-        <p class="sticker sticker-ok !text-[12.5px]">Slož si počítač, který do sebe zapadne</p>
+        <p class="sticker sticker-ok !text-[12.5px]">Žádné „nevejde se“ po rozbalení krabic</p>
         <h1 id="hero-h" class="mt-3 text-[28px] leading-[1.08] sm:text-[38px]">Srovnání cen komponent a <span class="hl">konfigurátor PC</span></h1>
-        <p class="mt-2 max-w-[62ch] text-[15.5px] text-ink-2">Porovnej ceny {all.length.toLocaleString('cs-CZ')} komponent z českých obchodů. Konfigurátor pohlídá, že deska, procesor, paměti i zdroj spolu fungují.</p>
+        <p class="mt-2 max-w-[62ch] text-[15.5px] text-ink-2">Vyber díly, my pohlídáme, že deska, procesor, paměti i zdroj spolu fungují. A ukážeme, kde je stejný kus levnější. {all.length.toLocaleString('cs-CZ')} komponent, ceny každý den čerstvé.</p>
         <div class="mt-4 flex flex-wrap items-center gap-2.5">
           <a href="/konfigurator/" class="btn btn-primary"><Icon name="plus" size={17} />Sestavit PC</a>
           <a href="/konfigurator/volny/" class="btn">Volný konfigurátor</a>
@@ -93,8 +98,8 @@ const jsonld = [
   <section class="wrap mt-10" aria-labelledby="build-h">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 id="build-h" class="text-[26px] sm:text-[30px]">Na co ho budeš <span class="hl">používat</span>?</h2>
-        <p class="mt-1 text-ink-2">Vyber účel, průvodce navrhne kompatibilní sestavu podle rozpočtu.</p>
+        <h2 id="build-h" class="text-[26px] sm:text-[30px]">Na co bude <span class="hl">mašina</span>?</h2>
+        <p class="mt-1 text-ink-2">Řekni k čemu a za kolik. Průvodce ti navrhne sestavu, která do sebe zapadne, a u každého dílu vysvětlí proč.</p>
       </div>
       <a class="link text-[14.5px] font-semibold" href="/konfigurator/">Spustit průvodce</a>
     </div>
@@ -110,10 +115,28 @@ const jsonld = [
     </ul>
   </section>
 
+  {
+    popular.length > 0 && (
+      <section class="wrap mt-10" aria-labelledby="pop-h">
+        <h2 id="pop-h" class="text-[22px] sm:text-[24px]">Co se teď nejvíc hledá</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {popular.map((x) => (
+            <li>
+              <a class="chip !bg-bg !py-1.5" href={x.href}>
+                <strong>{x.label}</strong>
+                {Number.isFinite(x.low) && <span class="text-muted">od {formatCzk(x.low)}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
   <section class="wrap mt-12" aria-labelledby="cats-h">
     <div>
       <div class="flex items-end justify-between gap-3">
-        <h2 id="cats-h" class="text-[26px] sm:text-[30px]">Kategorie komponent</h2>
+        <h2 id="cats-h" class="text-[26px] sm:text-[30px]">Díly do PC</h2>
         <a class="link text-[14px]" href="/komponenty/">Všechny kategorie</a>
       </div>
       <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
@@ -133,9 +156,9 @@ const jsonld = [
 
   <section class="wrap mt-12 grid gap-4 md:grid-cols-3" aria-label="Nástroje">
     {[
-      ['/konfigurator/', 'Průvodce sestavou', 'Účel + rozpočet → kompatibilní sestava s vysvětlením každého dílu.', 'purposes/gaming', 'bg-accent-soft tilt-l', 'Spustit průvodce'],
-      ['/konfigurator/volny/', 'Volný konfigurátor', 'Skládej jako stavebnici. Co se nehodí, schováme.', 'categories/motherboard', 'bg-sun-soft', 'Skládat volně'],
-      ['/navod/jak-slozit-pc/', 'Návod na složení', '12 kroků s obrázky od procesoru po Windows.', 'editorial/assembly/06-deska', 'bg-bg tilt-r', 'Číst návod'],
+      ['/konfigurator/', 'Průvodce sestavou', 'Účel a rozpočet dovnitř, hotová sestava ven. S vysvětlením, proč zrovna tyhle díly.', 'purposes/gaming', 'bg-accent-soft tilt-l', 'Spustit průvodce'],
+      ['/konfigurator/volny/', 'Volný konfigurátor', 'Skládej jako Lego, v jakémkoli pořadí. Co nepasuje, rovnou schováme.', 'categories/motherboard', 'bg-sun-soft', 'Skládat volně'],
+      ['/navod/jak-slozit-pc/', 'Návod na složení', '12 kroků od procesoru po první boot. Šroubky navíc nebudou.', 'editorial/assembly/06-deska', 'bg-bg tilt-r', 'Číst návod'],
     ].map(([href, t, d, img, bg, cta]) => (
       <a href={href} class={`card card-hover flex items-center gap-4 overflow-hidden p-4 no-underline ${bg}`}>
         <img src={`/images/${img}.webp`} alt="" width="96" height="96" loading="lazy" class="wiggle h-20 w-20 shrink-0 rounded-2xl object-cover" />
@@ -149,9 +172,9 @@ const jsonld = [
   </section>
 
   {[
-    { id: 'spread', title: 'Největší rozdíl cen mezi obchody', sub: 'Stejný produkt, jiná cena: tady se srovnání vyplatí nejvíc.', items: bySpread.map((x) => x.p), href: '/komponenty/' },
-    { id: 'gpu', title: 'Nejlevnější grafiky podle čipu', sub: 'Pro každý čip nejlevnější karta z porovnávaných obchodů.', items: gpuByChip, href: `/komponenty/${CAT.gpu.slug}/`, label: (p: (typeof all)[number]) => `Nejlevnější ${p.specs.gpuChip}` },
-    { id: 'shops', title: 'Nejvíc nabídek', sub: 'Produkty, které prodává nejvíc obchodů.', items: byShops, href: '/komponenty/' },
+    { id: 'spread', title: 'Stejný díl, jiná cena', sub: 'Tady je rozdíl mezi obchody největší. Srovnání se vyplatí právě tady.', items: bySpread.map((x) => x.p), href: '/komponenty/' },
+    { id: 'gpu', title: 'Nejlevnější grafika na každý čip', sub: 'Výkon dělá čip, ne nálepka na krabici. Tady je nejlevnější karta pro každý z nich.', items: gpuByChip, href: `/komponenty/${CAT.gpu.slug}/`, label: (p: (typeof all)[number]) => `Nejlevnější ${p.specs.gpuChip}` },
+    { id: 'shops', title: 'Kde si můžeš vybírat', sub: 'Díly, které prodává nejvíc obchodů, takže hledej nejlepší cenu a dostupnost.', items: byShops, href: '/komponenty/' },
   ].filter((s) => s.items.length >= 6).map((s) => ({ ...s, items: s.items.slice(0, s.items.length >= 12 ? 12 : 6) })).map((s) => (
     <section class="wrap mt-12" aria-labelledby={`${s.id}-h`}>
       <div>
@@ -175,8 +198,8 @@ const jsonld = [
 <div>
         <div class="flex items-end justify-between gap-3">
           <div>
-            <h2 id="builds-h" class="text-[26px] sm:text-[30px]">Hotové sestavy</h2>
-            <p class="mt-1 text-ink-2">Skládáme je každý den znovu z aktuálních cen. Klikni a uprav si je.</p>
+            <h2 id="builds-h" class="text-[26px] sm:text-[30px]">Sestavy, které dnes vycházejí</h2>
+            <p class="mt-1 text-ink-2">Každé ráno je skládáme znovu z aktuálních cen. Vezmi jednu za základ a přizpůsob si ji.</p>
           </div>
           <a class="link hidden text-[15px] sm:inline" href="/sestavy/">Všechny sestavy</a>
         </div>
@@ -204,7 +227,7 @@ const jsonld = [
     drops.length > 0 && (
       <section class="wrap mt-12" aria-labelledby="drops-h">
 <div>
-        <h2 id="drops-h" class="text-[26px] sm:text-[30px]">Zlevnilo od minulé aktualizace</h2>
+        <h2 id="drops-h" class="text-[26px] sm:text-[30px]">Od včera levnější</h2>
         <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {drops.map((d) => (
             <li class="card relative flex items-center gap-3 p-3">
@@ -230,7 +253,7 @@ const jsonld = [
 
   <section class="wrap mt-12" aria-labelledby="shops-h">
 <div>
-    <h2 id="shops-h" class="text-[26px] sm:text-[30px]">Zapojené obchody</h2>
+    <h2 id="shops-h" class="text-[26px] sm:text-[30px]">Kde nakupuješ</h2>
     <ul class="mt-4 flex flex-wrap gap-3">
       {
         MERCHANTS.map((m) => (
@@ -250,7 +273,7 @@ const jsonld = [
       <section class="wrap mt-12" aria-labelledby="art-h">
 <div>
         <div class="flex items-end justify-between gap-3">
-          <h2 id="art-h" class="text-[26px] sm:text-[30px]">Poradna</h2>
+          <h2 id="art-h" class="text-[26px] sm:text-[30px]">Než nakoupíš, <span class="hl">přečti si</span></h2>
           <a class="link text-[15px]" href="/poradna/">
             Všechny články
           </a>

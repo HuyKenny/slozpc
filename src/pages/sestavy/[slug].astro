@@ -32,7 +32,7 @@ const jsonld = [
 ];
 ---
 
-<Base title={`${preset.name} – sestava za ${formatCzk(result.total)}`} description={clip(`${preset.lead} Aktuální sestava za ${formatCzk(result.total)} s kontrolou kompatibility a vysvětlením výběru každé komponenty.`)} jsonld={jsonld}>
+<Base title={`${preset.name}: sestava za ${formatCzk(result.total)}${preset.req.purpose === 'gaming' ? ' s FPS' : ''}`} description={clip(`${preset.lead} Aktuální sestava za ${formatCzk(result.total)} s kontrolou kompatibility a vysvětlením výběru každé komponenty.`)} jsonld={jsonld}>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Doporučené sestavy', href: '/sestavy/' }, { name: preset.name, href: `/sestavy/${preset.slug}/` }]} />
     <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">

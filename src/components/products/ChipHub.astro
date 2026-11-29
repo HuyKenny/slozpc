@@ -34,7 +34,7 @@ const faq: [string, string][] = [];
 if (low) faq.push([`Kolik stojí ${short}?`, `Nejlevnější karta s čipem ${chip} stojí ${formatCzk(low.offers[0]!.price)} (${low.name})${high && high !== low ? `, nejdražší ${formatCzk(high.offers[0]!.price)}` : ''}. Ceny jsou z ${date ? czDate(date) : 'poslední aktualizace'} a mění se každý den.`]);
 if (vrams.length) faq.push([`Kolik paměti má ${short}?`, `Karty s čipem ${chip}, které porovnáváme, mají ${vrams.map((v) => `${v} GB`).join(' nebo ')} grafické paměti.`]);
 if (psu.length) faq.push([`Jaký zdroj potřebuje ${short}?`, `${vendor} pro kartu s čipem ${chip} uvádí doporučený zdroj ${range(psu, 'W')}${board.length ? ` při příkonu karty ${range(board, 'W')}` : ''}. Skutečnou potřebu celé sestavy spočítá náš konfigurátor.`]);
-if (lens.length) faq.push([`Vejde se ${short} do mé skříně?`, `Karty s tímto čipem jsou dlouhé ${range(lens, 'mm')} podle modelu. Porovnejte délku s maximální délkou grafiky, kterou uvádí výrobce skříně; konfigurátor to zkontroluje automaticky.`]);
+if (lens.length) faq.push([`Vejde se ${short} do mé skříně?`, `Karty s tímto čipem jsou dlouhé ${range(lens, 'mm')} podle modelu. Porovnej délku s maximální délkou grafiky, kterou uvádí výrobce skříně; konfigurátor to zkontroluje automaticky.`]);
 if (fps) faq.push([`Kolik FPS má ${short} ve hrách?`, `Podle testu ${fps.test.source} (${fps.test.settings}) karta s ${fps.gpu.vramGb} GB dosáhla například ${games.slice(0, 3).map((g) => `${g.name} ${g.fps[fps.resolutions[0]!] ?? '–'} FPS`).join(', ')} v rozlišení ${RES[fps.resolutions[0]!]}.`]);
 ---
 

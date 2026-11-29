@@ -6,9 +6,25 @@ import ShopLogo from '@/components/ui/ShopLogo.astro';
 import { MERCHANTS } from '@/lib/merchants';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/lib/icons';
+import { allFacets } from '@/lib/data';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+const CHIP_ORDER = ['GeForce RTX 5070', 'GeForce RTX 5060 Ti', 'GeForce RTX 5060', 'GeForce RTX 5080', 'GeForce RTX 5090', 'Radeon RX 9070 XT', 'Radeon RX 9060 XT', 'GeForce RTX 5070 Ti'];
+const chipLinks = allFacets()
+  .filter((f) => f.key === 'gpuChip' && f.index)
+  .sort((a, b) => (CHIP_ORDER.indexOf(a.value) + 99) % 99 - (CHIP_ORDER.indexOf(b.value) + 99) % 99)
+  .slice(0, 8)
+  .map((f) => ({ href: `/komponenty/graficke-karty/${f.slug}/`, label: f.value.replace(/^(GeForce|Radeon) /, '') }));
+const gamingLinks = [
+  { href: '/herni-pc/', label: 'Herní PC podle rozpočtu' },
+  ...presetResults()
+    .filter((x) => x.result.ok && x.preset.slug.startsWith('herni-pc-do-'))
+    .map((x) => ({ href: `/sestavy/${x.preset.slug}/`, label: x.preset.name })),
+].slice(0, 9);
 const year = new Date().getFullYear();
 const cols = [
   { title: 'Komponenty', links: CATEGORIES.filter((c) => c.core).slice(0, 9).map((c) => ({ href: `/komponenty/${c.slug}/`, label: c.name })) },
+  ...(chipLinks.length ? [{ title: 'Grafické karty', links: chipLinks }] : []),
+  { title: 'Herní PC', links: gamingLinks },
   {
     title: 'Nástroje',
     links: [
@@ -55,10 +71,10 @@ const cols = [
     <ul class="wrap grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
       {
         [
-          ['circle-check', 'Kontrola kompatibility', '20 pravidel, nic neodhadujeme', '/metodika-kompatibility/'],
-          ['store', `Ceny z českých obchodů`, 'Pořadí určuje cena, ne provize', '/metodika-cen/'],
-          ['refresh-cw', 'Aktualizace každý den', 'Ceny a dostupnost z feedů obchodů', '/aktualnost-cen/'],
-          ['wrench', 'Návod na složení', '12 kroků s obrázky', '/navod/jak-slozit-pc/'],
+          ['circle-check', 'Kontrola kompatibility', 'Žádné „ono se to tam vejde“', '/metodika-kompatibility/'],
+          ['store', `Ceny z českých obchodů`, 'Řadíme podle ceny, ne podle provize', '/metodika-cen/'],
+          ['refresh-cw', 'Aktualizace každý den', 'Ceny a dostupnost z obchodů každé ráno', '/aktualnost-cen/'],
+          ['wrench', 'Návod na složení', '12 kroků, žádný šroubek navíc', '/navod/jak-slozit-pc/'],
         ].map(([ic, t, d, href]) => (
           <li>
             <a href={href} class="flex items-center gap-3 no-underline">
@@ -75,7 +91,7 @@ const cols = [
       <span class="mr-2 text-[13.5px] font-bold text-white">Porovnáváme nabídky obchodů</span>
       {MERCHANTS.map((m) => <ShopLogo id={m.id} />)}
     </div>
-    <div class="wrap grid gap-10 py-10 md:grid-cols-[1.2fr_repeat(4,1fr)]">
+    <div class="wrap grid gap-8 py-10 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.2fr_repeat(6,1fr)]">
       <div>
         <span class="inline-block rounded-full border-2 border-[#000] bg-[#f7f6f1] px-4 py-2 shadow-[3px_3px_0_var(--sun)] [--bg:#f7f6f1] [--ink:#14181f] [--brand:#0e8a5f]"><Logo /></span>
         <p class="mt-3 max-w-[30ch] text-[14px]">{SITE.claim}</p>

@@ -1,5 +1,5 @@
 ---
-title: "SSD disk: NVMe, nebo SATA? A kolik TB potřebujete"
+title: "SSD disk: NVMe, nebo SATA? A kolik TB potřebuješ"
 description: "Rozdíl mezi SSD NVMe a SATA, co znamená PCIe 4.0 a 5.0, formát M.2 2280 a jak velký disk vybrat pro systém, hry a práci."
 published: "2026-11-29"
 updated: "2026-11-29"
@@ -46,10 +46,10 @@ Proti klasickému pevnému disku (HDD) je obrovský skok jakékoli SSD. Mezi SAT
 
 Moderní hry často zabírají desítky GB, proto se u herního PC vyplatí 1–2 TB.
 
-## Před nákupem ověřte
+## Před nákupem ověř
 
 1. Má deska volný slot M.2 a podporuje NVMe (případně jakou generaci PCIe)?
 2. Podporuje slot délku disku (2280, některé desky i 22110)?
 3. Neobsadí slot M.2 některé porty SATA?
 
-Rozhraní a formát disků najdete v parametrech v kategorii [SSD disky](/komponenty/ssd-disky/).
+Rozhraní a formát disků najdeš v parametrech v kategorii [SSD disky](/komponenty/ssd-disky/).

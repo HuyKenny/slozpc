@@ -49,7 +49,7 @@ test('expert configurator: build survives reload and opens from a share link', a
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem('slozpc:builds:v1')!).builds && Object.values(JSON.parse(localStorage.getItem('slozpc:builds:v1')!).builds as Record<string, { items: Array<{ id: string }> }>)[0]!.items[0]!.id);
   const fresh = await context.newPage();
   await fresh.goto(`/konfigurator/?b=cpu.${id}`);
-  await expect(fresh.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
+  await expect(fresh.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
   await expect(fresh.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
 });
 
@@ -115,7 +115,7 @@ test('guide: purpose + budget → proposal → steps → summary', async ({ page
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
   await expect(page.getByText('Proč tenhle:')).toBeVisible();
   for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /Další krok|Souhrn/ }).last().click();
-  await expect(page.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('link', { name: /Návod na složení/ })).toBeVisible();
   await page.getByRole('link', { name: 'Upravit v tabulce (expert)' }).click();
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
@@ -141,7 +141,7 @@ test('guide summary: measured FPS with source, build-vs-buy card, "Poskládat zn
   await page.getByRole('button', { name: '30 tis.' }).click();
   await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
   await page.getByRole('button', { name: 'Souhrn', exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Vaše sestava' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Naměřená FPS s kartou/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ComputerBase' })).toHaveAttribute('href', /computerbase\.de/);
   await expect(page.getByText('Složit, nebo koupit hotový?')).toBeVisible();

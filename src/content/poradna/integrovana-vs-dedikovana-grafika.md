@@ -1,6 +1,6 @@
 ---
-title: "Integrovaná, nebo dedikovaná grafika: co potřebujete?"
-description: "Rozdíl mezi grafikou v procesoru a samostatnou grafickou kartou: na co integrovaná grafika stačí, kdy potřebujete kartu a které procesory grafiku nemají."
+title: "Integrovaná, nebo dedikovaná grafika: co potřebuješ?"
+description: "Rozdíl mezi grafikou v procesoru a samostatnou grafickou kartou: na co integrovaná grafika stačí, kdy potřebuješ kartu a které procesory grafiku nemají."
 published: "2026-11-29"
 updated: "2026-11-29"
 image:
@@ -24,16 +24,16 @@ Obraz na monitor může vykreslovat grafika **integrovaná v procesoru**, nebo *
 
 ## Integrovaná grafika
 
-- Je součástí procesoru, nic dalšího nekupujete a spotřeba je nízká.
+- Je součástí procesoru, nic dalšího nekupuješ a spotřeba je nízká.
 - Nemá vlastní paměť a používá část operační paměti RAM. Proto se u ní vyplatí dva moduly paměti (dvoukanálový režim).
 - **Stačí na** kancelář, prohlížeč, studium, videohovory i přehrávání videa ve 4K.
 - Výkonnější integrované grafiky (například v procesorech AMD Ryzen 8000G) zvládnou i starší a méně náročné hry v nižších detailech.
-- Monitor se připojuje do výstupů na **základní desce**. Ověřte, že deska výstup (HDMI, DisplayPort) má.
+- Monitor se připojuje do výstupů na **základní desce**. Ověř, že deska výstup (HDMI, DisplayPort) má.
 
 ## Dedikovaná grafická karta
 
 - Má vlastní grafický čip a vlastní paměť (dnes 8–16 GB i více), výrazně vyšší výkon.
-- **Potřebujete ji** na moderní hry, střih videa s efekty, 3D, lokální AI modely nebo více monitorů s vysokým rozlišením.
+- **Potřebuješ ji** na moderní hry, střih videa s efekty, 3D, lokální AI modely nebo více monitorů s vysokým rozlišením.
 - Potřebuje místo ve skříni, napájení ze zdroje a zvyšuje spotřebu i cenu sestavy.
 - Monitor se připojuje do výstupů na **kartě**, ne na desce.
 

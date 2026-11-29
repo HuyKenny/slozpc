@@ -64,7 +64,7 @@ function motherboard(p: Product, s: Specs): string[] {
     sentence(`${p.name} je základní deska`, s.formFactor && `formátu ${s.formFactor}`, s.socket && `pro procesory s paticí ${s.socket}`, s.chipset && `s čipovou sadou ${s.chipset}`),
     s.memorySlots && s.memoryType ? sentence(`Má ${pl(s.memorySlots, 'slot', 'sloty', 'slotů')} pro paměti ${s.memoryType}${s.maxMemoryGb ? ` s kapacitou až ${n(s.maxMemoryGb)} GB` : ''}`) : '',
     s.m2Slots != null || s.sataPorts != null
-      ? sentence('Disky připojíte do', list([s.m2Slots != null ? pl(s.m2Slots, 'slotu M.2', 'slotů M.2', 'slotů M.2') : '', s.sataPorts != null ? pl(s.sataPorts, 'portu SATA', 'portů SATA', 'portů SATA') : ''].filter(Boolean)))
+      ? sentence('Disky připojíš do', list([s.m2Slots != null ? pl(s.m2Slots, 'slotu M.2', 'slotů M.2', 'slotů M.2') : '', s.sataPorts != null ? pl(s.sataPorts, 'portu SATA', 'portů SATA', 'portů SATA') : ''].filter(Boolean)))
       : '',
     s.wifi === true ? sentence('Wi-Fi je přímo na desce') : s.wifi === false ? sentence('Wi-Fi na desce není: připojení kabelem, nebo přes přídavnou kartu') : '',
     s.cpuGenerations?.length ? sentence(`Podporované generace procesorů: ${list(s.cpuGenerations.slice(0, 6).map((g) => g.replace(/\s*-\s*/, ' ')))}`) : '',
@@ -81,7 +81,7 @@ function ram(p: Product, s: Specs): string[] {
       s.ramSpeedMts && `s rychlostí ${n(s.ramSpeedMts)} MT/s`,
       s.ramCl && `a časováním CL${s.ramCl}`,
     ),
-    s.ramProfiles?.length ? sentence(`Podporuje profily ${list(s.ramProfiles)}: uvedenou rychlost zapnete jedním přepínačem v BIOSu`) : '',
+    s.ramProfiles?.length ? sentence(`Podporuje profily ${list(s.ramProfiles)}: uvedenou rychlost zapneš jedním přepínačem v BIOSu`) : '',
     s.ramFormat === 'SO-DIMM' ? sentence('Moduly SO-DIMM jsou pro notebooky a mini PC, do běžné základní desky stolního počítače nepasují') : '',
     s.memoryType ? sentence(`Hodí se do základních desek s pamětí ${s.memoryType}, paměti DDR4 a DDR5 nejsou vzájemně zaměnitelné`) : '',
   ];
@@ -101,7 +101,7 @@ function psu(p: Product, s: Specs): string[] {
   return [
     sentence(`${p.name} je počítačový zdroj`, s.psuW && `o výkonu ${n(s.psuW)} W`, s.psuFormat && `ve formátu ${s.psuFormat}`),
     s.psuEfficiency ? sentence(`Certifikace účinnosti: ${s.psuEfficiency}`) : '',
-    s.psuModular ? sentence(/^ne$/i.test(s.psuModular) ? 'Kabely jsou pevně připojené (nemodulární zdroj)' : /částečně|semi/i.test(s.psuModular) ? 'Kabeláž je částečně modulární' : /plně|full/i.test(s.psuModular) ? 'Kabeláž je plně modulární: připojíte jen kabely, které potřebujete' : `Kabeláž: ${s.psuModular}`) : '',
+    s.psuModular ? sentence(/^ne$/i.test(s.psuModular) ? 'Kabely jsou pevně připojené (nemodulární zdroj)' : /částečně|semi/i.test(s.psuModular) ? 'Kabeláž je částečně modulární' : /plně|full/i.test(s.psuModular) ? 'Kabeláž je plně modulární: připojíš jen kabely, které potřebuješ' : `Kabeláž: ${s.psuModular}`) : '',
     s.psu16pin ? sentence(`Má ${pl(s.psu16pin, 'konektor', 'konektory', 'konektorů')} 12V-2x6 / 12VHPWR (16 pin) pro nové grafické karty`) : '',
     s.psu8pin ? sentence(`Pro grafiku nabízí ${pl(s.psu8pin, 'konektor', 'konektory', 'konektorů')} PCIe 8 pin`) : '',
     s.psuLengthMm ? sentence(`Délka zdroje je ${n(s.psuLengthMm)} mm`) : '',
@@ -125,7 +125,7 @@ function cooler(p: Product, s: Specs): string[] {
     sentence(`${p.name} je ${aio ? 'vodní chlazení procesoru (AIO)' : 'vzduchový chladič procesoru'}`, aio && s.radiatorMm && `s radiátorem ${n(s.radiatorMm)} mm`, !aio && s.coolerHeightMm && `vysoký ${n(s.coolerHeightMm)} mm`),
     s.coolerTdpW ? sentence(`Uváděný chladicí výkon je až ${n(s.coolerTdpW)} W TDP`) : '',
     s.coolerSockets?.length ? sentence(`Podporované patice: ${list(s.coolerSockets.slice(0, 10))}`) : '',
-    !aio && s.coolerHeightMm ? sentence('Před nákupem ověřte, že skříň pojme chladič této výšky (konfigurátor to zkontroluje)') : '',
+    !aio && s.coolerHeightMm ? sentence('Před nákupem ověř, že skříň pojme chladič této výšky (konfigurátor to zkontroluje)') : '',
   ];
 }
 

@@ -20,11 +20,11 @@ sources:
 related: [ddr4-vs-ddr5, jak-vybrat-zdroj, kolik-ram-potrebuji]
 ---
 
-Počítač se skládá z dílů, které na sebe navazují. Nejvíc práce ušetříte, když postupujete od procesoru a desky, protože ty určují, jaké paměti, chladiče a skříně můžete použít. V [konfigurátoru](/konfigurator/) můžete začít libovolnou komponentou — kontrola kompatibility běží průběžně.
+Počítač se skládá z dílů, které na sebe navazují. Nejvíc práce ušetříš, když postupuješ od procesoru a desky, protože ty určují, jaké paměti, chladiče a skříně můžeš použít. V [konfigurátoru](/konfigurator/) můžeš začít libovolnou komponentou — kontrola kompatibility běží průběžně.
 
 ## 1. Procesor a patice
 
-Každý procesor má **patici** (socket): AMD Ryzen 7000/8000/9000 používají AM5, starší Ryzen 3000/5000 AM4, Intel Core 12.–14. generace LGA1700 a Intel Core Ultra 200S LGA1851. Procesor jde jen do desky se stejnou paticí. U procesoru zkontrolujte také, jestli má **integrovanou grafiku** (bez ní potřebujete grafickou kartu) a jestli je v balení **chladič**.
+Každý procesor má **patici** (socket): AMD Ryzen 7000/8000/9000 používají AM5, starší Ryzen 3000/5000 AM4, Intel Core 12.–14. generace LGA1700 a Intel Core Ultra 200S LGA1851. Procesor jde jen do desky se stejnou paticí. U procesoru zkontroluj také, jestli má **integrovanou grafiku** (bez ní potřebuješ grafickou kartu) a jestli je v balení **chladič**.
 
 ## 2. Základní deska
 
@@ -34,11 +34,11 @@ Formát desky (ATX, Micro-ATX, Mini-ITX) rozhoduje o tom, do jaké skříně se 
 
 ## 3. Operační paměť
 
-Deska podporuje buď DDR4, nebo DDR5 — moduly nejsou zaměnitelné (podrobně v článku [DDR4 vs. DDR5](/poradna/ddr4-vs-ddr5/)). Pro stolní počítač kupujte moduly **DIMM**, ne notebookové SO-DIMM. Dva stejné moduly využijí dvoukanálový režim.
+Deska podporuje buď DDR4, nebo DDR5 — moduly nejsou zaměnitelné (podrobně v článku [DDR4 vs. DDR5](/poradna/ddr4-vs-ddr5/)). Pro stolní počítač kupuj moduly **DIMM**, ne notebookové SO-DIMM. Dva stejné moduly využijí dvoukanálový režim.
 
 ## 4. Grafická karta
 
-U karty sledujte **délku** (musí se vejít do skříně), **šířku ve slotech** a **napájecí konektory** — novější karty používají 16pinový konektor 12V-2x6. Výrobce čipu uvádí doporučený výkon zdroje, například pro GeForce RTX 5070 je to 650 W.
+U karty sleduj **délku** (musí se vejít do skříně), **šířku ve slotech** a **napájecí konektory** — novější karty používají 16pinový konektor 12V-2x6. Výrobce čipu uvádí doporučený výkon zdroje, například pro GeForce RTX 5070 je to 650 W.
 
 ## 5. Napájecí zdroj
 
@@ -46,7 +46,7 @@ Zdroj musí mít dostatečný výkon s rezervou a správné konektory pro grafic
 
 ## 6. Skříň
 
-Ve specifikacích skříně najdete podporované formáty desek, **maximální délku grafické karty**, **maximální výšku chladiče** procesoru, maximální délku zdroje a podporované radiátory vodního chlazení. Všechny tyto hodnoty porovnává náš konfigurátor.
+Ve specifikacích skříně najdeš podporované formáty desek, **maximální délku grafické karty**, **maximální výšku chladiče** procesoru, maximální délku zdroje a podporované radiátory vodního chlazení. Všechny tyto hodnoty porovnává náš konfigurátor.
 
 ## 7. Chlazení procesoru
 
@@ -58,4 +58,4 @@ Disky M.2 NVMe se zasouvají přímo do desky — počet slotů M.2 je omezený.
 
 ## Co konfigurátor kontroluje a co ne
 
-Kontrolujeme pevnými pravidly hodnoty z parametrů, které uvádějí obchody (přehled v [metodice](/metodika-kompatibility/)). Pokud údaj chybí, výsledek označíme jako „Nelze ověřit“ — nikdy ho nepovažujeme za kompatibilní. Detaily jako přesné umístění konektorů nebo kolize chladiče s vysokými paměťmi z dat obvykle zjistit nejde; ověřte je v manuálu výrobce.
+Kontrolujeme pevnými pravidly hodnoty z parametrů, které uvádějí obchody (přehled v [metodice](/metodika-kompatibility/)). Pokud údaj chybí, výsledek označíme jako „Nelze ověřit“ — nikdy ho nepovažujeme za kompatibilní. Detaily jako přesné umístění konektorů nebo kolize chladiče s vysokými paměťmi z dat obvykle zjistit nejde; ověř je v manuálu výrobce.

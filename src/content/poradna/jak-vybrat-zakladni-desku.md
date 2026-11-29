@@ -22,7 +22,7 @@ sources:
 related: [jak-vybrat-procesor, ddr4-vs-ddr5, ssd-nvme-nebo-sata]
 ---
 
-Základní deska propojuje všechny díly. Určuje, jaký procesor a paměti použijete, kolik disků připojíte a do jaké skříně se počítač vejde.
+Základní deska propojuje všechny díly. Určuje, jaký procesor a paměti použiješ, kolik disků připojíš a do jaké skříně se počítač vejde.
 
 ## Patice musí sedět s procesorem
 
@@ -36,7 +36,7 @@ Deska a procesor musí mít **stejnou patici** (AM4, AM5, LGA1700, LGA1851). Pat
 - **Intel LGA1851:** H810, B860, Z890. Přetaktovat procesor s písmenem K jde jen na čipsetu řady Z.
 - **Intel LGA1700:** H610, B660/B760, Z690/Z790.
 
-Pro běžnou herní sestavu stačí střední třída (B). Dražší čipset má smysl, když potřebujete víc disků M.2, rychlejší USB nebo přetaktování.
+Pro běžnou herní sestavu stačí střední třída (B). Dražší čipset má smysl, když potřebuješ víc disků M.2, rychlejší USB nebo přetaktování.
 
 ## Formát a skříň
 
@@ -52,11 +52,11 @@ Skříň musí formát desky podporovat. Do skříně pro ATX se vejdou i menš�
 
 - **Sloty M.2** pro rychlé NVMe disky (dnes běžně 2–4). Některé desky při obsazení určitého slotu M.2 vypnou část portů SATA; uvádí to manuál.
 - **Porty SATA** pro 2,5" a 3,5" disky.
-- **Wi-Fi a Bluetooth**: deska je buď má (často označení WIFI v názvu), nebo je doplníte kartou.
+- **Wi-Fi a Bluetooth**: deska je buď má (často označení WIFI v názvu), nebo je doplníš kartou.
 - Zadní konektory: počet USB, USB-C, výstupy pro integrovanou grafiku procesoru.
 
 ## BIOS
 
-Nové procesory mohou na starší desce vyžadovat aktualizaci BIOSu. Ověřte v seznamu podporovaných procesorů na webu výrobce desky, od které verze BIOSu je procesor podporovaný.
+Nové procesory mohou na starší desce vyžadovat aktualizaci BIOSu. Ověř v seznamu podporovaných procesorů na webu výrobce desky, od které verze BIOSu je procesor podporovaný.
 
 Kompatibilitu desky s procesorem, pamětmi a skříní ověří [konfigurátor](/konfigurator/).

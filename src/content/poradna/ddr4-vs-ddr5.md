@@ -24,7 +24,7 @@ DDR4 a DDR5 jsou dvě generace operačních pamětí definované standardy organ
 
 ## Fyzicky nepasují
 
-Moduly DDR4 i DDR5 pro stolní počítače mají 288 kontaktů, ale zářez v liště je na jiném místě. Paměť DDR5 proto do slotu pro DDR4 nezasunete a naopak. Typ pamětí určuje základní deska — v parametrech desky hledejte „Typ paměti“.
+Moduly DDR4 i DDR5 pro stolní počítače mají 288 kontaktů, ale zářez v liště je na jiném místě. Paměť DDR5 proto do slotu pro DDR4 nezasuneš a naopak. Typ pamětí určuje základní deska — v parametrech desky hledej „Typ paměti“.
 
 ## Které platformy podporují který typ
 
@@ -46,8 +46,8 @@ U platformy LGA1700 rozhoduje konkrétní deska: existují desky pro DDR4 i pro 
 
 ## XMP a EXPO
 
-Paměti se po instalaci spouštějí na základní rychlosti podle JEDEC. Vyšší deklarovanou rychlost zapnete v BIOSu profilem: **XMP** (Intel) nebo **EXPO** (AMD). Mnoho modulů nese oba profily. U desek AMD bývá podporováno i načtení profilu XMP, záleží však na výrobci desky.
+Paměti se po instalaci spouštějí na základní rychlosti podle JEDEC. Vyšší deklarovanou rychlost zapneš v BIOSu profilem: **XMP** (Intel) nebo **EXPO** (AMD). Mnoho modulů nese oba profily. U desek AMD bývá podporováno i načtení profilu XMP, záleží však na výrobci desky.
 
 ## Kolik modulů
 
-Dva moduly využijí dvoukanálový režim. U DDR5 výrobci desek pro osazení čtyř modulů obvykle uvádějí nižší dosažitelnou frekvenci než pro dva — proto náš konfigurátor u čtyř modulů DDR5 zobrazí upozornění. Kolik kapacity potřebujete, řeší článek [Kolik RAM potřebuji](/poradna/kolik-ram-potrebuji/).
+Dva moduly využijí dvoukanálový režim. U DDR5 výrobci desek pro osazení čtyř modulů obvykle uvádějí nižší dosažitelnou frekvenci než pro dva — proto náš konfigurátor u čtyř modulů DDR5 zobrazí upozornění. Kolik kapacity potřebuješ, řeší článek [Kolik RAM potřebuji](/poradna/kolik-ram-potrebuji/).
