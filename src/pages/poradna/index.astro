@@ -1,27 +1,85 @@
 ---
 import { asset } from '@/lib/asset';
-import Page from '@/layouts/Page.astro';
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { getCollection } from 'astro:content';
-import { czDate } from '@/lib/site';
-const items = (await getCollection('poradna')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'cs'));
+import { SITE, czDate } from '@/lib/site';
+
+const all = (await getCollection('poradna')).sort((a, b) => b.data.updated.localeCompare(a.data.updated) || a.data.title.localeCompare(b.data.title, 'cs'));
+const TOPICS: { id: string; label: string; test: RegExp }[] = [
+  { id: 'grafiky', label: 'Grafiky', test: /grafick|grafika/ },
+  { id: 'procesory', label: 'Procesory a chlazení', test: /procesor|pasta|chlazen/ },
+  { id: 'pameti', label: 'Paměti', test: /ram|ddr/ },
+  { id: 'disky-desky', label: 'Desky a disky', test: /desk|ssd/ },
+  { id: 'stavba', label: 'Stavba a nákup', test: /sestavit|slozit|skrin|zdroj/ },
+];
+const topicOf = (id: string) => TOPICS.find((t) => t.test.test(id))?.id ?? 'stavba';
+const [lead, ...rest] = all;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Poradna SložPC',
+    url: `${SITE.url}/poradna/`,
+    hasPart: all.map((a) => ({ '@type': 'Article', headline: a.data.title, url: `${SITE.url}/poradna/${a.id}/` })),
+  },
+];
 ---
 
-<Page title="Poradna – jak vybrat komponenty do PC" h1="Poradna" description="Články o výběru a kompatibilitě komponent: patice, paměti DDR4 a DDR5, zdroje, kapacita RAM. Se zdroji a datem aktualizace.">
-  <p>Krátké praktické články k výběru komponent. Každý uvádí zdroje a datum poslední aktualizace.</p>
-  <ul class="!list-none !pl-0 grid gap-3 sm:grid-cols-2">
-    {
-      items.map((a) => (
-        <li class="card card-hover !m-0 overflow-hidden p-0">
-          <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt="" width="640" height="360" loading="lazy" decoding="async" class="!m-0 aspect-[16/9] w-full border-b-2 border-frame object-cover" />
-          <div class="p-4">
-          <a class="!no-underline font-display text-[18px] font-extrabold !text-ink hover:!underline" href={`/poradna/${a.id}/`}>
-            {a.data.title}
+<Base title="Poradna: jak vybrat komponenty a složit PC" description="Jak vybrat grafiku, procesor, desku, paměti, SSD, skříň i zdroj a jak počítač složit. Krátce, srozumitelně a se zdroji od výrobců." jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Poradna', href: '/poradna/' }]} />
+    <div class="mx-auto mt-3 max-w-[1140px]">
+      <header class="panel p-5 sm:p-8">
+        <p class="eyebrow">Poradna</p>
+        <h1 class="mt-1 text-[30px] leading-[1.1] sm:text-[42px]">Než koupíš díly, <span class="hl">přečti si tohle</span></h1>
+        <p class="mt-3 max-w-[64ch] text-[16px] text-ink-2">Krátké návody bez marketingové vaty: jak vybrat grafiku, procesor nebo zdroj, na co si dát pozor a jak to celé poskládat. Každý článek má zdroje od výrobců a datum poslední kontroly.</p>
+        <nav class="mt-4 flex flex-wrap gap-2" aria-label="Témata">
+          {TOPICS.filter((t) => all.some((a) => topicOf(a.id) === t.id)).map((t) => <a class="chip" href={`#${t.id}`}>{t.label}</a>)}
+        </nav>
+      </header>
+
+      {
+        lead && (
+          <a href={`/poradna/${lead.id}/`} class="card card-hover mt-5 grid overflow-hidden no-underline md:grid-cols-[1.2fr_1fr]">
+            <img src={asset(lead.data.image.src)} alt="" width="1200" height="675" class="aspect-[16/9] h-full w-full border-b-2 border-frame object-cover md:border-b-0 md:border-r-2" />
+            <span class="flex flex-col justify-center p-5 sm:p-7">
+              <span class="eyebrow">Nejnovější</span>
+              <span class="font-display mt-1 text-[24px] font-extrabold leading-tight sm:text-[28px]">{lead.data.title}</span>
+              <span class="mt-2 text-[15px] text-ink-2">{lead.data.description}</span>
+              <span class="mt-3 inline-flex items-center gap-1 text-[14px] font-bold text-accent-ink">Číst článek<Icon name="arrow-right" size={14} /></span>
+            </span>
           </a>
-          <p class="!mb-0 mt-1 text-[14px]">{a.data.description}</p>
-          <p class="!mb-0 mt-1 text-[12px] text-muted">Aktualizováno {czDate(a.data.updated)}</p>
-          </div>
-        </li>
-      ))
-    }
-  </ul>
-</Page>
+        )
+      }
+
+      {
+        TOPICS.map((t) => {
+          const items = rest.filter((a) => topicOf(a.id) === t.id);
+          return (
+            items.length > 0 && (
+              <section id={t.id} class="mt-8 scroll-mt-40" aria-labelledby={`${t.id}-h`}>
+                <h2 id={`${t.id}-h`} class="text-[24px]">{t.label}</h2>
+                <ul class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((a) => (
+                    <li>
+                      <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
+                        <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+                        <span class="flex flex-1 flex-col p-4">
+                          <span class="font-display text-[18px] font-extrabold leading-snug">{a.data.title}</span>
+                          <span class="mt-1.5 line-clamp-3 text-[14px] text-ink-2">{a.data.description}</span>
+                          <span class="mt-auto pt-3 text-[12px] text-muted">Aktualizováno {czDate(a.data.updated)}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          );
+        })
+      }
+    </div>
+  </div>
+</Base>

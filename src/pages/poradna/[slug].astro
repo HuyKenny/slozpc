@@ -1,6 +1,7 @@
 ---
 import { asset } from '@/lib/asset';
 import Page from '@/layouts/Page.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { SITE, czDate } from '@/lib/site';
 
@@ -9,8 +10,12 @@ export async function getStaticPaths() {
   return all.map((a) => ({ params: { slug: a.id }, props: { a, all } }));
 }
 const { a, all } = Astro.props as { a: CollectionEntry<'poradna'>; all: CollectionEntry<'poradna'>[] };
-const { Content } = await render(a);
+const { Content, headings } = await render(a);
+const toc = headings.filter((h) => h.depth === 2);
 const related = all.filter((x) => a.data.related.includes(x.id));
+const more = [...related, ...all.filter((x) => x.id !== a.id && !a.data.related.includes(x.id)).sort((x, y) => y.data.updated.localeCompare(x.data.updated))].slice(0, 3);
+const words = (a.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(2, Math.round(words / 200));
 const jsonld = [
   {
     '@context': 'https://schema.org',
@@ -21,20 +26,23 @@ const jsonld = [
     dateModified: a.data.updated,
     inLanguage: 'cs',
     author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/icons/icon-512.png` } },
     mainEntityOfPage: new URL(`/poradna/${a.id}/`, SITE.url).href,
     image: new URL(a.data.image.src, SITE.url).href,
+    wordCount: words,
   },
 ];
 ---
 
-<Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} updated={czDate(a.data.updated)} jsonld={jsonld} ogImage={a.data.image.src} ogType="article">
-  <figure slot="hero" class="mt-5 max-w-[860px]">
-    <img src={asset(a.data.image.src)} srcset={`${asset(a.data.image.src.replace('-1200.', '-640.'))} 640w, ${asset(a.data.image.src)} 1200w`} sizes="(min-width: 900px) 860px, 100vw" alt={a.data.image.alt} width="1200" height="675" fetchpriority="high" class="aspect-[16/9] w-full rounded-lg border-2 border-frame object-cover" />
+<Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} jsonld={jsonld} ogImage={a.data.image.src} ogType="article">
+  <p slot="kicker" class="eyebrow mb-2">Poradna · {minutes} min čtení · aktualizováno {czDate(a.data.updated)}</p>
+  <figure slot="hero" class="mt-5">
+    <img src={asset(a.data.image.src)} srcset={`${asset(a.data.image.src.replace('-1200.', '-640.'))} 640w, ${asset(a.data.image.src)} 1200w`} sizes="(min-width: 900px) 720px, 100vw" alt={a.data.image.alt} width="1200" height="675" fetchpriority="high" class="aspect-[16/9] w-full rounded-lg border-2 border-frame object-cover" />
     <figcaption class="mt-1.5 text-[12px] text-muted">
       Foto: <a href={a.data.image.authorUrl} rel="noopener nofollow" target="_blank">{a.data.image.author}</a> / <a href={a.data.image.pageUrl} rel="noopener nofollow" target="_blank">{a.data.image.source}</a>
     </figcaption>
   </figure>
+  <p class="!text-[18px] !leading-relaxed text-ink">{a.data.description}</p>
   <Content />
   <h2>Zdroje</h2>
   <ul>
@@ -48,19 +56,62 @@ const jsonld = [
       ))
     }
   </ul>
-  {
-    related.length > 0 && (
-      <>
-        <h2>Související články</h2>
-        <ul>
-          {related.map((r) => (
-            <li>
-              <a href={`/poradna/${r.id}/`}>{r.data.title}</a>
-            </li>
-          ))}
-        </ul>
-      </>
-    )
-  }
-  <p class="text-[13px] text-muted">Našli jste chybu? <a href="/nahlasit-chybu/">Napište nám</a>.</p>
+  <p class="text-[13px] text-muted">Našel jsi chybu? <a href="/nahlasit-chybu/">Napiš nám</a>, opravíme ji.</p>
+
+  <section slot="after" class="mt-6" aria-labelledby="more-h">
+    <h2 id="more-h" class="text-[24px]">Čti dál</h2>
+    <ul class="mt-3 grid gap-3 sm:grid-cols-3">
+      {
+        more.map((r) => (
+          <li>
+            <a href={`/poradna/${r.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
+              <img src={asset(r.data.image.src.replace('-1200.', '-640.'))} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+              <span class="font-display p-4 text-[16px] font-extrabold leading-snug">{r.data.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Fragment slot="aside">
+    {
+      toc.length > 1 && (
+        <nav class="panel p-5" aria-label="Obsah článku">
+          <p class="eyebrow">V článku</p>
+          <ol class="mt-2 grid gap-1.5 text-[14px]">
+            {toc.map((h) => (
+              <li>
+                <a class="text-ink-2 no-underline hover:text-ink hover:underline" href={`#${h.slug}`}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <div class="card bg-accent-soft p-5">
+      <img src={asset('/images/purposes/gaming.webp')} alt="" width="64" height="64" class="h-14 w-14" loading="lazy" />
+      <p class="font-display mt-2 text-[19px] font-extrabold leading-tight">Teorii máš. Teď to poskládej.</p>
+      <p class="mt-1 text-[14px] text-ink-2">Konfigurátor pohlídá patici, paměti, rozměry i zdroj a ukáže ceny z obchodů.</p>
+      <a class="btn btn-primary mt-3 w-full" href="/konfigurator/"><Icon name="plus" size={16} />Sestavit PC</a>
+    </div>
+    {
+      related.length > 0 && (
+        <div class="panel p-5">
+          <p class="eyebrow">Souvisí</p>
+          <ul class="mt-2 grid gap-2 text-[14px]">
+            {related.map((r) => (
+              <li>
+                <a class="font-semibold text-ink no-underline hover:underline" href={`/poradna/${r.id}/`}>
+                  {r.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </Fragment>
 </Page>
