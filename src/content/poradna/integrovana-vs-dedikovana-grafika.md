@@ -27,6 +27,7 @@ Obraz na monitor může vykreslovat grafika **integrovaná v procesoru**, nebo *
 - Je součástí procesoru, nic dalšího nekupuješ a spotřeba je nízká.
 - Nemá vlastní paměť a používá část operační paměti RAM. Proto se u ní vyplatí dva moduly paměti (dvoukanálový režim).
 - **Stačí na** kancelář, prohlížeč, studium, videohovory i přehrávání videa ve 4K.
+- Stačí i na **hry v prohlížeči**. Když si chceš mezi prací dát partičku, [hry v prohlížeči na Pixuvu](https://pixuvo.com/cs/) se spustí bez stahování a kvůli závodům nebo logickým hrám kartu kupovat nemusíš.
 - Výkonnější integrované grafiky (například v procesorech AMD Ryzen 8000G) zvládnou i starší a méně náročné hry v nižších detailech.
 - Monitor se připojuje do výstupů na **základní desce**. Ověř, že deska výstup (HDMI, DisplayPort) má.
 
