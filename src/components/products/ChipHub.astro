@@ -70,13 +70,18 @@ if (fps) faq.push([`Kolik FPS má ${short} ve hrách?`, `Podle testu ${fps.test.
           <tbody>
             {games.map((g) => (
               <tr>
-                <th scope="row" class="!font-semibold">{g.name}</th>
+                <th scope="row" class="!font-semibold">{g.name}{g.note && <sup class="text-muted" title={g.note}> *</sup>}</th>
                 {fps.resolutions.map((i) => <td class="num text-right">{g.fps[i] ?? '–'}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {games.some((g) => g.note) && (
+        <ul class="mt-2 grid gap-0.5 text-[12.5px] text-muted">
+          {games.filter((g) => g.note).map((g) => <li>* {g.name}: {g.note}</li>)}
+        </ul>
+      )}
     </section>
   )
 }

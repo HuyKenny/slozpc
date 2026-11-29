@@ -438,6 +438,9 @@
      73.6,
      36.2
     ]
+   },
+   "notes": {
+    "indiana-jones-great-circle": "ve 4K test naměřil 1 FPS: s 12 GB grafické paměti hra v tomto nastavení prakticky neběží"
    }
   },
   {
@@ -852,7 +855,8 @@
     ]
    },
    "notes": {
-    "doom-the-dark-ages": "FSR 3.1 (starší upscaling, horší obraz)"
+    "doom-the-dark-ages": "FSR 3.1 (starší upscaling, horší obraz)",
+    "indiana-jones-great-circle": "ve 4K test naměřil 1 FPS: s 12 GB grafické paměti hra v tomto nastavení prakticky neběží"
    }
   },
   {
