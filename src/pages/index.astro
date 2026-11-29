@@ -129,24 +129,6 @@ const jsonld = [
     </ul>
   </section>
 
-  {
-    popular.length > 0 && (
-      <section class="wrap mt-10" aria-labelledby="pop-h">
-        <h2 id="pop-h" class="text-[22px] sm:text-[24px]">Oblíbené výběry</h2>
-        <ul class="mt-3 flex flex-wrap gap-2">
-          {popular.map((x) => (
-            <li>
-              <a class="chip !bg-bg !py-1.5" href={x.href}>
-                <strong>{x.label}</strong>
-                {Number.isFinite(x.low) && <span class="text-muted">od {formatCzk(x.low)}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
   <section class="wrap mt-12" aria-labelledby="cats-h">
     <div>
       <div class="flex items-end justify-between gap-3">
@@ -236,7 +218,6 @@ const jsonld = [
     )
   }
 
-
   {
     drops.length > 0 && (
       <section class="wrap mt-12" aria-labelledby="drops-h">
@@ -262,7 +243,6 @@ const jsonld = [
 </section>
     )
   }
-
 
 
   <section class="wrap mt-12" aria-labelledby="shops-h">
@@ -305,6 +285,24 @@ const jsonld = [
         </ul>
       </div>
 </section>
+    )
+  }
+
+  {
+    popular.length > 0 && (
+      <section class="wrap mt-12" aria-labelledby="pop-h">
+        <h2 id="pop-h" class="text-[22px] sm:text-[24px]">Oblíbené výběry</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {popular.map((x) => (
+            <li>
+              <a class="chip !bg-bg !py-1.5" href={x.href}>
+                <strong>{x.label}</strong>
+                {Number.isFinite(x.low) && <span class="text-muted">od {formatCzk(x.low)}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
 </Base>
