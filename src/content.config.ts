@@ -12,6 +12,15 @@ const poradna = defineCollection({
     updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     sources: z.array(z.object({ title: z.string(), url: z.url() })).min(1),
     related: z.array(z.string()).default([]),
+    /** Featured photo (required, Kenny 15. 11. 2026): scripts/generation/article-photos.py, 16:9, -640 and -1200 webp. */
+    image: z.object({
+      src: z.string().regex(/^\/images\/poradna\/[a-z0-9-]+-1200\.webp$/),
+      alt: z.string().min(5),
+      author: z.string(),
+      authorUrl: z.url(),
+      source: z.enum(['Pexels', 'Pixabay']),
+      pageUrl: z.url(),
+    }),
   }),
 });
 

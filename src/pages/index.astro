@@ -9,6 +9,7 @@ import { formatCzk } from '@/lib/pricing';
 import { MERCHANTS } from '@/lib/merchants';
 import { imgAt } from '@/lib/catalog/images';
 import ProductTile from '@/components/products/ProductTile.astro';
+import BuildCollage from '@/components/builds/BuildCollage.astro';
 import { perShop, spread } from '@/lib/catalog/priceFacts';
 import { CAT } from '@/lib/catalog/categories';
 import { PURPOSE_INFO } from '@/lib/guide/steps';
@@ -182,7 +183,7 @@ const jsonld = [
           {presets.slice(0, 8).map(({ preset, result }) => (
             <li>
               <a href={`/sestavy/${preset.slug}/`} class="card card-hover flex h-full flex-col p-4 no-underline">
-                <img src={`/images/purposes/${presetImg(preset.slug)}.webp`} alt="" width="72" height="72" loading="lazy" class="wiggle h-16 w-16" />
+                <BuildCollage picks={result.picks} fallback={presetImg(preset.slug)} />
                 <span class="font-display mt-3 text-[19px] font-extrabold">{preset.name}</span>
                 <span class="mt-1 line-clamp-2 text-[13.5px] text-muted">
                   {[result.picks.find((x) => x.slot === 'cpu')?.cand.n, result.picks.find((x) => x.slot === 'gpu')?.cand.sp.gpuChip].filter(Boolean).join(' · ')}
@@ -256,9 +257,10 @@ const jsonld = [
         <ul class="mt-6 grid gap-4 md:grid-cols-3">
           {articles.map((a) => (
             <li>
-              <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col p-5 no-underline">
-                <span class="font-display text-[19px] font-extrabold">{a.data.title}</span>
-                <span class="mt-2 text-[14px] text-muted">{a.data.description}</span>
+              <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
+                <img src={a.data.image.src.replace('-1200.', '-640.')} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+                <span class="font-display px-5 pt-4 text-[19px] font-extrabold">{a.data.title}</span>
+                <span class="mt-2 px-5 pb-5 text-[14px] text-muted">{a.data.description}</span>
               </a>
             </li>
           ))}

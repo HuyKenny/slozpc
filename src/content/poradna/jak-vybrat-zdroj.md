@@ -3,6 +3,13 @@ title: "Jak vybrat počítačový zdroj: výkon, konektory, účinnost"
 description: "Kolik wattů zdroj potřebuje, proč sledovat konektor 12V-2x6 pro grafiku a co říká certifikace 80 PLUS."
 published: "2026-11-28"
 updated: "2026-11-28"
+image:
+  src: /images/poradna/jak-vybrat-zdroj-1200.webp
+  alt: "Počítačový zdroj s ventilátorem na žlutém pozadí"
+  author: "Andrey Matveev"
+  authorUrl: https://www.pexels.com/@zeleboba
+  source: Pexels
+  pageUrl: https://www.pexels.com/photo/black-power-supply-unit-on-yellow-background-32710071/
 sources:
   - title: "CLEAResult – program certifikace 80 PLUS"
     url: https://www.clearesult.com/80plus/

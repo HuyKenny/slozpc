@@ -10,12 +10,15 @@ const items = (await getCollection('poradna')).sort((a, b) => a.data.title.local
   <ul class="!list-none !pl-0 grid gap-3 sm:grid-cols-2">
     {
       items.map((a) => (
-        <li class="card !m-0 p-4">
-          <a class="!no-underline font-medium !text-ink hover:!underline" href={`/poradna/${a.id}/`}>
+        <li class="card card-hover !m-0 overflow-hidden p-0">
+          <img src={a.data.image.src.replace('-1200.', '-640.')} alt="" width="640" height="360" loading="lazy" decoding="async" class="!m-0 aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+          <div class="p-4">
+          <a class="!no-underline font-display text-[18px] font-extrabold !text-ink hover:!underline" href={`/poradna/${a.id}/`}>
             {a.data.title}
           </a>
           <p class="!mb-0 mt-1 text-[14px]">{a.data.description}</p>
           <p class="!mb-0 mt-1 text-[12px] text-muted">Aktualizováno {czDate(a.data.updated)}</p>
+          </div>
         </li>
       ))
     }

@@ -3,6 +3,13 @@ title: "Kolik RAM potřebuji do počítače"
 description: "Doporučená kapacita operační paměti podle použití, proč kupovat dva moduly a na co si dát pozor u desky."
 published: "2026-11-28"
 updated: "2026-11-28"
+image:
+  src: /images/poradna/kolik-ram-potrebuji-1200.webp
+  alt: "Hromada modulů operační paměti"
+  author: "Konstantinos Kanavouras"
+  authorUrl: https://www.pexels.com/@konstantinos-kanavouras-183272527
+  source: Pexels
+  pageUrl: https://www.pexels.com/photo/stack-of-used-ram-modules-and-memory-chips-40933989/
 sources:
   - title: "Microsoft – systémové požadavky Windows 11"
     url: https://www.microsoft.com/en-us/windows/windows-11-specifications

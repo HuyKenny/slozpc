@@ -10,16 +10,19 @@ interface Props {
   updated?: string;
   noindex?: boolean;
   jsonld?: Record<string, unknown>[];
+  ogImage?: string;
+  ogType?: 'article' | 'website' | 'product';
 }
-const { title, description, h1, crumbs, updated, noindex, jsonld } = Astro.props;
+const { title, description, h1, crumbs, updated, noindex, jsonld, ogImage, ogType } = Astro.props;
 ---
 
-<Base title={title} description={description} noindex={noindex} jsonld={jsonld}>
+<Base title={title} description={description} noindex={noindex} jsonld={jsonld} ogImage={ogImage} ogType={ogType}>
   <div class="wrap pt-5">
     <Breadcrumbs items={crumbs ?? [{ name: h1 ?? title, href: Astro.url.pathname }]} />
     <article class="mt-4">
       <h1 class="text-[28px] font-semibold">{h1 ?? title}</h1>
       {updated && <p class="mt-1 text-[13px] text-muted">Aktualizováno {updated}</p>}
+      <slot name="hero" />
       <div class="prose-sp mt-6"><slot /></div>
     </article>
   </div>

@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
+import BuildCollage from '@/components/builds/BuildCollage.astro';
 import { formatCzk } from '@/lib/pricing';
 import { catalog } from '@/lib/data';
 import { czDate } from '@/lib/site';
@@ -20,7 +21,7 @@ const ok = presetResults().filter((x) => x.result.ok);
         ok.map(({ preset, result }) => (
           <li>
             <a href={`/sestavy/${preset.slug}/`} class="card card-hover flex h-full flex-col p-5 no-underline">
-              <img src={`/images/purposes/${preset.req.purpose === 'gaming' ? 'gaming' : preset.req.purpose === 'office' ? 'office' : preset.req.purpose === 'study' ? 'study' : preset.req.purpose === 'video' ? 'video' : preset.req.purpose === 'dev' ? 'dev' : '3d'}.webp`} alt="" width="64" height="64" loading="lazy" class="h-16 w-16" />
+              <BuildCollage picks={result.picks} fallback={['gaming', 'office', 'study', 'video', 'dev'].includes(preset.req.purpose) ? preset.req.purpose : '3d'} />
               <span class="mt-3 text-[17px] font-extrabold">{preset.name}</span>
               <span class="mt-1 text-[13px] text-muted">{preset.lead}</span>
               <span class="num mt-auto pt-3 text-[22px] font-extrabold">{formatCzk(result.total)}</span>

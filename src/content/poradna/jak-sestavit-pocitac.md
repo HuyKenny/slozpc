@@ -3,6 +3,13 @@ title: "Jak sestavit počítač: postup výběru a kontrola kompatibility"
 description: "V jakém pořadí vybírat komponenty, na co se dívat v parametrech a které kombinace do sebe nezapadnou."
 published: "2026-11-28"
 updated: "2026-11-28"
+image:
+  src: /images/poradna/jak-sestavit-pocitac-1200.webp
+  alt: "Ruka vkládá procesor do patice na základní desce"
+  author: "IT services EU"
+  authorUrl: https://www.pexels.com/@it-services-eu-9278798
+  source: Pexels
+  pageUrl: https://www.pexels.com/photo/a-person-touching-the-laptop-hardware-7596370/
 sources:
   - title: "AMD – procesory Ryzen pro stolní počítače"
     url: https://www.amd.com/en/products/processors/desktops/ryzen.html

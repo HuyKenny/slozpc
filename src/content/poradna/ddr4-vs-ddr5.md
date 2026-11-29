@@ -3,6 +3,13 @@ title: "DDR4 vs. DDR5: rozdíly a kompatibilita"
 description: "Proč nejde DDR5 zasunout do desky pro DDR4, které platformy podporují který typ a co znamenají profily XMP a EXPO."
 published: "2026-11-28"
 updated: "2026-11-28"
+image:
+  src: /images/poradna/ddr4-vs-ddr5-1200.webp
+  alt: "Dva moduly paměti DDR5 na žlutém pozadí"
+  author: "Andrey Matveev"
+  authorUrl: https://www.pexels.com/@zeleboba
+  source: Pexels
+  pageUrl: https://www.pexels.com/photo/t-force-delta-rgb-ddr5-ram-on-yellow-background-31993524/
 sources:
   - title: "JEDEC – standardy pamětí DDR4 (JESD79-4) a DDR5 (JESD79-5)"
     url: https://www.jedec.org/

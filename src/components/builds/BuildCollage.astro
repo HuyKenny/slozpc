@@ -1,0 +1,36 @@
+---
+// Picture of a build from the real product photos of its parts (case big, graphics card and processor/cooler on top),
+// so every preset card looks different (Kenny 29. 11. 2026: "not four identical pictures"). Falls back to the purpose
+// illustration when the parts have no photos. Photos are hotlinked shop images, like everywhere else on the site.
+import { productById } from '@/lib/data';
+import { imgAt } from '@/lib/catalog/images';
+
+interface Props {
+  picks: { slot: string; cand: { id: string } }[];
+  fallback: string; // purpose illustration key
+  size?: 'sm' | 'lg';
+}
+const { picks, fallback, size = 'sm' } = Astro.props;
+const img = (slot: string) => {
+  const id = picks.find((x) => x.slot === slot)?.cand.id;
+  const p = id ? productById(id) : undefined;
+  return p?.img ? imgAt(p.img, 300) : null;
+};
+const main = img('case');
+const sub = [img('gpu'), img('cooler') ?? img('cpu')].filter((x): x is string => !!x);
+const h = size === 'lg' ? 'h-48' : 'h-36';
+---
+
+<span class:list={['relative block overflow-hidden rounded-md border-2 border-frame bg-white', h]} aria-hidden="true">
+  {
+    main ? (
+      <>
+        <img src={main} alt="" width="300" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-y-2 left-2 h-[calc(100%-16px)] w-[55%] object-contain" />
+        {sub[0] && <img src={sub[0]} alt="" width="200" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute right-2 top-2 h-[52%] w-[46%] object-contain" />}
+        {sub[1] && <img src={sub[1]} alt="" width="200" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute bottom-2 right-3 h-[40%] w-[30%] object-contain" />}
+      </>
+    ) : (
+      <img src={`/images/purposes/${fallback}.webp`} alt="" width="120" height="120" loading="lazy" class="absolute inset-0 m-auto h-24 w-24" />
+    )
+  }
+</span>
