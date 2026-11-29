@@ -1,5 +1,6 @@
 // Free configurator: pick parts in any order from inline lists that hide incompatible parts; running summary on the side.
 // Shares the build with the guide and the expert table (buildStore). Runs entirely in the browser over static JSON.
+import { asset } from '@/lib/asset';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CAT, SLOT, type CategoryKey, type SlotKey } from '@/lib/catalog/categories';
 import { candidateStatus, worst, type Status } from '@/lib/compatibility';
@@ -22,7 +23,7 @@ const ALL_CATS: CategoryKey[] = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd
 const MAIN: SlotKey[] = GUIDE_STEPS.map((s) => s.slot);
 const ORDER: SlotKey[] = [...MAIN, ...EXTRA_SLOTS];
 const ICON: Partial<Record<SlotKey, string>> = Object.fromEntries(GUIDE_STEPS.map((s) => [s.slot, s.icon]));
-const iconOf = (s: SlotKey) => `/images/categories/${ICON[s] ?? SLOT[s].cats[0]}.webp`;
+const iconOf = (s: SlotKey) => asset(`/images/categories/${ICON[s] ?? SLOT[s].cats[0]}.webp`);
 const STEP = Object.fromEntries(GUIDE_STEPS.map((s) => [s.slot, s]));
 
 export default function FreeBuilder() {

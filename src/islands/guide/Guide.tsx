@@ -1,5 +1,6 @@
 // Build guide: purpose + budget → proposal → one part per step with "why", alternatives and a full compatible list → summary.
 // Shares the build with the expert configurator (buildStore). Runs entirely in the browser over static JSON.
+import { asset } from '@/lib/asset';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useStore } from '@nanostores/preact';
 import { CAT, SLOT, type CategoryKey, type SlotKey } from '@/lib/catalog/categories';
@@ -333,14 +334,14 @@ function StartScreen(p: StartProps) {
                   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                   if (next && next.getBoundingClientRect().top > window.innerHeight * 0.75) next.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
                 }}
-                class={`card relative flex flex-col items-center gap-1 p-3 text-center transition ${on ? 'purpose-on' : 'card-hover'}`}
+                class={`card relative flex flex-col items-center gap-1 p-3 text-center transition ${on ? 'purpose-on' : 'card-hover !bg-bg-2'}`}
               >
                 {on && (
                   <span class="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full border-2 border-frame bg-sun text-[#14181f]">
                     <I n="check" size={16} />
                   </span>
                 )}
-                <img src={`/images/purposes/${info.img}.webp`} alt="" width="96" height="96" class="h-20 w-20" loading="lazy" />
+                <img src={asset(`/images/purposes/${info.img}.webp`)} alt="" width="96" height="96" class="h-20 w-20" loading="lazy" />
                 <span class="font-bold">{info.label}</span>
                 <span class={`text-[12.5px] leading-snug ${on ? 'opacity-90' : 'text-muted'}`}>{info.text}</span>
               </button>
@@ -507,7 +508,7 @@ function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }:
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div class="min-w-0">
         <div class="flex items-center gap-4">
-          <img src={`/images/categories/${step.icon}.webp`} alt="" width="72" height="72" class="h-16 w-16 rounded-2xl bg-white p-1 shadow" />
+          <img src={asset(`/images/categories/${step.icon}.webp`)} alt="" width="72" height="72" class="h-16 w-16 rounded-2xl bg-bg-3 p-1" />
           <div>
             <p class="eyebrow">
               Krok {idx + 1} z {GUIDE_STEPS.length}
@@ -826,7 +827,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
           </div>
         )}
         <div class="card mt-4 flex flex-wrap items-center gap-4 bg-accent-soft p-5">
-          <img src="/images/categories/case.webp" alt="" width="72" height="72" class="h-16 w-16 rounded-2xl bg-white p-1" />
+          <img src={asset('/images/categories/case.webp')} alt="" width="72" height="72" class="h-16 w-16 rounded-2xl bg-bg-3 p-1" />
           <div class="min-w-0 flex-1">
             <p class="text-[17px] font-bold">Máte díly? Složte je podle návodu</p>
             <p class="text-[14px] text-ink-2">12 kroků od procesoru po instalaci systému, s tipy a nejčastějšími chybami.</p>

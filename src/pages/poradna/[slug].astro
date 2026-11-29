@@ -1,4 +1,5 @@
 ---
+import { asset } from '@/lib/asset';
 import Page from '@/layouts/Page.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { SITE, czDate } from '@/lib/site';
@@ -29,7 +30,7 @@ const jsonld = [
 
 <Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} updated={czDate(a.data.updated)} jsonld={jsonld} ogImage={a.data.image.src} ogType="article">
   <figure slot="hero" class="mt-5 max-w-[860px]">
-    <img src={a.data.image.src} srcset={`${a.data.image.src.replace('-1200.', '-640.')} 640w, ${a.data.image.src} 1200w`} sizes="(min-width: 900px) 860px, 100vw" alt={a.data.image.alt} width="1200" height="675" fetchpriority="high" class="aspect-[16/9] w-full rounded-lg border-2 border-frame object-cover" />
+    <img src={asset(a.data.image.src)} srcset={`${asset(a.data.image.src.replace('-1200.', '-640.'))} 640w, ${asset(a.data.image.src)} 1200w`} sizes="(min-width: 900px) 860px, 100vw" alt={a.data.image.alt} width="1200" height="675" fetchpriority="high" class="aspect-[16/9] w-full rounded-lg border-2 border-frame object-cover" />
     <figcaption class="mt-1.5 text-[12px] text-muted">
       Foto: <a href={a.data.image.authorUrl} rel="noopener nofollow" target="_blank">{a.data.image.author}</a> / <a href={a.data.image.pageUrl} rel="noopener nofollow" target="_blank">{a.data.image.source}</a>
     </figcaption>

@@ -1,4 +1,5 @@
 ---
+import { asset } from '@/lib/asset';
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
@@ -79,7 +80,7 @@ const jsonld = [
         </ul>
       </div>
       <div class="relative mx-auto hidden w-full max-w-[340px] lg:block">
-        <img src="/images/editorial/hero-720.webp" srcset="/images/editorial/hero-400.webp 400w, /images/editorial/hero-720.webp 720w" sizes="340px" alt="" width="720" height="562" fetchpriority="high" class="h-auto w-full" />
+        <img src={asset('/images/editorial/hero-720.webp')} srcset={`${asset('/images/editorial/hero-400.webp')} 400w, ${asset('/images/editorial/hero-720.webp')} 720w`} sizes="340px" alt="" width="720" height="562" fetchpriority="high" class="h-auto w-full" />
         {presets[0] && (
           <a href={`/sestavy/${presets.slice().sort((x, y) => x.result.total - y.result.total)[0]!.preset.slug}/`} class="tag-price absolute -bottom-3 left-0 rotate-[-4deg] !text-[18px] no-underline">
             <small>sestava od</small>{formatCzk(Math.min(...presets.map((x) => x.result.total)))}
@@ -101,7 +102,7 @@ const jsonld = [
       {heroPurposes.map((k, i) => (
         <li>
           <a href={`/konfigurator/?ucel=${k}`} class:list={['card card-hover flex h-full flex-col items-center gap-2 p-4 text-center text-[15px] font-bold no-underline', ['bg-accent-soft', 'bg-sun-soft'][i % 2]]}>
-            <img src={`/images/purposes/${PURPOSE_INFO[k]!.img}.webp`} alt="" width="72" height="72" class="wiggle h-16 w-16" loading="lazy" />
+            <img src={asset(`/images/purposes/${PURPOSE_INFO[k]!.img}.webp`)} alt="" width="72" height="72" class="wiggle h-16 w-16" loading="lazy" />
             {PURPOSE_INFO[k]!.label}
           </a>
         </li>
@@ -119,7 +120,7 @@ const jsonld = [
         {cats.filter(({ n }) => n > 0).map(({ c, n }) => (
           <li>
             <a href={`/komponenty/${c.slug}/`} class="card card-hover flex h-full flex-col items-center p-3 text-center no-underline">
-              <img src={`/images/categories/${c.key}.webp`} alt="" width="72" height="72" loading="lazy" class="wiggle h-16 w-16" />
+              <img src={asset(`/images/categories/${c.key}.webp`)} alt="" width="72" height="72" loading="lazy" class="wiggle h-16 w-16" />
               <span class="mt-1.5 text-[13.5px] font-bold leading-tight">{c.name}</span>
               <span class="text-[11.5px] text-muted">{n} produktů</span>
               <span class="mt-1.5 rounded-full bg-sun px-2 py-0.5 text-[12px] font-extrabold text-[#14181f]">od {formatCzk(minPrice(c.key))}</span>
@@ -258,7 +259,7 @@ const jsonld = [
           {articles.map((a) => (
             <li>
               <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
-                <img src={a.data.image.src.replace('-1200.', '-640.')} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+                <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
                 <span class="font-display px-5 pt-4 text-[19px] font-extrabold">{a.data.title}</span>
                 <span class="mt-2 px-5 pb-5 text-[14px] text-muted">{a.data.description}</span>
               </a>

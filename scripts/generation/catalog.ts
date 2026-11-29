@@ -12,6 +12,7 @@ import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
 import { extractSpecs } from '../../src/lib/catalog/params';
 import { MERCHANTS } from '../../src/lib/merchants';
 import { plainText } from '../../src/lib/security/text';
+import { implausible } from '../../src/lib/catalog/plausible';
 import { goLink, learnTemplates, type GoStats } from '../../src/lib/affiliate/go';
 import { isCjClickUrl } from '../../src/lib/affiliate/cj/validation';
 
@@ -81,6 +82,7 @@ function main() {
   const products: Product[] = [];
   let invalid = 0;
   let dropped = 0;
+  const excluded: Record<string, string[]> = {};
   const specShops = new Set(MERCHANTS.filter((m) => m.role === 'specs').map((m) => m.id));
   for (const [key, rows] of groups) {
     // A product needs a row from a specs shop (parameters for compatibility); offer-only groups are skipped.
@@ -107,6 +109,11 @@ function main() {
     offers.sort((a, b) => a.price - b.price);
     // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
     const specs = !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
+    const why = implausible(primary.cat, specs, primary.title);
+    if (why) {
+      (excluded[primary.cat] ??= []).push(`${primary.title} (${why})`);
+      continue;
+    }
     const specSrc: Record<string, string> = {};
     if (primary.cat === 'gpu') {
       const chip = boardPowerRow(specs.gpuChip, specs.vramGb);
@@ -158,6 +165,11 @@ function main() {
     log('price history updated in state');
   }
 
+  const exN = Object.values(excluded).flat();
+  if (exN.length) {
+    log(`excluded (not a real part of the category): ${JSON.stringify(Object.fromEntries(Object.entries(excluded).map(([k, v]) => [k, v.length])))}`);
+    for (const x of exN.slice(0, 60)) log(`  - ${x}`);
+  }
   if (dropped) log(`::warning::${dropped} offers dropped: link is not an official network click link`);
   // Shop links via /go/<shop>/ (src/lib/affiliate/go.ts): short local links, the raw affiliate link is not shown on hover.
   const prebuiltAll = Object.values(s.prebuilt ?? {}).flat().filter((x) => trustedLink(x.url));

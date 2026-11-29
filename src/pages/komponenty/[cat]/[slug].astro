@@ -1,4 +1,5 @@
 ---
+import { asset } from '@/lib/asset';
 // One route for product detail pages and the selected facet landing pages of a category (both live under /komponenty/<cat>/).
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
@@ -163,7 +164,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
                 class="h-full w-full object-contain"
               />
             ) : (
-              <img src={`/images/categories/${product.cat}.webp`} alt="" width="240" height="240" class="h-40 w-40 opacity-70" />
+              <img src={asset(`/images/categories/${product.cat}.webp`)} alt="" width="240" height="240" class="h-40 w-40 opacity-70" />
             )}
           </div>
           <div class="panel min-w-0 p-5">

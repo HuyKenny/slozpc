@@ -1,4 +1,5 @@
 ---
+import { asset } from '@/lib/asset';
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
@@ -32,7 +33,7 @@ const ok = presetResults().filter((x) => x.result.ok);
     </ul>
     <section class="mt-14" aria-labelledby="wiz-h">
       <div class="card flex flex-wrap items-center gap-5 bg-accent-soft p-6">
-        <img src="/images/purposes/gaming.webp" alt="" width="96" height="96" class="h-20 w-20" />
+        <img src={asset('/images/purposes/gaming.webp')} alt="" width="96" height="96" class="h-20 w-20" />
         <div class="min-w-0 flex-1">
           <h2 id="wiz-h" class="text-[24px]">Navrhneme sestavu přímo pro vás</h2>
           <p class="mt-1 max-w-[60ch] text-ink-2">Řekněte, na co počítač potřebujete a kolik chcete utratit. Průvodce navrhne sestavu a provede vás každou komponentou.</p>

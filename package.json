@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "tsx scripts/generation/asset-hashes.ts && astro build",
+    "assets": "tsx scripts/generation/asset-hashes.ts",
     "preview": "astro preview --port 4321",
     "check": "astro check",
     "lint": "eslint src tests scripts",
