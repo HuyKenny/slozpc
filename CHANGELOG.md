@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — 2026-11-29 — chip logo, /go/ links, descriptions, speed, security, SEO
+- Logo v4.1: a processor from above (green package, yellow pins, mint die with „SP“); favicons without letters. Homepage hero halved, sharper hero image.
+- UI: uniform tinted purpose tiles; product grids 12/12/6 instead of carousels; preset cards show a collage of the build's real part photos (+ purpose badge); no site-wide shop count anywhere; selected purpose in the guide is a filled green tile with a check; „Nelze ověřit“/„Upozornění“ chip opens the reasons (click/hover); expert table actions no longer overlap the status.
+- Shop links via static `/go/<shop>/?u=/path` pages (`src/lib/affiliate/go.ts`): no raw affiliate link on hover, redirects only to the shop's own https hosts, every link rebuilt and compared at build time; noindex, robots Disallow, excluded from speculation rules. Offers whose link is not an official network click link are dropped.
+- Product descriptions written from the specs (`src/lib/catalog/describe.ts`, shop parameters as fallback for peripherals), also in meta description and Product JSON-LD; misfiled coolers/headphones no longer count as monitors.
+- Security: JSON-LD escaping (`jsonLd()`), plain-text feed titles, security.txt, CORP on /data.
+- SEO: GPU chip hubs (official board power + PSU with sources, measured FPS, data FAQ, related chips; indexed from 3 cards), category buying guides + data FAQ + keyword titles, /herni-pc/ hub, „PC konfigurátor“ titles, 8 new /poradna/ guides; every article has a required Pexels photo (`scripts/generation/article-photos.py`).
+- Speed: one SearchBox hydrates per viewport, preconnect to the image CDN, reserved height for client-rendered configurators (CLS 0.36 → 0), smaller tile/collage images; manual Lighthouse workflow `perf.yml` (measure staging — production answers Actions with the Cloudflare challenge).
+
 ## 0.7.0 — 2026-11-28 — design v4 „Dílna“
 - Kenny: „hravé, moderní, ne jako od AI, ne obdélníkové“ like alkoholicky/auty/koupimnic/sporteka: 2px ink frames + hard offset shadows, pill buttons/chips/search, cards r=18 with hover lift, warm page, mint PCB-pattern hero, yellow info bar, dark footer with circuit traces.
 - Fonts Bricolage (headings, prices) + Figtree (text), self-hosted Czech subsets; Plus Jakarta removed from pages.

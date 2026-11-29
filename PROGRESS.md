@@ -1,6 +1,6 @@
 # Progress
 
-_Last update: 2026-11-28 evening — status: **LIVE on https://slozpc.cz**, design v2 „Svěží“ + build guide in production._
+_Last update: 2026-11-29 — status: **LIVE on https://slozpc.cz**, v0.8 (chip logo, /go/ links, product descriptions, chip hubs, /herni-pc/, 12 guides, speed + security work)._
 
 ## Done
 - Data: Smarty.cz eHub feed → 3 580 products in 16 categories with structured specs; Allegro.cz via CJ (PID 101944984) → 931 matched offers from 1 413 GTIN lookups, 51 in the review queue.
@@ -9,7 +9,7 @@ _Last update: 2026-11-28 evening — status: **LIVE on https://slozpc.cz**, desi
 - Configurator (any order, picker with compatibility filter, quantities, localStorage, multiple builds, share link, CSV, text, print, duplicate, reset), purchase optimisation (≤ 3 shops).
 - Category pages with client filters/sort/pagination, curated facet pages, product pages (offers, specs, price history, compatible parts, alternatives, JSON-LD), compare (≤ 4), search.
 - Recommended builds (14 presets, published only when valid), "Navrhni mi počítač" wizard, PSU and electricity calculators.
-- Content: 4 guides with sources, methodology, data sources, legal pages, glossary, 404, sitemaps, robots.
+- Content: 12 guides with sources and Pexels photos, /herni-pc/ hub, GPU chip hubs, category buying guides, methodology, data sources, legal pages, glossary, 404, sitemaps, robots.
 - Brand: logo/symbol from Geist outlines, favicons, OG image; Canva MCP: 15 category illustrations + hero illustration.
 - Tests: 88 unit tests (Vitest); 13 e2e tests (Playwright) on fixture data in CI. `astro check` and ESLint clean.
 - Repo `HuyKenny/slozpc` public, secret scanning + push protection, Actions restricted to GitHub-owned + SHA pins, Dependabot, ruleset on main.
