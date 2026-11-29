@@ -18,6 +18,10 @@ export interface Prebuilt {
   windows: boolean | null;
   aio: boolean;
   dispatchDays: number | null;
+  /** refurbished (repasovaný) PC: listed separately, never compared with a build of new parts */
+  refurb?: boolean;
+  /** the shop files it as a mini PC (its own category) */
+  mini?: boolean;
 }
 
 const num = (s: string | undefined | null) => {
@@ -69,6 +73,42 @@ export function fromDescription(desc: string, title: string, productType = ''): 
     storageGb: gb(disk),
     windows: /windows/i.test(head) ? true : /bez (os|operačního)|free ?dos|linux/i.test(head) ? false : null,
     aio: /vše v jednom|all[- ]in[- ]one|\baio\b|omnistudio|proone|eliteone|\bAiO\b/i.test(`${title} ${productType}`) || /(Displej|Obrazovka|Úhlopříčka):/i.test(desc),
+  };
+}
+
+/**
+ * Comma list without labels (Počítače24.cz, Shoptet): "Intel® Core™ i5-9400 Processor (9M Cache, up to 4.10 GHz), 16 GB DDR4,
+ * 500 GB SSD M.2 NVMe , Intel® UHD Graphics 630, Windows 11 Pro". Each fact is read from its own segment; unclear -> null.
+ */
+export function fromSpecList(desc: string, title: string): Pick<Prebuilt, 'cpu' | 'gpu' | 'gpuRaw' | 'ramGb' | 'storageGb' | 'windows' | 'aio'> {
+  const clean = desc.replace(/[®™]/g, '').replace(/\s+/g, ' ');
+  // split on commas outside parentheses ("(9M Cache, up to 4.10 GHz)" stays with the processor)
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of clean) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      parts.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cpuPart = parts.find((x) => /\b(intel|amd)\b.*\b(core|ryzen|pentium|celeron|xeon|athlon)\b/i.test(x));
+  const cpu = cpuPart ? tidy(cpuPart.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\bProcessor\b/i, '')) : null;
+  const ramPart = parts.find((x) => /^\d+\s*GB\s*(DDR\d|RAM)/i.test(x));
+  const diskPart = parts.find((x) => /^\d+(?:[.,]\d+)?\s*(GB|TB)\s*(SSD|HDD|NVMe|M\.2|eMMC)/i.test(x));
+  const gpuPart = parts.find((x) => /(graphics|grafik|geforce|quadro|radeon|nvidia|\brtx\b|\bgtx\b|\barc\b)/i.test(x) && x !== cpuPart);
+  const dedicated = !!gpuPart && /(nvidia|geforce|quadro|radeon (rx|pro)|\brtx\b|\bgtx\b|arc [ab]\d)/i.test(gpuPart) && !/integrovan/i.test(gpuPart);
+  return {
+    cpu,
+    gpu: dedicated ? chipName(gpuPart) : null,
+    gpuRaw: gpuPart ? tidy(gpuPart.replace(/^integrovaná\s*/i, '')) : null,
+    ramGb: ramPart ? gb(ramPart) : null,
+    storageGb: diskPart ? gb(diskPart.match(/^\d+(?:[.,]\d+)?\s*(GB|TB)/i)![0]) : null,
+    windows: /windows/i.test(clean) ? true : /bez (os|operačního)|free ?dos|linux/i.test(clean) ? false : null,
+    aio: /all[- ]in[- ]one|\baio\b/i.test(title) || /(Displej|Obrazovka|Úhlopříčka)/i.test(clean),
   };
 }
 

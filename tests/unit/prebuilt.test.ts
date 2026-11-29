@@ -80,3 +80,20 @@ describe('comparePrebuilt', () => {
     expect(comparePrebuilt(b, 4_000_000, rows).matches).toEqual([]);
   });
 });
+
+import { fromSpecList } from '@/lib/catalog/prebuilt';
+describe('refurbished spec list (Počítače24.cz)', () => {
+  it('reads processor, memory, disk, graphics and Windows from the comma list', () => {
+    const r = fromSpecList('Intel® Core™ i5-9400 Processor (9M Cache, up to 4.10 GHz), 16 GB DDR4, 500 GB SSD M.2 NVMe , Intel® UHD Graphics 630, Windows 11 Pro', 'Dell Optiplex 5070 SFF');
+    expect(r).toMatchObject({ cpu: 'Intel Core i5-9400', ramGb: 16, storageGb: 500, gpu: null, windows: true, aio: false });
+    expect(r.gpuRaw).toBe('Intel UHD Graphics 630');
+  });
+  it('first disk of a combo, TB, integrated graphics prefix', () => {
+    const r = fromSpecList('Intel® Core™ i7-6700 Processor (8M Cache, up to 4.00 GHz), 8 GB DDR4, 2 TB SSD SATA + 1000 GB HDD, integrovaná Intel® HD Graphics 530, DVD-RW', 'HP ProDesk 490 G3 MT');
+    expect(r).toMatchObject({ cpu: 'Intel Core i7-6700', ramGb: 8, storageGb: 2000, gpu: null, windows: null });
+  });
+  it('dedicated card is recognised only by its chip', () => {
+    const r = fromSpecList('Intel® Core™ i7-8700 Processor (12M Cache), 32 GB DDR4, 512 GB SSD M.2 NVMe, NVIDIA GeForce RTX 3060 12 GB, Windows 11 Pro', 'Dell Precision');
+    expect(r.gpu).toBe('GeForce RTX 3060');
+  });
+});

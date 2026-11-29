@@ -79,6 +79,23 @@
       "lw": 333,
       "lh": 120,
       "logo_src": 22506
+    },
+    {
+      "id": "pocitace24",
+      "name": "Počítače24.cz",
+      "domain": "pocitace24.cz",
+      "imgDomain": "myshoptet.com",
+      "network": "ehub",
+      "networkId": "8f4cb4de",
+      "feedKey": "eh_pocitace24",
+      "feedFormat": "heureka",
+      "role": "prebuilt",
+      "marketplace": false,
+      "note": "Repasované stolní počítače. Bereme jen počítače skladem a ukazujeme je zvlášť, nesrovnáváme je s novými díly. Partnerský odkaz přes eHub.",
+      "logo": "/images/shops/pocitace24.webp",
+      "lw": 360,
+      "lh": 104,
+      "logo_src": 18120
     }
   ]
 }

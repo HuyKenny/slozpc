@@ -221,7 +221,7 @@ function main() {
   const prebuilt: PrebuiltRow[] = prebuiltAll
     .filter((x) => !x.aio && x.cpu && x.ramGb && x.price > 0)
     .sort((a, b) => a.price - b.price)
-    .map((x) => ({ s: x.shop, n: x.name.slice(0, 140), p: x.price, u: goLink(x.shop, x.url, goTpl), img: x.img, cpu: x.cpu!, gpu: x.gpu, ram: x.ramGb!, disk: x.storageGb, win: x.windows }));
+    .map((x) => ({ s: x.shop, n: x.name.slice(0, 140), p: x.price, u: goLink(x.shop, x.url, goTpl), img: x.img, cpu: x.cpu!, gpu: x.gpu, ram: x.ramGb!, disk: x.storageGb, win: x.windows, ...(x.refurb ? { r: 1 as const } : {}), ...(x.mini ? { m: 1 as const } : {}) }));
   writeFileSync(`${OUT_GEN}/go.json`, JSON.stringify(goTpl));
   writeFileSync(`${OUT_PUB}/prebuilt.json`, JSON.stringify({ v: 1, source, date: lastImport ?? null, rows: prebuilt }));
   writeFileSync(`${OUT_PUB}/search.json`, JSON.stringify(products.map((p) => [p.id, p.name, p.cat, p.slug, p.offers[0]?.price ?? null])));

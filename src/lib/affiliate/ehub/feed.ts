@@ -17,6 +17,8 @@ export interface FeedItem {
   itemType: string; // new | used | bazar …
   params: Record<string, string>; // lower-cased name -> value
   mpn: string | null;
+  /** plain-text description, only when the caller asks for it (keepDescription) — read for specs, never stored or published */
+  description?: string;
 }
 
 const MAX = 2000;
@@ -46,6 +48,9 @@ export function safeHttpUrl(u: string | null | undefined, hostSuffix?: string): 
   }
 }
 
+/** Shoptet feeds escape the HTML inside DESCRIPTION once more (&lt;p&gt;); sax decodes one level, this the second. */
+const decodeEntities = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
 const price = (v: string | undefined) => {
   const n = Number(String(v ?? '').replace(/\s/g, '').replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
@@ -55,7 +60,7 @@ const price = (v: string | undefined) => {
  * Parse a Heureka XML stream. `keep` is called with the raw category path first, so the parser can skip PARAM collection
  * for the ~30 000 items we don't need (Smarty's feed is ~110 MB).
  */
-export async function parseHeurekaFeed(stream: Readable, opts: { shopDomain: string; imgDomain?: string; onItem: (it: FeedItem) => void }): Promise<{ items: number }> {
+export async function parseHeurekaFeed(stream: Readable, opts: { shopDomain: string; imgDomain?: string; keepDescription?: boolean; onItem: (it: FeedItem) => void }): Promise<{ items: number }> {
   const parser = sax.createStream(true, { trim: false });
   let items = 0;
   let cur: Record<string, string> | null = null;
@@ -108,6 +113,7 @@ export async function parseHeurekaFeed(stream: Readable, opts: { shopDomain: str
         itemType: (c.ITEM_TYPE || 'new').trim().toLowerCase(),
         params,
         mpn: c.PRODUCTNO?.trim() || null,
+        ...(opts.keepDescription ? { description: clip(stripHtml(decodeEntities(c.DESCRIPTION ?? ''))) } : {}),
       });
       return;
     }
@@ -122,7 +128,7 @@ export async function parseHeurekaFeed(stream: Readable, opts: { shopDomain: str
       if (inParam) {
         if (n === 'PARAM_NAME') pName = clip(v);
         else if (n === 'VAL') pVal = v;
-      } else if (!(n in (cur as Record<string, string>))) (cur as Record<string, string>)[n] = n === 'DESCRIPTION' ? '' : v; // descriptions are not stored (copyright + size)
+      } else if (!(n in (cur as Record<string, string>))) (cur as Record<string, string>)[n] = n === 'DESCRIPTION' && !opts.keepDescription ? '' : v; // descriptions are not stored (copyright + size)
     }
   });
   await new Promise<void>((resolve, reject) => {

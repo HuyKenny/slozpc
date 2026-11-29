@@ -43,6 +43,7 @@ export function comparePrebuilt(build: Build, total: number, rows: PrebuiltRow[]
   // A card we can't map to a known chip can't be compared honestly.
   if (!build.cpu?.length || (hasGpu && !ours.gpu)) return { ours, matches: [], saving: null, cpuUnchecked: !mine };
   const matches = rows
+    .filter((r) => !r.r) // refurbished PCs are not compared with a build of new parts
     .filter((r) => (hasGpu ? r.gpu === ours.gpu : r.gpu == null))
     .filter((r) => !mine || similarCpu(mine, cpuClass(r.cpu)))
     .filter((r) => !ours.ram || r.ram >= ours.ram * 0.7)

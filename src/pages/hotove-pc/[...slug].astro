@@ -82,7 +82,7 @@ const jsonld = [
             <li class="card flex min-w-0 flex-col gap-2 p-4">
               <div class="flex items-start gap-3">
                 {r.img && <img src={r.img} alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-[72px] w-[72px] shrink-0 rounded-xl bg-white object-contain" />}
-                <span class="min-w-0 break-words font-bold leading-snug">{r.n}</span>
+                <span class="min-w-0 break-words font-bold leading-snug">{r.r && <span class="sticker sticker-ok mr-1.5 !text-[11px]">Repasovaný</span>}{r.n}</span>
               </div>
               <span class="text-[13.5px] text-muted">{[r.cpu, r.gpu ?? 'grafika v procesoru', `${r.ram} GB RAM`, r.disk ? `${gb(r.disk)} disk` : null, r.win ? 'Windows' : null].filter(Boolean).join(' · ')}</span>
               {(card || build) && (

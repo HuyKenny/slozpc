@@ -42,7 +42,7 @@ export function budgetAnswer(req: Request, failed: Result): BudgetAnswer {
   }
   const office = recommend({ budget: req.budget, purpose: 'office', size: 'any' } as Request, pool);
   const prebuilt = prebuiltRows()
-    .filter((r) => r.p <= req.budget)
+    .filter((r) => !r.r && r.p <= req.budget)
     .sort((a, b) => Number(!!b.gpu) - Number(!!a.gpu) || b.p - a.p)
     .slice(0, 6);
   return { cheapest, igpu: office.ok ? office : null, prebuilt };

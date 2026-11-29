@@ -5,7 +5,8 @@ import { Readable } from 'node:stream';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
 import { affiliateLink } from '../../src/lib/affiliate/links';
 import { parseGoogleFeed } from '../../src/lib/affiliate/feeds/google';
-import { fromDescription, type Prebuilt } from '../../src/lib/catalog/prebuilt';
+import { fromDescription, fromSpecList, type Prebuilt } from '../../src/lib/catalog/prebuilt';
+import { parseHeurekaFeed } from '../../src/lib/affiliate/ehub/feed';
 import type { MerchantInfo } from '../../src/lib/merchants';
 
 /** product_type of desktop PCs ("Počítače > …"); notebooks, monitors, printers and accessories are skipped. */
@@ -33,5 +34,27 @@ export async function importGooglePrebuilt(m: MerchantInfo, feedUrl: string, log
     },
   });
   log(`${m.id}: ${items} items in feed, ${prebuilt.length} prebuilt PCs in stock`);
+  return { items, prebuilt };
+}
+
+/** Shoptet "universal" (Heureka-format) feed of a refurbished-PC shop (Počítače24.cz): desktop PCs from the shop's own
+ * "Repasované počítače" category, in stock, specs from the description's comma list. Flagged refurb; mini by the shop's category. */
+export const isRefurbDesktop = (category: string) => /^Repasované počít/i.test(category.trim());
+export async function importHeurekaPrebuilt(m: MerchantInfo, feedUrl: string, log: (s: string) => void): Promise<{ items: number; prebuilt: Prebuilt[] }> {
+  const res = await fetch(feedUrl, { headers: { 'User-Agent': 'SlozPC-import/1.0 (+https://slozpc.cz/zdroje-dat/)' }, signal: AbortSignal.timeout(10 * 60_000) });
+  if (!res.ok || !res.body) throw new Error(`${m.id} feed HTTP ${res.status}`);
+  const prebuilt: Prebuilt[] = [];
+  const { items } = await parseHeurekaFeed(Readable.fromWeb(res.body as unknown as WebReadableStream), {
+    shopDomain: m.domain,
+    imgDomain: m.imgDomain,
+    keepDescription: true,
+    onItem: (it) => {
+      if (!isRefurbDesktop(it.category) || it.deliveryDays == null || it.deliveryDays > 7) return;
+      const pc = fromSpecList(it.description ?? '', it.title);
+      if (!pc.cpu || !pc.ramGb) return;
+      prebuilt.push({ shop: m.id, id: it.itemId, name: it.title, price: it.price, url: affiliateLink(m, it.url), img: it.img, dispatchDays: it.deliveryDays, ...pc, refurb: true, mini: /\|\s*Mini PC\s*$/i.test(it.category) });
+    },
+  });
+  log(`${m.id}: ${items} items in feed, ${prebuilt.length} refurbished desktop PCs in stock`);
   return { items, prebuilt };
 }

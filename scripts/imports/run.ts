@@ -6,7 +6,7 @@ import { cjEnv, loadLocalEnv } from './env';
 import { Budget, acquireLock, feedShrank, readLimits } from './guard';
 import { importHeurekaFeed } from './smarty';
 import { importGoogleOffers } from './google';
-import { importGooglePrebuilt } from './prebuilt';
+import { importGooglePrebuilt, importHeurekaPrebuilt } from './prebuilt';
 import type { Prebuilt } from '../../src/lib/catalog/prebuilt';
 import { loadState, saveState, today, type ImportRun, type RawProduct } from './state';
 import { CATEGORY_KEYS } from '../../src/lib/catalog/categories';
@@ -43,7 +43,7 @@ async function main() {
       };
       try {
         if (m.role === 'prebuilt') {
-          const r = await importGooglePrebuilt(m, url, log);
+          const r = m.feedFormat === 'heureka' ? await importHeurekaPrebuilt(m, url, log) : await importGooglePrebuilt(m, url, log);
           savePrebuilt(r.prebuilt);
           s.feeds[m.id] = { items: r.items, kept: r.prebuilt.length, date: today() };
           run.feeds[m.id] = { items: r.items, kept: r.prebuilt.length, status: 'ok (prebuilt PCs)' };

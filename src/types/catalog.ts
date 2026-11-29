@@ -177,4 +177,6 @@ export interface PrebuiltRow {
   ram: number; // GB
   disk: number | null; // GB
   win: boolean | null; // Windows included
+  r?: 1; // refurbished (repasovaný): own listing, never in build-vs-buy comparisons
+  m?: 1; // mini PC by the shop's own category
 }
