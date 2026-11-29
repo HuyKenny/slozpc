@@ -15,7 +15,7 @@ Prompt style: "playful flat illustration with thick dark ink outlines (#14181F),
 | `editorial/hero-{400,720}.webp` (transparent, unsharp mask after downscale: the Canva source is soft) | `MAHcPQrbnRE` | 45 "slozpc hero" | Open PC case on a mint workbench, GPU and RAM clicking in, screwdriver, sparkles. |
 | `purposes/*.webp` (280², transparent), 9 | `MAHcPYMFW48` | 44 "slozpc purposes" | 3×3 sheet: gaming, office, study, streaming, video, 3d, dev, server, ai (the AI chip carries the letters "AI"). |
 
-| Logo mark (`favicon.svg`, `favicon.ico`, `icons/*`, `brand/*`, `Logo.astro`) | `MAHcPhv25z4` (concept sheet) | — | 3×3 sheet of logo concepts; the circuit-trace „S“ was chosen and redrawn as SVG in `scripts/generation/make-brand.py` (green tile, yellow trace with ink outline, white solder pads), so the favicon stays sharp at 16 px. |
+| Logo mark (`favicon.svg`, `favicon.ico`, `icons/*`, `brand/*`, `src/components/layout/logo-mark.svg`) | — | — | Since 29. 11. 2026 drawn directly as SVG in `scripts/generation/make-brand.py`: a processor from above (green package, yellow pins, mint die with „SP“ as outlined Bricolage glyphs); favicons drop the letters. Replaced the circuit-trace „S“ (Canva concept `MAHcPhv25z4`), which did not read as a computer. |
 
 Enclosed white areas (screens, discs, keyboard keys) stay white on purpose. `editorial/assembly/*` (assembly guide steps)
 are from the earlier Canva sheet (design v2) and keep their own backgrounds.

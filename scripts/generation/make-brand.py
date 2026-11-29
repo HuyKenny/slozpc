@@ -3,8 +3,8 @@
 Run once locally (outputs are committed):  python3 scripts/generation/make-brand.py
 PNG files are rendered by headless Chromium (no Cairo on the Pi).
 
-Symbol (design v4 „Dílna“, 28. 11. 2026, concept from Canva media MAHcPhv25z4): green rounded tile with an ink frame and an
-"S" drawn as a circuit-board trace (yellow with ink outline, 45° corners) ending in two white solder pads.
+Symbol (design v4.1, 29. 11. 2026, Kenny: "the S has nothing to do with computers"): a processor seen from above — green package
+with an ink frame, three yellow pins per side, mint die with the letters SP. Favicons at 16–48 px drop the letters (unreadable).
 """
 import io
 import subprocess
@@ -56,21 +56,37 @@ def word(text, size, tracking=-0.03):
     return parts, x - tracking * size
 
 
-S_PATH = "M22 9.5H13.2L10.5 12.2V13.4L13.2 16H18.8L21.5 18.6V19.8L18.8 22.5H10"
+MINT = "#E7F5EE"
 
 
-def symbol(x, y, size, tile=ACCENT, trace=SUN, ink=INK, square=False):
-    """The mark in a 32-unit box (same as src/components/layout/Logo.astro). square=True: full-bleed tile (iOS icon)."""
+def sp_letters(cx, cy, size, ink):
+    """'SP' as outlined Bricolage 800 glyphs centred at (cx, cy) in the symbol's 32-unit space."""
+    parts, w = word("SP", size, tracking=-0.02)
+    cap = size * 0.7  # Bricolage cap height ≈ 0.7 em
+    x0, base = cx - w / 2, cy + cap / 2
+    return "".join(f'<path d="{d}" transform="translate({x0:.3f} {base:.3f})" fill="{ink}"/>' for d in parts)
+
+
+def symbol(x, y, size, tile=ACCENT, pin=SUN, ink=INK, square=False, letters=True):
+    """The mark in a 32-unit box: a processor seen from above — green package with an ink frame, three yellow pins on each
+    side and a mint die with the letters SP (design v4.1, 29. 11. 2026). Same markup is inlined by Logo.astro
+    (src/components/layout/logo-mark.svg). square=True: full-bleed mint tile (iOS icon)."""
     k = size / 32
-    frame = (f'<rect width="32" height="32" fill="{tile}"/>' if square else
-             f'<rect x="1" y="1" width="30" height="30" rx="9" fill="{tile}" stroke="{ink}" stroke-width="2"/>')
-    return (
-        f'<g transform="translate({x:.2f} {y:.2f}) scale({k:.4f})">{frame}'
-        f'<path d="{S_PATH}" fill="none" stroke="{ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<path d="{S_PATH}" fill="none" stroke="{trace}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<circle cx="22" cy="9.5" r="2.6" fill="#fff" stroke="{ink}" stroke-width="1.6"/>'
-        f'<circle cx="10" cy="22.5" r="2.6" fill="#fff" stroke="{ink}" stroke-width="1.6"/></g>'
-    )
+    out = []
+    if square:
+        out.append(f'<rect width="32" height="32" fill="{MINT}"/>')
+        out.append('<g transform="translate(3.2 3.2) scale(0.8)">')
+    for c in (10.5, 16, 21.5):  # pins under the package edge
+        for (px, py, w, h) in ((c - 1.5, 0.9, 3, 5.5), (c - 1.5, 25.6, 3, 5.5), (0.9, c - 1.5, 5.5, 3), (25.6, c - 1.5, 5.5, 3)):
+            out.append(f'<rect x="{px}" y="{py}" width="{w}" height="{h}" rx="1" fill="{pin}" stroke="{ink}" stroke-width="1.4"/>')
+    out.append(f'<rect x="5" y="5" width="22" height="22" rx="4.5" fill="{tile}" stroke="{ink}" stroke-width="2"/>')
+    out.append(f'<rect x="8.6" y="8.6" width="14.8" height="14.8" rx="2.6" fill="{MINT}" stroke="{ink}" stroke-width="1.5"/>')
+    out.append(f'<circle cx="7.6" cy="7.6" r="0.95" fill="{ink}"/>')  # pin-1 marker
+    if letters:
+        out.append(sp_letters(16, 16, 9.6, ink))
+    if square:
+        out.append("</g>")
+    return f'<g transform="translate({x:.2f} {y:.2f}) scale({k:.4f})">{"".join(out)}</g>'
 
 
 def horizontal(ink, accent, bg=None):
@@ -88,8 +104,8 @@ def horizontal(ink, accent, bg=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h}" width="{w:.0f}" height="{h}">{bgr}{symbol(0, 4, sym)}{body}</svg>\n'
 
 
-def square_icon(size=512, square=False):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">{symbol(0, 0, size, square=square)}</svg>\n'
+def square_icon(size=512, square=False, letters=True):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">{symbol(0, 0, size, square=square, letters=letters)}</svg>\n'
 
 
 def render_png(svg_or_html, out, w, h, html=False):
@@ -114,9 +130,10 @@ def main():
     (PUB / "brand/logo-mono-white.svg").write_text(horizontal(WHITE, WHITE))
     (PUB / "brand/symbol.svg").write_text(square_icon(32))
     (PUB / "brand/app-icon.svg").write_text(square_icon())
-    (PUB / "favicon.svg").write_text(square_icon(32))
-    for name, px, sq in [("icon-512.png", 512, False), ("icon-192.png", 192, False), ("apple-touch-icon.png", 180, True), ("favicon-32.png", 32, False), ("favicon-48.png", 48, False), ("favicon-16.png", 16, False)]:
-        render_png(square_icon(px, sq), PUB / "icons" / name, px, px)
+    (PUB / "favicon.svg").write_text(square_icon(32, letters=False))
+    (APP / "src/components/layout/logo-mark.svg").write_text(square_icon(32).replace(' width="32" height="32"', ''))
+    for name, px, sq, lt in [("icon-512.png", 512, False, True), ("icon-192.png", 192, False, True), ("apple-touch-icon.png", 180, True, True), ("favicon-32.png", 32, False, False), ("favicon-48.png", 48, False, False), ("favicon-16.png", 16, False, False)]:
+        render_png(square_icon(px, sq, lt), PUB / "icons" / name, px, px)
     from PIL import Image  # favicon.ico for clients that ignore <link rel=icon> (16/32/48)
     ico = [Image.open(PUB / "icons" / f"favicon-{n}.png").convert("RGBA") for n in (48, 32, 16)]
     ico[0].save(PUB / "favicon.ico", sizes=[(48, 48), (32, 32), (16, 16)], append_images=ico[1:])
