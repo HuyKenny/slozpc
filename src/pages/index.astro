@@ -58,10 +58,24 @@ const quick = [
   { label: 'SSD 2 TB', href: `/komponenty/${CAT.ssd.slug}/#f.capacityGb=2000` },
   { label: 'Zdroje od 750 W', href: `/komponenty/${CAT.psu.slug}/#r.psuW=750-` },
 ];
+const PICKS: Array<[string, string, string]> = [
+  ['ram', 'ddr5-32-gb', 'DDR5 32 GB'],
+  ['ssd', 'nvme', 'NVMe SSD'],
+  ['ssd', 'nvme-1-tb', 'SSD 1 TB NVMe'],
+  ['cpu', 'amd-ryzen-7', 'AMD Ryzen 7'],
+  ['cpu', 'amd-ryzen-5', 'AMD Ryzen 5'],
+  ['monitor', 'herni-144-hz', 'Herní monitory'],
+  ['monitor', 'oled', 'OLED monitory'],
+  ['monitor', '4k', '4K monitory'],
+  ['mouse', 'herni', 'Herní myši'],
+  ['keyboard', 'mechanicke', 'Mechanické klávesnice'],
+  ['headset', 'herni', 'Herní sluchátka'],
+];
 const facetLow = (f: ReturnType<typeof allFacets>[number]) => Math.min(...f.products.map((p) => p.offers[0]?.price ?? Infinity));
 const popular = [
   ...allFacets().filter((f) => f.key === 'gpuChip' && f.index).sort((a, b) => b.products.length - a.products.length).slice(0, 8).map((f) => ({ f, label: f.value.replace(/^(GeForce|Radeon) /, '') })),
-  ...allFacets().filter((f) => f.preset && f.index).map((f) => ({ f, label: f.h1.replace(/^(Paměti|SSD disky) /, (m) => (m.startsWith('SSD') ? 'SSD ' : '')) })),
+  // the searched class pages (SEO round 2), in this order, only when they exist in this build
+  ...PICKS.map(([cat, slug, label]) => ({ f: allFacets().find((f) => f.cat === cat && f.slug === slug && f.index), label })).filter((x): x is { f: NonNullable<typeof x.f>; label: string } => !!x.f),
 ].map(({ f, label }) => ({ href: `/komponenty/${CAT[f.cat].slug}/${f.slug}/`, label, low: facetLow(f) }));
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'cs' },

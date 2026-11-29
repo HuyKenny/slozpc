@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 — 2026-11-29 — SEO round 2: keyword analysis + content gap (Ahrefs CZ)
+- CPU detail pages as hubs (~25 tis. searches on CPU models, KD 0–4): what the CPU needs (boards on its socket, memory,
+  cooler with enough TDP), same-socket comparison table, builds using it, data-answered FAQ + FAQPage JSON-LD.
+- CPU series pages (AMD Ryzen 5/7/9, Intel Core i5) from the shop's performance-class parameter.
+- Class landing pages via derived classes shared with the filters (`src/lib/catalog/classes.ts`): monitors OLED / 4K /
+  QHD / Full HD / ultrawide / curved / 144 Hz+ / 240 Hz+ and brands; SSD NVMe / M.2 / SATA / PCIe 5.0 / 4.0; mice,
+  keyboards and headsets wireless, mechanical, magnetic, TKL, for PlayStation / Xbox; „herní“ only when the shop names
+  the product so. Category headings with head terms (Monitory k PC, SSD disky M.2 NVMe i SATA…), guides for
+  monitors and peripherals.
+- /hotove-pc/: prebuilt PCs from the feeds (all, herní, mini PC, kancelářské, do 20 000 Kč, pracovní stanice) with
+  build-vs-buy context per graphics chip; nav item „Hotové PC“.
+- Previous-gen GPUs: RTX 4060, 4070, 4090, RX 7800 XT, Arc B580 measured FPS (verbatim ComputerBase, validated against
+  existing records), FPS pages with „čím ji dnes nahradit“ (same test, ≥ average FPS, cheapest on offer), 6 upgrade VS
+  pages. Correction: Indiana Jones medium-texture note on all 8 GB cards of the low-end review.
+
 ## 1.1.0 — 2026-11-29 — playful motion without a speed cost
 - CSS-only motion (no JS library), transform/opacity only, nothing on the LCP element, all off with `prefers-reduced-motion`.
 - Cross-document view transitions (header stays, content fades/lifts); `.hl` marker is drawn on load; homepage purpose tiles pop in (`.stagger`); hero price tag bobs (`.bob`).
