@@ -1,0 +1,120 @@
+// Short buying guide for the main category pages (SEO + help, Kenny 29. 11. 2026). General, verifiable advice only — no
+// prices, no performance numbers (those come from the live catalog or cited sources elsewhere). Links go to our own guides.
+import type { CategoryKey } from './categories';
+
+export interface GuideBlock {
+  h: string;
+  p: string;
+}
+export interface CategoryGuide {
+  title: string;
+  blocks: GuideBlock[];
+  links: { href: string; label: string }[];
+}
+
+export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
+  cpu: {
+    title: 'Jak vybrat procesor',
+    blocks: [
+      { h: 'Patice rozhoduje o desce', p: 'Procesor pasuje jen do základní desky se stejnou paticí (AM4, AM5, LGA1700, LGA1851). Patice určuje i paměti: AM5 a LGA1851 používají jen DDR5, AM4 jen DDR4, u LGA1700 záleží na konkrétní desce.' },
+      { h: 'Jádra, vlákna a herní výkon', p: 'Více jader pomůže při střihu videa, renderování nebo kompilaci. Ve hrách víc rozhoduje výkon na jádro a velikost vyrovnávací paměti; procesory AMD s označením X3D mají navíc vrstvenou paměť cache 3D V-Cache.' },
+      { h: 'Integrovaná grafika a chladič', p: 'Intel s písmenem F (např. 14400F) a AMD Ryzen 5000 bez písmene G nemají integrovanou grafiku, sestava pak potřebuje grafickou kartu. Chladič v balení mají jen některé modely; TDP napoví, jak výkonné chlazení je potřeba.' },
+    ],
+    links: [
+      { href: '/poradna/jak-vybrat-procesor/', label: 'Jak vybrat procesor' },
+      { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
+    ],
+  },
+  gpu: {
+    title: 'Jak vybrat grafickou kartu',
+    blocks: [
+      { h: 'Výkon určuje čip', p: 'Karty různých výrobců se stejným čipem (např. GeForce RTX 5070) mají podobný výkon; liší se chladičem, hlučností, délkou a cenou. Proto má každý čip u nás vlastní stránku se všemi kartami a naměřenými FPS.' },
+      { h: 'Grafická paměť', p: 'Na Full HD stačí karty s 8 GB, pro vyšší rozlišení a nové hry s vysokými detaily je bezpečnější 12–16 GB. U stejného čipu bývá varianta s větší pamětí dražší.' },
+      { h: 'Rozměry a napájení', p: 'Porovnejte délku karty s maximální délkou grafiky, kterou uvádí výrobce skříně. Výkonné karty potřebují přídavné napájení (8pin nebo 16pin 12V-2x6) a zdroj s výkonem, který doporučuje výrobce čipu.' },
+    ],
+    links: [
+      { href: '/poradna/jak-vybrat-grafickou-kartu/', label: 'Jak vybrat grafickou kartu' },
+      { href: '/metodika-fps/', label: 'Naměřená FPS ve hrách' },
+      { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
+    ],
+  },
+  motherboard: {
+    title: 'Jak vybrat základní desku',
+    blocks: [
+      { h: 'Patice a čipová sada', p: 'Deska musí mít stejnou patici jako procesor. Čipová sada určuje výbavu: počet linek PCIe, portů USB a slotů M.2. U Intelu jde procesor přetaktovat jen na deskách s čipsetem řady Z.' },
+      { h: 'Formát a skříň', p: 'ATX je běžná velikost, Micro-ATX (mATX) je menší a levnější, Mini-ITX se vejde do malých skříní, ale má jen dva sloty na paměť. Skříň musí daný formát podporovat.' },
+      { h: 'Paměti, disky a připojení', p: 'Deska podporuje buď DDR4, nebo DDR5. Sledujte počet slotů M.2 pro NVMe disky, porty SATA, Wi-Fi a zadní konektory. Pro nejnovější procesory může být nutná aktualizace BIOSu; seznam podporovaných procesorů zveřejňuje výrobce desky.' },
+    ],
+    links: [
+      { href: '/poradna/jak-vybrat-zakladni-desku/', label: 'Jak vybrat základní desku' },
+      { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
+    ],
+  },
+  ram: {
+    title: 'Jak vybrat operační paměť',
+    blocks: [
+      { h: 'DDR4, nebo DDR5', p: 'Typ paměti musí odpovídat základní desce, moduly DDR4 a DDR5 mají jiný zářez a nejsou zaměnitelné. Nové platformy AM5 a LGA1851 podporují jen DDR5.' },
+      { h: 'Kapacita a počet modulů', p: 'Dva moduly (kit 2 × 8 GB, 2 × 16 GB) běží ve dvoukanálovém režimu, který je rychlejší než jeden modul stejné kapacity. Kolik paměti je potřeba podle použití, rozebíráme v poradně.' },
+      { h: 'Rychlost a profily', p: 'Rychlost (MT/s) a časování (CL) se zapnou profilem XMP nebo EXPO v BIOSu; bez něj paměť běží na základní rychlost. Ověřte, jakou rychlost podporuje deska i procesor.' },
+    ],
+    links: [
+      { href: '/poradna/kolik-ram-potrebuji/', label: 'Kolik RAM potřebuji' },
+      { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
+    ],
+  },
+  ssd: {
+    title: 'Jak vybrat SSD disk',
+    blocks: [
+      { h: 'NVMe, nebo SATA', p: 'Disky M.2 NVMe se zasouvají přímo do desky a jsou výrazně rychlejší než SATA disky ve formátu 2,5", které se připojují kabelem. SATA SSD se hodí jako levné rozšíření starších počítačů.' },
+      { h: 'Generace PCIe', p: 'PCIe 4.0 je dnes běžný standard, PCIe 5.0 je rychlejší, ale dražší a víc hřeje. Disk vyšší generace funguje i ve starším slotu, jen pomaleji.' },
+      { h: 'Kapacita a slot', p: 'Pro systém a pár her je rozumný základ 1 TB, na větší herní knihovnu 2 TB. Ověřte, že deska má volný slot M.2 a podporuje délku disku (nejčastěji 2280).' },
+    ],
+    links: [{ href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' }],
+  },
+  psu: {
+    title: 'Jak vybrat napájecí zdroj',
+    blocks: [
+      { h: 'Výkon s rezervou', p: 'Výkon zdroje odvoďte od příkonu procesoru a grafiky a nechte si rezervu. Výrobci grafických čipů uvádějí doporučený zdroj pro celou sestavu; náš konfigurátor spotřebu spočítá.' },
+      { h: 'Konektory pro grafiku', p: 'Nové karty používají 16pin konektor 12V-2x6 (dříve 12VHPWR), starší a slabší 8pin PCIe. Zdroj s nativním 16pin kabelem se obejde bez redukce.' },
+      { h: 'Účinnost, modularita, formát', p: 'Certifikace 80 PLUS (Bronze, Gold, Platinum) udává účinnost. Modulární kabeláž usnadní stavbu. Většina skříní bere zdroj ATX, malé skříně SFX.' },
+    ],
+    links: [
+      { href: '/poradna/jak-vybrat-zdroj/', label: 'Jak vybrat zdroj' },
+      { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
+    ],
+  },
+  case: {
+    title: 'Jak vybrat PC skříň',
+    blocks: [
+      { h: 'Formát desky', p: 'Skříň musí podporovat formát základní desky: do skříně pro ATX se vejde i Micro-ATX a Mini-ITX, opačně to neplatí.' },
+      { h: 'Délka grafiky a výška chladiče', p: 'Výrobce skříně uvádí maximální délku grafické karty a výšku chladiče procesoru. Výkonné grafiky často měří přes 300 mm a velké věžové chladiče přes 155 mm.' },
+      { h: 'Chlazení a výbava', p: 'Sledujte počet ventilátorů v balení, místo pro radiátory vodního chlazení, prachové filtry a konektory na předním panelu (USB-C).' },
+    ],
+    links: [{ href: '/poradna/jak-vybrat-pc-skrin/', label: 'Jak vybrat PC skříň' }],
+  },
+  cooler: {
+    title: 'Jak vybrat chladič procesoru',
+    blocks: [
+      { h: 'Patice a montáž', p: 'Chladič musí podporovat patici procesoru (montážní sady bývají v balení). Na AM5 pasuje většina chladičů pro AM4, protože rozteč úchytů zůstala stejná.' },
+      { h: 'Chladicí výkon', p: 'Uváděný chladicí výkon (TDP) by měl odpovídat procesoru s rezervou. Větší chladič se stejným výkonem může běžet tišeji.' },
+      { h: 'Výška a skříň', p: 'Velké věžové chladiče mívají kolem 150–170 mm; porovnejte výšku s maximem, které uvádí výrobce skříně, a hlídejte i vysoké moduly pamětí.' },
+    ],
+    links: [{ href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' }],
+  },
+  aio: {
+    title: 'Jak vybrat vodní chlazení',
+    blocks: [
+      { h: 'Velikost radiátoru', p: 'Radiátor 240 mm stačí na většinu procesorů, 360 mm má rezervu pro nejvýkonnější modely. Skříň musí mít pro radiátor místo; výrobce skříně ho uvádí.' },
+      { h: 'Patice a výbava', p: 'Ověřte podporu patice procesoru a délku hadic. Uzavřené AIO chlazení se neplní ani neudržuje.' },
+    ],
+    links: [{ href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' }],
+  },
+  monitor: {
+    title: 'Jak vybrat monitor',
+    blocks: [
+      { h: 'Rozlišení a grafika', p: 'Full HD (1920 × 1080) zvládne i levnější grafika, QHD (2560 × 1440) a 4K potřebují výkonnější kartu. Naměřená FPS u grafik ukazují, co karta v daném rozlišení zvládne.' },
+      { h: 'Obnovovací frekvence a panel', p: 'Pro hraní se hodí 144 Hz a víc. Panel IPS má věrné barvy, VA vyšší kontrast, OLED nejrychlejší odezvu a dokonalou černou.' },
+    ],
+    links: [{ href: '/metodika-fps/', label: 'Naměřená FPS ve hrách' }],
+  },
+};

@@ -26,7 +26,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       'Chladič v balení — když chybí, přidáte ho v kroku Chladič.',
     ],
     tip: 'Pro hraní obvykle stačí šest až osm jader, peníze se víc vyplatí dát do grafické karty.',
-    article: { href: '/poradna/jak-sestavit-pocitac/', label: 'Jak sestavit počítač' },
+    article: { href: '/poradna/jak-vybrat-procesor/', label: 'Jak vybrat procesor' },
   },
   {
     slot: 'motherboard',
@@ -40,7 +40,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       'Wi-Fi a počet slotů M.2, pokud je potřebujete.',
     ],
     tip: 'Novější procesor na starší desce může potřebovat aktualizaci BIOSu — konfigurátor vás upozorní.',
-    article: { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4 vs. DDR5' },
+    article: { href: '/poradna/jak-vybrat-zakladni-desku/', label: 'Jak vybrat základní desku' },
   },
   {
     slot: 'ram',
@@ -67,7 +67,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     ],
     tip: 'Pokud má procesor integrovanou grafiku a nehrajete, tento krok můžete přeskočit.',
     optional: true,
-    article: { href: '/poradna/jak-vybrat-zdroj/', label: 'Zdroj a konektory grafiky' },
+    article: { href: '/poradna/jak-vybrat-grafickou-kartu/', label: 'Jak vybrat grafickou kartu' },
   },
   {
     slot: 'ssd',
@@ -79,6 +79,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       'M.2 NVMe je rychlejší než SATA; deska musí mít volný slot M.2.',
     ],
     tip: 'Na zálohy a archiv můžete přidat levnější HDD disk.',
+    article: { href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' },
   },
   {
     slot: 'cooler',
@@ -91,6 +92,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       'Výška chladiče — musí se vejít do skříně.',
     ],
     tip: 'Má-li procesor chladič v balení, krok můžete přeskočit. Pro tichý počítač vyberte chladič s rezervou výkonu.',
+    article: { href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Pasta a chlazení procesoru' },
     optional: true,
   },
   {
@@ -115,6 +117,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       'Maximální délka grafiky a výška chladiče.',
       'Počet ventilátorů v balení — lepší proudění vzduchu.',
     ],
+    article: { href: '/poradna/jak-vybrat-pc-skrin/', label: 'Jak vybrat PC skříň' },
   },
 ];
 

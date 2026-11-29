@@ -1,0 +1,113 @@
+---
+// /herni-pc/ — hub for "herní pc" (4 300 searches/month, KD 1 in Ahrefs 29. 11. 2026): today's gaming builds by budget, each
+// with measured FPS of its graphics card (one published review, never estimated), plus build-vs-buy and links to guides.
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BuildCollage from '@/components/builds/BuildCollage.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { formatCzk } from '@/lib/pricing';
+import { catalog, productById } from '@/lib/data';
+import { RES, fpsFor } from '@/lib/games/fps';
+import { SITE, czDate } from '@/lib/site';
+
+const builds = presetResults().filter((x) => x.result.ok && x.preset.slug.startsWith('herni-pc-do-'));
+const rows = builds.map(({ preset, result }) => {
+  const pick = (slot: string) => result.picks.find((x) => x.slot === slot)?.cand;
+  const gpu = pick('gpu');
+  const g = gpu ? productById(gpu.id) : undefined;
+  const fps = g ? fpsFor(g.specs.gpuChip, g.specs.vramGb) : null;
+  const resIdx = preset.req.resolution === '4k' ? 2 : preset.req.resolution === 'qhd' ? 1 : 0;
+  const games = fps ? fps.games.filter((x) => x.fps[resIdx] != null).slice(0, 4) : [];
+  return { preset, result, cpu: pick('cpu')?.n, gpu: gpu?.n, chip: g?.specs.gpuChip, fps, games, resIdx };
+});
+const cheapest = rows[0];
+const date = catalog().lastImport;
+const faq: [string, string][] = [];
+if (cheapest) faq.push(['Kolik stojí herní PC?', `Nejlevnější kompatibilní herní sestava z dnešních cen vychází na ${formatCzk(cheapest.result.total)} (${cheapest.preset.name}, ceny k ${czDate(date)}). S vyšším rozpočtem roste hlavně výkon grafické karty, která ve hrách rozhoduje nejvíc.`]);
+if (rows.length > 1) faq.push(['Jakou grafiku dostanu za svůj rozpočet?', rows.map((r) => `${r.preset.short}: ${r.chip ?? r.gpu ?? '–'}`).join('; ') + '. Sestavy přepočítáváme každý den.']);
+faq.push(['Vyplatí se herní PC složit, nebo koupit hotové?', 'Složené PC bývá levnější a víte přesně, jaké díly v něm jsou; hotové má jednu záruku a je hned připravené. Po sestavení vám konfigurátor ukáže srovnatelný hotový počítač a rozdíl v ceně.']);
+faq.push(['Odkud jsou FPS?', 'FPS přebíráme beze změny z jednoho publikovaného testu pro každou kartu (např. ComputerBase), shodného čipu i velikosti paměti. Neodhadujeme je; karta bez testu FPS nemá.']);
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Herní PC sestavy podle rozpočtu',
+    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/sestavy/${r.preset.slug}/`, SITE.url).href, name: r.preset.name })),
+  },
+];
+---
+
+<Base title={`Herní PC: sestavy od ${cheapest ? formatCzk(cheapest.result.total) : ''} s naměřenými FPS`} description={`Herní PC podle rozpočtu${cheapest ? ` od ${formatCzk(cheapest.result.total)}` : ''}: kompatibilní sestavy z dnešních cen českých obchodů, naměřená FPS grafiky ve hrách a srovnání s hotovým počítačem.`} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Herní PC', href: '/herni-pc/' }]} />
+    <div class="panel mt-3 p-5 sm:p-6">
+      <h1 class="text-[28px] sm:text-[36px]">Herní PC podle rozpočtu</h1>
+      <p class="mt-2 max-w-[72ch] text-[15.5px] text-ink-2">
+        Herní sestavy skládáme každý den znovu z aktuálních cen. Zveřejníme jen sestavu, u které kontrola kompatibility nenašla konflikt ani chybějící údaj. U každé grafiky ukazujeme naměřená FPS ve hrách z publikovaného testu. Ceny k {czDate(date)}.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2.5">
+        <a class="btn btn-primary" href="/konfigurator/?ucel=gaming"><Icon name="plus" size={17} />Navrhnout vlastní herní PC</a>
+        <a class="btn" href="/komponenty/graficke-karty/">Grafické karty</a>
+      </div>
+    </div>
+
+    <ul class="mt-4 grid gap-4 md:grid-cols-2">
+      {
+        rows.map((r) => (
+          <li class="card flex flex-col p-4">
+            <a href={`/sestavy/${r.preset.slug}/`} class="no-underline">
+              <BuildCollage picks={r.result.picks} fallback="gaming" size="lg" />
+            </a>
+            <div class="mt-3 flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-[21px]">
+                  <a class="no-underline hover:underline" href={`/sestavy/${r.preset.slug}/`}>{r.preset.name}</a>
+                </h2>
+                <p class="text-[14px] text-muted">{[r.cpu, r.gpu].filter(Boolean).join(' · ')}</p>
+              </div>
+              <span class="tag-price !text-[19px]"><small>od</small>{formatCzk(r.result.total)}</span>
+            </div>
+            {r.fps && r.games.length > 0 ? (
+              <div class="mt-3 rounded-md border-2 border-line p-3">
+                <p class="text-[13px] font-bold">Naměřená FPS ({r.chip} {r.fps.gpu.vramGb} GB, {RES[r.resIdx]})</p>
+                <ul class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-[13.5px]">
+                  {r.games.map((g) => (
+                    <li class="flex justify-between gap-2">
+                      <span class="truncate">{g.name}</span>
+                      <strong class="num">{g.fps[r.resIdx]} FPS</strong>
+                    </li>
+                  ))}
+                </ul>
+                <p class="mt-1.5 text-[11.5px] text-muted">Zdroj: <a class="link" href={r.fps.test.url} rel="noopener nofollow" target="_blank">{r.fps.test.source}</a>, {r.fps.test.settings}</p>
+              </div>
+            ) : (
+              <p class="mt-3 text-[13px] text-muted">Pro tuto grafiku zatím nemáme naměřená FPS z testu se shodným čipem a pamětí.</p>
+            )}
+            <a class="btn mt-3 self-start" href={`/sestavy/${r.preset.slug}/`}>Zobrazit sestavu<Icon name="arrow-right" size={15} /></a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="panel mt-4 p-5" aria-labelledby="hp-faq-h">
+      <h2 id="hp-faq-h" class="panel-h">Časté otázky k hernímu PC</h2>
+      <div class="mt-2 grid gap-2">
+        {
+          faq.map(([q, a], i) => (
+            <details class="rounded-md border-2 border-line px-4 py-2.5" open={i === 0}>
+              <summary class="cursor-pointer font-bold">{q}</summary>
+              <p class="mt-1.5 text-[14.5px] text-ink-2">{a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="mt-4 flex flex-wrap gap-2">
+        <a class="chip" href="/poradna/jak-vybrat-grafickou-kartu/">Jak vybrat grafickou kartu</a>
+        <a class="chip" href="/poradna/slozit-pc-nebo-koupit-hotove/">Složit, nebo koupit hotové?</a>
+        <a class="chip" href="/navod/jak-slozit-pc/">Návod na složení</a>
+        <a class="chip" href="/metodika-fps/">Jak pracujeme s FPS</a>
+      </p>
+    </section>
+  </div>
+</Base>

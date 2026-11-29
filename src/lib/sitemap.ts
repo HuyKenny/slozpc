@@ -17,6 +17,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
   const pages: Url[] = [
     '/',
     '/konfigurator/',
+    '/herni-pc/',
     '/komponenty/',
     '/sestavy/',
     '/porovnani/',

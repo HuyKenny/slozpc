@@ -7,6 +7,8 @@ import { CATEGORIES, type Category } from '@/lib/catalog/categories';
 import { allFacets, byCat, catalog, productUrl } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { SITE, clip, czDate } from '@/lib/site';
+import { CATEGORY_GUIDE } from '@/lib/catalog/categoryGuide';
+import { getCollection } from 'astro:content';
 
 export function getStaticPaths() {
   return CATEGORIES.map((c) => ({ params: { cat: c.slug }, props: { c } }));
@@ -15,7 +17,28 @@ const { c } = Astro.props as { c: Category };
 const items = byCat(c.key).filter((p) => p.offers.length);
 const low = items.length ? Math.min(...items.map((p) => p.offers[0]!.price)) : null;
 const facets = allFacets().filter((f) => f.cat === c.key && f.index);
-const title = `${c.name} – srovnání cen${low ? ` od ${formatCzk(low)}` : ''}`;
+const title = `${c.name}: srovnání cen ${items.length.toLocaleString('cs-CZ')} produktů${low ? ` od ${formatCzk(low)}` : ''}`;
+const guide = CATEGORY_GUIDE[c.key];
+const articles = new Set((await getCollection('poradna')).map((a) => `/poradna/${a.id}/`));
+const guideLinks = (guide?.links ?? []).filter((l) => !l.href.startsWith('/poradna/') || articles.has(l.href));
+const cheapest = items.slice().sort((a, b) => a.offers[0]!.price - b.offers[0]!.price)[0];
+const top = (key: 'socket' | 'memoryType' | 'gpuChip' | 'capacityGb' | 'psuW' | 'formFactor') => {
+  const m = new Map<string, number>();
+  for (const p of items) {
+    const v = p.specs[key];
+    if (v != null) m.set(String(v), (m.get(String(v)) ?? 0) + 1);
+  }
+  return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+};
+const faqKey = c.key === 'cpu' || c.key === 'motherboard' ? 'socket' : c.key === 'gpu' ? 'gpuChip' : c.key === 'ram' ? 'memoryType' : c.key === 'ssd' ? 'capacityGb' : c.key === 'psu' ? 'psuW' : null;
+const faqLabel: Record<string, (v: string) => string> = { socket: (v) => `patice ${v}`, gpuChip: (v) => v, memoryType: (v) => v, capacityGb: (v) => (Number(v) >= 1000 ? `${Number(v) / 1000} TB` : `${v} GB`), psuW: (v) => `${v} W` };
+const faq: [string, string][] = [];
+if (cheapest) faq.push([`Kolik stojí nejlevnější ${c.one.toLowerCase()}?`, `Nejlevnější je ${cheapest.name} za ${formatCzk(cheapest.offers[0]!.price)} (ceny k ${czDate(catalog().lastImport)}). Ceny aktualizujeme každý den.`]);
+if (faqKey) {
+  const t = top(faqKey);
+  if (t.length >= 2) faq.push([`Jaké ${c.name.toLowerCase()} najdu nejčastěji?`, `V nabídce obchodů je nejvíc produktů s parametrem ${t.map(([v, n]) => `${faqLabel[faqKey]!(v)} (${n})`).join(', ')}.`]);
+}
+faq.push([`Jak poznám, že ${c.one.toLowerCase()} bude kompatibilní?`, `Vyberte ho v konfigurátoru: pravidla kompatibility zkontrolují patici, paměti, rozměry i napájení vůči ostatním dílům a chybějící údaj označí jako „Nelze ověřit“.`]);
 const description = clip(`${c.intro} ${items.length} produktů s aktuální cenou v českých obchodech. Filtry podle parametrů, kontrola kompatibility a historie cen.`);
 const jsonld = [
   {
@@ -71,6 +94,43 @@ const jsonld = [
         )
       }
     </div>
+    {
+      guide && (
+        <section class="panel mt-4 p-5" aria-labelledby="guide-h">
+          <h2 id="guide-h" class="panel-h">{guide.title}</h2>
+          <div class="mt-3 grid gap-4 md:grid-cols-3">
+            {guide.blocks.map((b) => (
+              <div>
+                <h3 class="text-[16px] font-bold">{b.h}</h3>
+                <p class="mt-1 text-[14.5px] leading-relaxed text-ink-2">{b.p}</p>
+              </div>
+            ))}
+          </div>
+          {guideLinks.length > 0 && (
+            <p class="mt-4 flex flex-wrap gap-2">
+              {guideLinks.map((l) => (
+                <a class="chip" href={l.href}>{l.label}</a>
+              ))}
+            </p>
+          )}
+        </section>
+      )
+    }
+    {
+      items.length > 0 && (
+        <section class="panel mt-3 p-5" aria-labelledby="cat-faq-h">
+          <h2 id="cat-faq-h" class="panel-h">Časté otázky: {c.name.toLowerCase()}</h2>
+          <div class="mt-2 grid gap-2">
+            {faq.map(([q, a], i) => (
+              <details class="rounded-md border-2 border-line px-4 py-2.5" open={i === 0}>
+                <summary class="cursor-pointer font-bold">{q}</summary>
+                <p class="mt-1.5 text-[14.5px] text-ink-2">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )
+    }
     <p class="mt-4 text-[12px] text-muted">Ceny aktualizujeme jednou denně, naposledy {czDate(catalog().lastImport)}. Pořadí neovlivňuje výše provize.</p>
   </div>
 </Base>
