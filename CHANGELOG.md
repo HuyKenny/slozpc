@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 — 2026-11-29 — content gap vs. competitors (Ahrefs)
+- /herni-pc/ targets „herní pc / herní počítač“ (~20 tis. hledání): budget table with measured Cyberpunk FPS, buying guide, PAA answers (CPU and PSU for RTX 5070).
+- Budget pages always exist (herní PC do 10/15/20 tis.): honest answer when no gaming build fits — cheapest real build and how much over, an iGPU build within budget, real prebuilt PCs from the feeds; noindex without an alternative.
+- /sestavy/ targets „pc sestavy“: grouped by purpose, collages, FPS, FAQ; nav label „PC sestavy“.
+- /nejlepsi-graficke-karty/: Kč per FPS ranking per resolution (one test per table, today's prices); 9 „X vs Y“ pages for searched chip pairs measured in the same test (`src/lib/games/value.ts`, `pairs.ts`, tests).
+- 8 new guides (cost of a PC with live build prices, choosing a gaming / desktop PC, AMD vs Intel, SSD vs HDD, testing a new PC, finding your components, replacing a GPU) — 20 guides in total.
+- Glossary pages „co je …“ (procesor, RAM, SSD, GPU, BIOS, základní deska, zdroj) with DefinedTerm, linked from categories.
+
 ## 0.9.0 — 2026-11-29 — centred guides, clean categories, copy for players, on-page SEO
 - Poradna as a centred blog (white sheet, reading time, sticky contents + configurator CTA, „Čti dál“), overview with lead article and topics; all text pages centred.
 - Images are linked with a content hash (`?v=`, `scripts/generation/asset-hashes.ts` before every build): replaced icons never show a stale white version from a 7-day cache. No white tiles behind icons.

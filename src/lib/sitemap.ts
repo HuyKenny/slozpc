@@ -54,11 +54,12 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
       .filter((f) => f.index)
       .map((f) => ({ loc: abs(`/komponenty/${CAT[f.cat].slug}/${f.slug}/`), lastmod: day })),
   ];
+  const terms = (await getCollection('slovnik')).map((t) => ({ loc: abs(`/slovnik/${t.id}/`), lastmod: t.data.updated }));
   const guides = (await getCollection('poradna')).map((a) => ({ loc: abs(`/poradna/${a.id}/`), lastmod: a.data.updated, image: abs(a.data.image.src) }));
   const prods = products()
     .filter((p) => p.offers.length)
     .map((p) => ({ loc: abs(productUrl(p)), lastmod: p.offers[0]?.seen }));
-  const sets: Record<string, Url[]> = { pages: [...pages, ...builds], kategorie: cats, poradna: guides };
+  const sets: Record<string, Url[]> = { pages: [...pages, ...builds], kategorie: cats, poradna: [...guides, ...terms] };
   for (let i = 0; i * PRODUCTS_PER_FILE < prods.length; i++) sets[`produkty-${i + 1}`] = prods.slice(i * PRODUCTS_PER_FILE, (i + 1) * PRODUCTS_PER_FILE);
   return sets;
 }

@@ -1,5 +1,7 @@
 ---
 import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+const pages = (await getCollection('slovnik')).sort((a, b) => a.data.term.localeCompare(b.data.term, 'cs'));
 const terms: Array<[string, string]> = [
   ['AIO', 'Uzavřené vodní chlazení (all-in-one): čerpadlo, radiátor a hadice tvoří jeden celek.'],
   ['ATX, Micro-ATX, Mini-ITX', 'Formáty základních desek od největší po nejmenší. Určují, do jaké skříně se deska vejde.'],
@@ -17,7 +19,10 @@ const terms: Array<[string, string]> = [
 ];
 ---
 
-<Page title="Slovník pojmů – počítačové komponenty" h1="Slovník pojmů" description="Vysvětlení pojmů, se kterými se setkáte při výběru komponent: patice, DDR5, M.2, TDP, 12V-2x6 a další." updated="28. 11. 2026">
+<Page title="Slovník pojmů – počítačové komponenty" h1="Slovník pojmů" description="Vysvětlení pojmů, se kterými se setkáš při výběru komponent: patice, DDR5, M.2, TDP, 12V-2x6 a další." updated="28. 11. 2026">
+  <h2>Základní díly počítače</h2>
+  <ul>{pages.map((x) => <li><a href={`/slovnik/${x.id}/`}><strong>{x.data.term}</strong></a>: {x.data.description}</li>)}</ul>
+  <h2>Další pojmy</h2>
   <dl>
     {
       terms.map(([t, d]) => (

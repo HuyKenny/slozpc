@@ -26,4 +26,18 @@ const poradna = defineCollection({
   }),
 });
 
-export const collections = { poradna };
+// Slovník: one page per searched term ("co je procesor", "co je ram"…), definition in the first sentence.
+const slovnik = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/slovnik' }),
+  schema: z.object({
+    term: z.string(),
+    title: z.string().max(70),
+    description: z.string().max(170),
+    updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    category: z.string().regex(/^\/komponenty\/[a-z-]+\/$/),
+    guide: z.string().regex(/^\/poradna\/[a-z0-9-]+\/$/),
+    sources: z.array(z.object({ title: z.string(), url: z.url() })).min(1),
+  }),
+});
+
+export const collections = { poradna, slovnik };

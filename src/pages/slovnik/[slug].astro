@@ -1,0 +1,36 @@
+---
+import Page from '@/layouts/Page.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { SITE, czDate } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('slovnik');
+  return all.map((t) => ({ params: { slug: t.id }, props: { t, all } }));
+}
+const { t, all } = Astro.props as { t: CollectionEntry<'slovnik'>; all: CollectionEntry<'slovnik'>[] };
+const { Content } = await render(t);
+const guides = new Set((await getCollection('poradna')).map((a) => `/poradna/${a.id}/`));
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTerm',
+    name: t.data.term,
+    description: t.data.description,
+    url: new URL(`/slovnik/${t.id}/`, SITE.url).href,
+    inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Slovník SložPC', url: `${SITE.url}/slovnik/` },
+  },
+];
+---
+
+<Page title={t.data.title} h1={t.data.title} description={t.data.description} crumbs={[{ name: 'Slovník', href: '/slovnik/' }, { name: t.data.term, href: `/slovnik/${t.id}/` }]} updated={czDate(t.data.updated)} jsonld={jsonld}>
+  <Content />
+  <p class="!mt-6 flex flex-wrap gap-2">
+    <a class="btn btn-primary" href={t.data.category}>Ceny v katalogu<Icon name="arrow-right" size={15} /></a>
+    {guides.has(t.data.guide) && <a class="btn" href={t.data.guide}>Jak vybrat</a>}
+  </p>
+  <h2>Zdroje</h2>
+  <ul>{t.data.sources.map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.title}</a></li>)}</ul>
+  <h2>Další pojmy</h2>
+  <p>{all.filter((x) => x.id !== t.id).map((x, i) => <>{i > 0 && ' · '}<a href={`/slovnik/${x.id}/`}>{x.data.term}</a></>)}</p>
+</Page>

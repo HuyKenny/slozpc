@@ -21,7 +21,13 @@ const facets = allFacets().filter((f) => f.cat === c.key && f.index);
 const title = `${c.name}: srovnání cen ${items.length.toLocaleString('cs-CZ')} produktů${low ? ` od ${formatCzk(low)}` : ''}`;
 const guide = CATEGORY_GUIDE[c.key];
 const articles = new Set((await getCollection('poradna')).map((a) => `/poradna/${a.id}/`));
-const guideLinks = (guide?.links ?? []).filter((l) => !l.href.startsWith('/poradna/') || articles.has(l.href));
+const TERM: Partial<Record<string, [string, string]>> = { cpu: ['procesor', 'Co je procesor'], ram: ['ram', 'Co je RAM'], ssd: ['ssd', 'Co je SSD'], gpu: ['gpu', 'Co je GPU'], motherboard: ['zakladni-deska', 'Co je základní deska'], psu: ['zdroj', 'Co je zdroj'] };
+const termIds = new Set((await getCollection('slovnik')).map((t) => t.id));
+const term = TERM[c.key];
+const guideLinks = [
+  ...(guide?.links ?? []).filter((l) => !l.href.startsWith('/poradna/') || articles.has(l.href)),
+  ...(term && termIds.has(term[0]) ? [{ href: `/slovnik/${term[0]}/`, label: term[1] }] : []),
+];
 const cheapest = items.slice().sort((a, b) => a.offers[0]!.price - b.offers[0]!.price)[0];
 const top = (key: 'socket' | 'memoryType' | 'gpuChip' | 'capacityGb' | 'psuW' | 'formFactor') => {
   const m = new Map<string, number>();
