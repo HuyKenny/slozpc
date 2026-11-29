@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 — 2026-11-29 — „PC konfigurátor“ + new shops
+- Target „pc konfigurátor“ (400/měs., KD 0; cluster ~1 500 incl. konfigurátor pc, sestavení pc, pc na míru). SERP: Alza
+  (DR 81, URL with 3 RD), Smarty (7 RD), TSBOHEMIA, hal3000, CZC article, forgaming (0 RD), Mironet; PAA „Jak si sestavit
+  vlastní PC?“, „Kolik stojí složení PC?“, „Jak zjistím konfiguraci PC?“. Shop configurators are apps without text.
+- /konfigurator/: start step server-rendered (no „Načítám…“), ~1 000 words of content (how it works, the real checks from
+  rules.ts, live numbers, modes, shop vs. independent configurator, FAQ), WebApplication + FAQPage JSON-LD, breadcrumbs.
+- Anchors „PC konfigurátor“ in nav, footer, homepage H1, guides CTA, /herni-pc/; volný/expert retitled (no cannibalisation).
+- Guide „Jak sestavit PC v konfigurátoru: návod krok za krokem“.
+- Shops: Počítače24.cz (refurbished desktops, own /hotove-pc/repasovane/ pages, never in build-vs-buy), XM.cz (EAN offers),
+  Comfor.cz (EAN offers via the Pi relay); CSP img-src for HPmarket and the Shoptet CDN.
+
 ## 1.2.0 — 2026-11-29 — SEO round 2: keyword analysis + content gap (Ahrefs CZ)
 - CPU detail pages as hubs (~25 tis. searches on CPU models, KD 0–4): what the CPU needs (boards on its socket, memory,
   cooler with enough TDP), same-socket comparison table, builds using it, data-answered FAQ + FAQPage JSON-LD.
