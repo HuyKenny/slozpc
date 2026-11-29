@@ -8,6 +8,8 @@ import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/lib/icons';
 import { allFacets } from '@/lib/data';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { prebuiltRows } from '@/lib/recommendation/budget';
+import { MIN_PREBUILT_INDEX, PREBUILT_PAGES } from '@/lib/prebuilt/pages';
 const CHIP_ORDER = ['GeForce RTX 5070', 'GeForce RTX 5060 Ti', 'GeForce RTX 5060', 'GeForce RTX 5080', 'GeForce RTX 5090', 'Radeon RX 9070 XT', 'Radeon RX 9060 XT', 'GeForce RTX 5070 Ti'];
 const chipLinks = allFacets()
   .filter((f) => f.key === 'gpuChip' && f.index)
@@ -19,12 +21,15 @@ const budgetLinks = presetResults()
   .filter((x) => x.preset.slug.startsWith('herni-pc-do-'))
   .map((x) => ({ href: `/sestavy/${x.preset.slug}/`, label: `do ${Math.round(Number(x.preset.slug.replace(/\D/g, '')) / 1000)} tis.`, name: x.preset.name }));
 const year = new Date().getFullYear();
+// prebuilt PC pages only when the build has them (fixtures have no prebuilt feed)
+const pre = prebuiltRows();
+const preLinks = PREBUILT_PAGES.filter((p) => (p.slug === '' || p.slug === 'mini-pc') && pre.filter(p.match).length >= MIN_PREBUILT_INDEX).map((p) => ({ href: `/hotove-pc/${p.slug ? `${p.slug}/` : ''}`, label: p.slug ? 'Mini PC' : 'Hotové PC' }));
 // Footer kept short (Kenny 29. 11.: „aby nebyl tak dlouhý“): five link columns, nothing that the main nav already has
 // twice, legal/about links in the bottom bar.
 const cols = [
   { title: 'Komponenty', links: CATEGORIES.filter((c) => c.core).slice(0, 8).map((c) => ({ href: `/komponenty/${c.slug}/`, label: c.name })) },
   ...(chipLinks.length ? [{ title: 'Grafické karty', links: [{ href: '/nejlepsi-graficke-karty/', label: 'Nejlepší grafiky' }, ...chipLinks.slice(0, 5)] }] : []),
-  { title: 'Herní PC', links: [{ href: '/herni-pc/', label: 'Herní PC podle rozpočtu' }, { href: '/sestavy/', label: 'Všechny PC sestavy' }], chips: budgetLinks },
+  { title: 'Herní PC', links: [{ href: '/herni-pc/', label: 'Herní PC podle rozpočtu' }, { href: '/sestavy/', label: 'Všechny PC sestavy' }, ...preLinks], chips: budgetLinks },
   {
     title: 'Nástroje',
     links: [
@@ -32,6 +37,7 @@ const cols = [
       { href: '/konfigurator/volny/', label: 'Volný konfigurátor' },
       { href: '/konfigurator/expert/', label: 'Konfigurátor (expert)' },
       { href: '/porovnani/', label: 'Porovnání komponent' },
+      { href: '/historie-cen/', label: 'Historie cen' },
       { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
       { href: '/nastroje/kalkulacka-spotreby/', label: 'Kalkulačka spotřeby' },
     ],

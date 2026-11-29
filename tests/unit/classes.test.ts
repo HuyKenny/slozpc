@@ -79,3 +79,21 @@ describe('cpu hub', () => {
     expect(h.faq.find(([q]) => q.startsWith('Ve kterých sestavách'))?.[1]).toContain('Herní PC do 40 000 Kč');
   });
 });
+
+import { isGamingGpu, isMini, isWorkstationGpu } from '@/lib/prebuilt/pages';
+describe('prebuilt PC pages', () => {
+  it('mini only from the name, never a "Micro Tower"', () => {
+    expect(isMini('MSI Cubi NUC (1MG-435EU) černý')).toBe(true);
+    expect(isMini('Lenovo IdeaCentre Mini 01IRH10R')).toBe(true);
+    expect(isMini('HP ProDesk Mini Tower 400')).toBe(false);
+    expect(isMini('Dell OptiPlex Micro 7010')).toBe(false);
+    expect(isMini('Minimalist PC')).toBe(false);
+  });
+  it('gaming vs workstation graphics', () => {
+    expect(isGamingGpu('GeForce RTX 5060 Ti')).toBe(true);
+    expect(isGamingGpu('Radeon RX 9070 XT')).toBe(true);
+    expect(isGamingGpu('RTX A400')).toBe(false);
+    expect(isWorkstationGpu('RTX PRO 2000')).toBe(true);
+    expect(isGamingGpu(null)).toBe(false);
+  });
+});

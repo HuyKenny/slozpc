@@ -1,0 +1,138 @@
+---
+// /hotove-pc/ + subpages: real prebuilt PCs from the shops' feeds (src/lib/prebuilt/pages.ts). Gaming PCs carry the
+// build-vs-buy context from today's data: the cheapest card with the same chip and our cheapest build with it.
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import ShopLogo from '@/components/ui/ShopLogo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { MIN_PREBUILT_INDEX, MIN_PREBUILT_PAGE, PREBUILT_PAGES, PREBUILT_SHOWN, isGamingGpu, type PrebuiltPage } from '@/lib/prebuilt/pages';
+import { prebuiltRows } from '@/lib/recommendation/budget';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { byCat, catalog, productById } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { SITE, czDate } from '@/lib/site';
+import type { PrebuiltRow } from '@/types/catalog';
+
+export function getStaticPaths() {
+  const rows = prebuiltRows();
+  return PREBUILT_PAGES.map((page) => ({ page, items: rows.filter(page.match).sort((a, b) => a.p - b.p) }))
+    .filter((x) => x.page.slug === '' || x.items.length >= MIN_PREBUILT_PAGE)
+    .map((x) => ({ params: { slug: x.page.slug || undefined }, props: x }));
+}
+const { page, items } = Astro.props as { page: PrebuiltPage; items: PrebuiltRow[] };
+const date = catalog().lastImport;
+const rows = prebuiltRows();
+const siblings = PREBUILT_PAGES.filter((p) => p.slug !== page.slug && rows.filter(p.match).length >= MIN_PREBUILT_INDEX);
+const index = items.length >= MIN_PREBUILT_INDEX;
+const shown = items.slice(0, PREBUILT_SHOWN);
+const low = items[0]?.p;
+
+// build-vs-buy context per graphics chip, computed once
+const cardLow = new Map<string, number>();
+for (const g of byCat('gpu')) if (g.specs.gpuChip && g.offers.length) cardLow.set(g.specs.gpuChip, Math.min(cardLow.get(g.specs.gpuChip) ?? Infinity, g.offers[0]!.price));
+const buildLow = new Map<string, { total: number; slug: string }>();
+for (const x of presetResults()) {
+  if (!x.result.ok) continue;
+  const id = x.result.picks.find((k) => k.slot === 'gpu')?.cand.id;
+  const chip = id ? productById(id)?.specs.gpuChip : undefined;
+  if (chip && x.result.total < (buildLow.get(chip)?.total ?? Infinity)) buildLow.set(chip, { total: x.result.total, slug: x.preset.slug });
+}
+const gb = (n: number) => (n >= 1000 ? `${n / 1000} TB` : `${n} GB`);
+const title = `${page.title}${low ? ` od ${formatCzk(low)}` : ''}`;
+const description = `${page.lead} ${items.length} počítačů s cenou k ${czDate(date)}.`.slice(0, 165);
+const path = `/hotove-pc/${page.slug ? `${page.slug}/` : ''}`;
+const crumbs = [{ name: 'Hotové PC', href: '/hotove-pc/' }, ...(page.slug ? [{ name: page.h1, href: path }] : [])];
+const faq: [string, string][] = [];
+if (low) faq.push([`Kolik stojí ${page.slug ? page.h1.toLowerCase() : 'hotový počítač'}?`, `Nejlevnější ${page.slug ? 'počítač v tomto výběru' : 'hotový stolní počítač'} dnes stojí ${formatCzk(low)}, nejdražší ${formatCzk(items[items.length - 1]!.p)} (ceny k ${czDate(date)}).`]);
+faq.push(['Vyplatí se koupit hotové PC, nebo ho složit?', 'Hotový počítač je hotový a má záruku jako celek. Složený bývá za stejné peníze silnější a víš, co v něm je. U herních počítačů proto ukazujeme, kolik stojí samotná grafika a naše nejlevnější kompatibilní sestava se stejnou grafikou.']);
+faq.push(['Odkud jsou údaje o počítačích?', 'Název, cenu, procesor, grafiku, paměť a disk bereme z produktových feedů obchodů. Grafiku poznáváme podle čipu v parametrech; když ho obchod neuvádí, počítač bereme jako bez samostatné grafiky.']);
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: page.h1, numberOfItems: items.length, itemListElement: shown.slice(0, 30).map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.n })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+
+<Base title={title} description={description} jsonld={jsonld} noindex={!index} canonicalPath={path}>
+  <div class="wrap pt-5">
+    <Breadcrumbs items={crumbs} />
+    <header class="mt-3 max-w-[72ch]">
+      <h1 class="text-[28px] leading-tight sm:text-[34px]">{page.h1}</h1>
+      <p class="mt-2 text-[15.5px] text-ink-2">{page.lead} {items.length} počítačů, ceny k {czDate(date)}.</p>
+    </header>
+    {
+      siblings.length > 0 && (
+        <nav class="mt-4 flex flex-wrap gap-2" aria-label="Výběry hotových PC">
+          {siblings.map((s) => (
+            <a class="chip !py-1 !text-[13.5px]" href={`/hotove-pc/${s.slug ? `${s.slug}/` : ''}`}>
+              {s.slug ? s.h1 : 'Všechny hotové PC'}
+            </a>
+          ))}
+          <a class="chip !py-1 !text-[13.5px]" href="/sestavy/">Složené PC sestavy</a>
+        </nav>
+      )
+    }
+
+    <ul class="reveal-grid mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        shown.map((r) => {
+          const chip = isGamingGpu(r.gpu) ? r.gpu! : null;
+          const card = chip ? cardLow.get(chip) : undefined;
+          const build = chip ? buildLow.get(chip) : undefined;
+          return (
+            <li class="card flex min-w-0 flex-col gap-2 p-4">
+              <div class="flex items-start gap-3">
+                {r.img && <img src={r.img} alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="h-[72px] w-[72px] shrink-0 rounded-xl bg-white object-contain" />}
+                <span class="min-w-0 break-words font-bold leading-snug">{r.n}</span>
+              </div>
+              <span class="text-[13.5px] text-muted">{[r.cpu, r.gpu ?? 'grafika v procesoru', `${r.ram} GB RAM`, r.disk ? `${gb(r.disk)} disk` : null, r.win ? 'Windows' : null].filter(Boolean).join(' · ')}</span>
+              {(card || build) && (
+                <span class="rounded-md bg-bg-2 px-3 py-2 text-[13px] text-ink-2">
+                  {card && <>Grafika {chip!.replace(/^(GeForce|Radeon) /, '')} sama od {formatCzk(card)}.</>}
+                  {build && (
+                    <>
+                      {' '}Složená sestava s ní od <a href={`/sestavy/${build.slug}/`}>{formatCzk(build.total)}</a>.
+                    </>
+                  )}
+                </span>
+              )}
+              <span class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="price text-[20px]">{formatCzk(r.p)}</span>
+                <a class="btn btn-sm btn-primary" href={r.u} rel="sponsored nofollow noopener" target="_blank">
+                  <ShopLogo id={r.s} size="sm" />
+                  Do obchodu
+                </a>
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+    {items.length > shown.length && <p class="mt-4 text-[14px] text-muted">Zobrazujeme {shown.length} nejlevnějších z {items.length}. Zúžit můžeš výběry nahoře.</p>}
+
+    <section class="mt-10 grid gap-4 md:grid-cols-[1.4fr_1fr]" aria-labelledby="buy-h">
+      <div class="panel p-5 sm:p-6">
+        <h2 id="buy-h" class="text-[22px]">Koupit hotové, nebo složit?</h2>
+        <p class="mt-2 text-[15px] text-ink-2">Hotový počítač vybalíš a jedeš, záruku řešíš s jedním obchodem. Složený bývá za stejné peníze silnější a víš přesně, co v něm je. Konfigurátor ti pohlídá, že díly do sebe zapadnou, a ukáže, kde je který díl nejlevnější.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a class="btn btn-primary" href="/konfigurator/"><Icon name="plus" size={16} />Složit vlastní PC</a>
+          <a class="btn" href="/sestavy/">Hotové sestavy dílů</a>
+          <a class="btn" href="/poradna/slozit-pc-nebo-koupit-hotove/">Složit, nebo koupit?</a>
+        </div>
+      </div>
+      <div class="panel p-5 sm:p-6">
+        <h2 class="text-[18px]">Časté otázky</h2>
+        <div class="mt-2 grid gap-2">
+          {
+            faq.map(([q, a], i) => (
+              <details class="rounded-md border-2 border-line px-4 py-2.5" open={i === 0}>
+                <summary class="cursor-pointer font-bold">{q}</summary>
+                <p class="mt-1.5 text-[14px] text-ink-2">{a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+    <p class="mt-4 text-[12.5px] text-muted">Ceny a parametry přebíráme z feedů obchodů ({SITE.name} zboží neprodává). Platí údaje v obchodě v okamžiku nákupu.</p>
+  </div>
+</Base>
