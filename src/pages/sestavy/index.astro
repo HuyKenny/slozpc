@@ -57,7 +57,7 @@ const jsonld = [
         <section id={g.id} class="mt-8 scroll-mt-40" aria-labelledby={`${g.id}-h`}>
           <h2 id={`${g.id}-h`} class="text-[24px] sm:text-[28px]">{g.title}</h2>
           <p class="mt-1 text-ink-2">{g.sub}</p>
-          <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul class="reveal-grid mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {g.items.map(({ preset, result }) => {
               const cpu = result.picks.find((x) => x.slot === 'cpu')?.cand.n;
               const gpu = result.picks.find((x) => x.slot === 'gpu')?.cand.sp.gpuChip;

@@ -337,7 +337,7 @@ function StartScreen(p: StartProps) {
                 class={`card relative flex flex-col items-center gap-1 p-3 text-center transition ${on ? 'purpose-on' : 'card-hover !bg-bg-2'}`}
               >
                 {on && (
-                  <span class="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full border-2 border-frame bg-sun text-[#14181f]">
+                  <span class="pop absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full border-2 border-frame bg-sun text-[#14181f]">
                     <I n="check" size={16} />
                   </span>
                 )}

@@ -7,11 +7,35 @@ export function I({ n, size = 18, class: cls = '' }: { n: string; size?: number;
   return <span class={`inline-flex shrink-0 [&>svg]:h-full [&>svg]:w-full ${cls}`} style={{ width: `${size}px`, height: `${size}px` }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon(n) }} />;
 }
 
+const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BUMP: Record<'bump' | 'pop' | 'shake', [Keyframe[], number]> = {
+  bump: [[{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], 260],
+  pop: [[{ transform: 'scale(0.6)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], 340],
+  shake: [[{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(0)' }], 360],
+};
+/** Plays a one-off transform animation (Web Animations API, compositor-only) when `dep` changes; never on first render,
+ * never with reduced motion. Returns the ref for the element to animate. */
+export function useBump<T extends HTMLElement>(dep: unknown, kind: keyof typeof BUMP | ((dep: unknown) => keyof typeof BUMP) = 'bump') {
+  const ref = useRef<T>(null);
+  const prev = useRef(dep);
+  useEffect(() => {
+    if (prev.current === dep) return;
+    prev.current = dep;
+    const el = ref.current;
+    if (!el || typeof el.animate !== 'function' || reduceMotion()) return;
+    const [frames, ms] = BUMP[typeof kind === 'function' ? kind(dep) : kind];
+    el.animate(frames, { duration: ms, easing: 'cubic-bezier(0.3, 1.4, 0.5, 1)' });
+  }, [dep]);
+  return ref;
+}
+const statusMotion = (s: unknown) => (s === 'INCOMPATIBLE' ? 'shake' : 'pop');
+
 const ST_ICON: Record<Status, string> = { COMPATIBLE: 'circle-check', WARNING: 'triangle-alert', INCOMPATIBLE: 'circle-x', UNKNOWN: 'circle-help' };
 
-export function StatusChip({ status, label }: { status: Status; label?: string }) {
+export function StatusChip({ status, label, popIn }: { status: Status; label?: string; popIn?: boolean }) {
+  const bump = useBump<HTMLSpanElement>(status, statusMotion);
   return (
-    <span class={`st st-${status}`}>
+    <span ref={bump} class={`st st-${status}${popIn ? ' pop' : ''}`}>
       <I n={ST_ICON[status]} size={14} />
       {label ?? STATUS_LABEL[status]}
     </span>
@@ -29,6 +53,7 @@ const ST_TEXT: Record<Status, string> = {
 export function StatusExplain({ status, results, missing = [], label, more }: { status: Status; results: CheckResult[]; missing?: string[]; label?: string; more?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const bump = useBump<HTMLButtonElement>(status, statusMotion);
   const issues = results.filter((r) => r.status !== 'COMPATIBLE');
   useEffect(() => {
     if (!open) return;
@@ -42,10 +67,10 @@ export function StatusExplain({ status, results, missing = [], label, more }: { 
       document.removeEventListener('pointerdown', close);
     };
   }, [open]);
-  if (status === 'COMPATIBLE' && !missing.length) return <StatusChip status={status} label={label} />;
+  if (status === 'COMPATIBLE' && !missing.length) return <StatusChip status={status} label={label} popIn />;
   return (
     <span ref={ref} class="relative inline-block" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" class={`st st-${status} cursor-pointer`} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button ref={bump} type="button" class={`st st-${status} cursor-pointer`} aria-expanded={open} onClick={() => setOpen(!open)}>
         <I n={ST_ICON[status]} size={14} />
         {label ?? STATUS_LABEL[status]}
         <I n="chevron-down" size={12} />

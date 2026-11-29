@@ -7,7 +7,11 @@ interface Props {
   wordmark?: boolean;
 }
 const { size = 38, wordmark = true } = Astro.props;
-const svg = mark.replace('<svg ', `<svg width="${size}" height="${size}" aria-hidden="true" class="logo-mark shrink-0" `);
+let pin = 0;
+const svg = mark
+  .replace('<svg ', `<svg width="${size}" height="${size}" aria-hidden="true" class="logo-mark shrink-0" `)
+  // pins = the first 12 rects (generator order); --i staggers their power-up animation
+  .replace(/<rect (?=x="[\d.]+" y="[\d.]+" width="(?:3|5\.5)")/g, () => (pin < 12 ? `<rect style="--i:${pin++}" ` : '<rect '));
 ---
 
 <span class="logo inline-flex items-center gap-2.5 text-ink">
@@ -27,5 +31,32 @@ const svg = mark.replace('<svg ', `<svg width="${size}" height="${size}" aria-hi
   }
   a:hover .logo :global(.logo-mark) {
     transform: rotate(-8deg) scale(1.05);
+  }
+  /* the 12 pins (first children of the mark's group) "power up" once on load and again on hover: opacity only */
+  @media (prefers-reduced-motion: no-preference) {
+    .logo :global(.logo-mark > g > rect:nth-child(-n + 12)) {
+      animation: pin-on 0.5s ease-out both;
+      animation-delay: calc(var(--i, 0) * 35ms + 0.2s);
+    }
+    a:hover .logo :global(.logo-mark > g > rect:nth-child(-n + 12)) {
+      animation-name: pin-on-2;
+      animation-delay: calc(var(--i, 0) * 35ms);
+    }
+  }
+  @keyframes pin-on {
+    0% {
+      opacity: 0.15;
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+  @keyframes pin-on-2 {
+    0% {
+      opacity: 0.15;
+    }
+    60% {
+      opacity: 1;
+    }
   }
 </style>

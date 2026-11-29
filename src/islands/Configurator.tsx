@@ -12,7 +12,7 @@ import { merchantName } from '@/lib/merchants';
 import type { CatalogRow } from '@/types/catalog';
 import { $store, currentBuild, deleteBuild, duplicateBuild, initStore, newBuild, renameBuild, selectBuild, setItems } from './buildStore';
 import { loadCategory, rowOffers, toPart } from './data';
-import { I, Img, StatusChip, StatusExplain } from './ui';
+import { I, Img, StatusChip, StatusExplain, useBump } from './ui';
 import { Picker } from './Picker';
 
 interface Resolved {
@@ -86,6 +86,7 @@ export default function Configurator() {
   const power = useMemo(() => estimatePower(partsBuild), [partsBuild]);
   const lines: Line[] = resolved.filter((r) => r.row).map((r) => ({ id: r.item.id, name: r.row!.n, qty: r.item.qty, offers: rowOffers(r.row!) }));
   const price = buildPrice(lines);
+  const totalBump = useBump<HTMLParagraphElement>(price.total);
   const plans = useMemo(() => (lines.length ? optimize(lines) : null), [lines.map((l) => `${l.id}.${l.qty}`).join()]);
   const statusOf = (id: string): Status | null => {
     const rs = report.results.filter((x) => x.parts.includes(id));
@@ -181,7 +182,7 @@ export default function Configurator() {
                     const st = statusOf(r.item.id);
                     const o = r.row?.o[0];
                     return (
-                      <div key={r.item.id} class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[140px_minmax(0,1fr)_100px_136px_auto]">
+                      <div key={r.item.id} class="slot-in grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[140px_minmax(0,1fr)_100px_136px_auto]">
                         <span class="col-span-2 flex items-center gap-2 text-[13px] font-medium text-ink-2 md:col-span-1">
                           <I n={CAT[SLOT[s.key].cats[0]!].icon} size={16} class="text-muted" />
                           {s.name}
@@ -299,7 +300,7 @@ export default function Configurator() {
       <aside class="lg:sticky lg:top-[72px] lg:self-start" aria-label="Souhrn sestavy">
         <div class="card p-4">
           <p class="eyebrow">Celkem</p>
-          <p class="num mt-1 text-[30px] font-semibold leading-none">{formatCzk(price.total)}</p>
+          <p ref={totalBump} class="num mt-1 origin-left text-[30px] font-semibold leading-none">{formatCzk(price.total)}</p>
           <p class="mt-1 text-[12px] text-muted">
             {price.priced} {price.priced === 1 ? 'komponenta' : price.priced >= 2 && price.priced <= 4 ? 'komponenty' : 'komponent'} · nejnižší ceny v zapojených obchodech, bez dopravy
           </p>

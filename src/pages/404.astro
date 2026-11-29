@@ -1,9 +1,11 @@
 ---
 import Base from '@/layouts/Base.astro';
+import Logo from '@/components/layout/Logo.astro';
 ---
 
 <Base title="Stránka nenalezena" description="Tato stránka neexistuje." noindex>
-  <div class="wrap py-20 text-center">
+  <div class="wrap py-16 text-center">
+    <div class="unplugged mx-auto mb-6 w-fit"><Logo size={112} wordmark={false} /></div>
     <p class="eyebrow">Chyba 404</p>
     <h1 class="mt-2 text-[30px] font-semibold">Tuhle stránku jsme nenašli. Zmizela jako šroubek pod stolem.</h1>
     <p class="mt-2 text-ink-2">Produkt možná z nabídky obchodů zmizel, nebo je v adrese překlep. Zkus hledání nahoře, nebo skoč rovnou do konfigurátoru.</p>
@@ -13,3 +15,37 @@ import Base from '@/layouts/Base.astro';
     </div>
   </div>
 </Base>
+
+<style>
+  /* a processor that lost contact: wobbles, pins flicker (small element, transform/opacity only) */
+  @media (prefers-reduced-motion: no-preference) {
+    .unplugged :global(.logo-mark) {
+      animation: wobble 2.4s ease-in-out infinite;
+    }
+    .unplugged :global(.logo-mark > g > rect:nth-child(-n + 12)) {
+      animation: flicker 1.8s steps(1) infinite;
+      animation-delay: calc(var(--i, 0) * 0.13s);
+    }
+  }
+  @keyframes wobble {
+    0%,
+    100% {
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg) translateY(-4px);
+    }
+  }
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 0.2;
+    }
+    55% {
+      opacity: 1;
+    }
+  }
+</style>

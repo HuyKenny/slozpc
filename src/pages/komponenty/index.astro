@@ -20,7 +20,7 @@ const cats = CATEGORIES.map((c) => {
       [true, false].map((core) => (
         <section class="mt-8">
           <h2 class="eyebrow mb-3">{core ? 'Díly počítače' : 'Periferie a software'}</h2>
-          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul class="reveal-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {cats
               .filter((x) => x.c.core === core)
               .map(({ c, n, low }) => (

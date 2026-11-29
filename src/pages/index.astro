@@ -87,7 +87,7 @@ const jsonld = [
       <div class="relative mx-auto hidden w-full max-w-[340px] lg:block">
         <img src={asset('/images/editorial/hero-720.webp')} srcset={`${asset('/images/editorial/hero-400.webp')} 400w, ${asset('/images/editorial/hero-720.webp')} 720w`} sizes="340px" alt="" width="720" height="562" fetchpriority="high" class="h-auto w-full" />
         {presets[0] && (
-          <a href={`/sestavy/${presets.slice().sort((x, y) => x.result.total - y.result.total)[0]!.preset.slug}/`} class="tag-price absolute -bottom-3 left-0 rotate-[-4deg] !text-[18px] no-underline">
+          <a href={`/sestavy/${presets.slice().sort((x, y) => x.result.total - y.result.total)[0]!.preset.slug}/`} class="tag-price bob absolute -bottom-3 left-0 rotate-[-4deg] !text-[18px] no-underline">
             <small>sestava od</small>{formatCzk(Math.min(...presets.map((x) => x.result.total)))}
           </a>
         )}
@@ -103,7 +103,7 @@ const jsonld = [
       </div>
       <a class="link text-[14.5px] font-semibold" href="/konfigurator/">Spustit průvodce</a>
     </div>
-    <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <ul class="stagger mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {heroPurposes.map((k, i) => (
         <li>
           <a href={`/konfigurator/?ucel=${k}`} class:list={['card card-hover flex h-full flex-col items-center gap-2 p-4 text-center text-[15px] font-bold no-underline', ['bg-accent-soft', 'bg-sun-soft'][i % 2]]}>
@@ -139,7 +139,7 @@ const jsonld = [
         <h2 id="cats-h" class="text-[26px] sm:text-[30px]">Díly do PC</h2>
         <a class="link text-[14px]" href="/komponenty/">Všechny kategorie</a>
       </div>
-      <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+      <ul class="reveal-grid mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
         {cats.filter(({ n }) => n > 0).map(({ c, n }) => (
           <li>
             <a href={`/komponenty/${c.slug}/`} class="card card-hover flex h-full flex-col items-center p-3 text-center no-underline">
@@ -154,7 +154,7 @@ const jsonld = [
     </div>
   </section>
 
-  <section class="wrap mt-12 grid gap-4 md:grid-cols-3" aria-label="Nástroje">
+  <section class="reveal-grid wrap mt-12 grid gap-4 md:grid-cols-3" aria-label="Nástroje">
     {[
       ['/konfigurator/', 'Průvodce sestavou', 'Účel a rozpočet dovnitř, hotová sestava ven. S vysvětlením, proč zrovna tyhle díly.', 'purposes/gaming', 'bg-accent-soft tilt-l', 'Spustit průvodce'],
       ['/konfigurator/volny/', 'Volný konfigurátor', 'Skládej jako Lego, v jakémkoli pořadí. Co nepasuje, rovnou schováme.', 'categories/motherboard', 'bg-sun-soft', 'Skládat volně'],
@@ -185,7 +185,7 @@ const jsonld = [
           </div>
           <a class="link text-[14px]" href={s.href}>Zobrazit vše</a>
         </div>
-        <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <ul class="reveal-grid mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {s.items.map((p, i) => <li class:list={[i >= 6 && 'hidden sm:block']}><ProductTile p={p} label={s.label ? s.label(p) : undefined} /></li>)}
         </ul>
       </div>
@@ -203,7 +203,7 @@ const jsonld = [
           </div>
           <a class="link hidden text-[15px] sm:inline" href="/sestavy/">Všechny sestavy</a>
         </div>
-        <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul class="reveal-grid mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {presets.slice(0, 8).map(({ preset, result }) => (
             <li>
               <a href={`/sestavy/${preset.slug}/`} class="card card-hover flex h-full flex-col p-4 no-underline">
@@ -228,7 +228,7 @@ const jsonld = [
       <section class="wrap mt-12" aria-labelledby="drops-h">
 <div>
         <h2 id="drops-h" class="text-[26px] sm:text-[30px]">Od včera levnější</h2>
-        <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="reveal-grid mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {drops.map((d) => (
             <li class="card relative flex items-center gap-3 p-3">
               <span class="sticker sticker-sale absolute -right-2 -top-3 rotate-[7deg]">−{d.pct} %</span>
@@ -278,7 +278,7 @@ const jsonld = [
             Všechny články
           </a>
         </div>
-        <ul class="mt-6 grid gap-4 md:grid-cols-3">
+        <ul class="reveal-grid mt-6 grid gap-4 md:grid-cols-3">
           {articles.map((a) => (
             <li>
               <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">

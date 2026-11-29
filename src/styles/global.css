@@ -729,6 +729,114 @@
       transform: scale(1);
     }
   }
+  /* ---- motion (v1.1): CSS only, transform/opacity only, never on the LCP element; prefers-reduced-motion turns it all off
+     (base layer + the media guards below). Scroll reveal uses scroll-driven animations: browsers without them show content as is. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* marker bar under a heading word gets "drawn" like a highlighter */
+    .hl::after {
+      transform-origin: left center;
+      animation: hl-draw 0.5s 0.15s cubic-bezier(0.6, 0, 0.3, 1) both;
+    }
+    /* staggered pop-in of a short row of tiles (first screen only, max ~8 items) */
+    .stagger > * {
+      animation: rise-in 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+    }
+    .stagger > :nth-child(2) { animation-delay: 0.04s; }
+    .stagger > :nth-child(3) { animation-delay: 0.08s; }
+    .stagger > :nth-child(4) { animation-delay: 0.12s; }
+    .stagger > :nth-child(5) { animation-delay: 0.16s; }
+    .stagger > :nth-child(6) { animation-delay: 0.2s; }
+    .stagger > :nth-child(n + 7) { animation-delay: 0.24s; }
+    /* small decorative bob (price tag on the hero) */
+    .bob {
+      animation: bob 5s ease-in-out infinite;
+    }
+    /* chips lean a little, like the tilted stickers */
+    a.chip:hover,
+    button.chip:hover {
+      transform: rotate(-2deg);
+    }
+    a.chip,
+    button.chip {
+      transition: border-color 0.12s, background-color 0.12s, transform 0.15s;
+    }
+    /* arrow in a text CTA nudges toward the target */
+    a:hover .nudge,
+    .card-hover:hover .nudge {
+      transform: translateX(3px);
+    }
+    .nudge {
+      transition: transform 0.15s;
+    }
+    /* light sweep over a price/deal badge when its card is hovered */
+    .shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .shine::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+    .card-hover:hover .shine::before,
+    a:hover > .shine::before {
+      transition: transform 0.6s ease-out;
+      transform: translateX(120%);
+    }
+    /* guide: the picked purpose's illustration hops once */
+    .purpose-on img {
+      animation: hop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    /* a freshly added part "drops" into its slot (configurator rows mount with this) */
+    .slot-in {
+      animation: slot-in 0.32s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal,
+      .reveal-grid > * {
+        animation: rise-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+  @keyframes hl-draw {
+    from {
+      transform: rotate(-1deg) scaleX(0);
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+  }
+  /* translate/rotate only on top of the element's own Tailwind `rotate-*` (separate CSS property) */
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px) rotate(2deg);
+    }
+  }
+  @keyframes hop {
+    40% {
+      transform: translateY(-8px) rotate(-6deg);
+    }
+  }
+  @keyframes slot-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -752,6 +860,34 @@
     padding: 8px 12px;
     border: 2px solid var(--frame);
     border-radius: 999px;
+  }
+}
+
+/* Cross-document view transitions (same-origin navigations, Chrome/Edge/Safari 18.2+; others just navigate).
+   The sticky header stays put, the content swaps with a quick fade + lift. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  header[data-site] {
+    view-transition-name: site-header;
+  }
+  ::view-transition-old(root) {
+    animation: 0.14s ease-in both vt-out;
+  }
+  ::view-transition-new(root) {
+    animation: 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) both vt-in;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 

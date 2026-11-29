@@ -14,7 +14,7 @@ import type { CatalogRow } from '@/types/catalog';
 import { newBuild, setItems } from '../buildStore';
 import { rowOffers, toPart } from '../data';
 import { PartList } from '../PartList';
-import { I, Img, StatusChip, StatusExplain } from '../ui';
+import { I, Img, StatusChip, StatusExplain, useBump } from '../ui';
 import { useBuild } from '../build/useBuild';
 import { IssuesList, PartShop, PlansCard } from '../build/BuildCards';
 import { BuildExtras } from '../build/BuildExtras';
@@ -28,6 +28,7 @@ const STEP = Object.fromEntries(GUIDE_STEPS.map((s) => [s.slot, s]));
 
 export default function FreeBuilder() {
   const { store, rows, items, build, lines, allLines, report, total } = useBuild(ALL_CATS);
+  const totalBump = useBump<HTMLParagraphElement>(total);
   const [slot, setSlot] = useState<SlotKey>('cpu');
   const [undo, setUndo] = useState<ShareItem[][]>([]);
   const [notice, setNotice] = useState('');
@@ -211,7 +212,7 @@ export default function FreeBuilder() {
               const hit = rows.get(it.id);
               if (!hit) return null;
               return (
-                <li class="card flex flex-wrap items-center gap-3 border-accent p-3">
+                <li key={it.id} class="slot-in card flex flex-wrap items-center gap-3 border-accent p-3">
                   <Img src={imgAt(hit.row.img, 100)} alt="" size={48} />
                   <div class="min-w-0 flex-1">
                     <p class="eyebrow text-accent-ink">Vybráno</p>
@@ -249,7 +250,7 @@ export default function FreeBuilder() {
       <aside id="souhrn" class="grid min-w-0 scroll-mt-20 content-start gap-4 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto">
         <div class="card p-5">
           <p class="eyebrow">Tvoje sestava</p>
-          <p class="num text-[34px] font-extrabold leading-none">{formatCzk(total)}</p>
+          <p ref={totalBump} class="num origin-left text-[34px] font-extrabold leading-none">{formatCzk(total)}</p>
           <div class="mt-3">
             {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="pozor" /> : <StatusChip status="UNKNOWN" label="Zatím prázdná" />}
           </div>
