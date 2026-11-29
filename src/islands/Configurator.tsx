@@ -12,7 +12,7 @@ import { merchantName } from '@/lib/merchants';
 import type { CatalogRow } from '@/types/catalog';
 import { $store, currentBuild, deleteBuild, duplicateBuild, initStore, newBuild, renameBuild, selectBuild, setItems } from './buildStore';
 import { loadCategory, rowOffers, toPart } from './data';
-import { I, Img, StatusChip } from './ui';
+import { I, Img, StatusChip, StatusExplain } from './ui';
 import { Picker } from './Picker';
 
 interface Resolved {
@@ -165,7 +165,7 @@ export default function Configurator() {
         </div>
 
         <div class="card overflow-hidden">
-          <div class="hidden grid-cols-[150px_minmax(0,1fr)_110px_120px_96px] gap-3 border-b border-line bg-bg-2 px-4 py-2 text-[12px] text-muted md:grid">
+          <div class="hidden grid-cols-[140px_minmax(0,1fr)_100px_136px_auto] gap-3 border-b border-line bg-bg-2 px-4 py-2 text-[12px] text-muted md:grid">
             <span>Komponenta</span>
             <span>Výběr</span>
             <span class="text-right">Cena</span>
@@ -181,7 +181,7 @@ export default function Configurator() {
                     const st = statusOf(r.item.id);
                     const o = r.row?.o[0];
                     return (
-                      <div key={r.item.id} class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[150px_minmax(0,1fr)_110px_120px_96px]">
+                      <div key={r.item.id} class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[140px_minmax(0,1fr)_100px_136px_auto]">
                         <span class="col-span-2 flex items-center gap-2 text-[13px] font-medium text-ink-2 md:col-span-1">
                           <I n={CAT[SLOT[s.key].cats[0]!].icon} size={16} class="text-muted" />
                           {s.name}
@@ -225,16 +225,16 @@ export default function Configurator() {
                           )}
                         </div>
                         <div>{st ? <StatusChip status={st} /> : <span class="text-[12px] text-muted">–</span>}</div>
-                        <div class="col-span-2 flex justify-end gap-1 md:col-span-1">
+                        <div class="col-span-2 flex justify-end gap-0.5 md:col-span-1">
                           {o && (
-                            <a class="btn btn-sm btn-ghost" href={o[3]} rel="sponsored noopener" target="_blank" aria-label={`Přejít do obchodu ${merchantName(o[0])}`} title="Přejít do obchodu">
+                            <a class="btn btn-sm btn-ghost !px-2" href={o[3]} rel="sponsored noopener" target="_blank" aria-label={`Přejít do obchodu ${merchantName(o[0])}`} title="Přejít do obchodu">
                               <I n="external-link" size={16} />
                             </a>
                           )}
-                          <button type="button" class="btn btn-sm btn-ghost" onClick={() => setPicker(s.key)} title="Vyměnit" aria-label={`Vyměnit: ${s.name}`}>
+                          <button type="button" class="btn btn-sm btn-ghost !px-2" onClick={() => setPicker(s.key)} title="Vyměnit" aria-label={`Vyměnit: ${s.name}`}>
                             <I n="refresh-cw" size={16} />
                           </button>
-                          <button type="button" class="btn btn-sm btn-ghost" onClick={() => remove(s.key, r.item.id)} title="Odebrat" aria-label={`Odebrat: ${r.row?.n ?? s.name}`}>
+                          <button type="button" class="btn btn-sm btn-ghost !px-2" onClick={() => remove(s.key, r.item.id)} title="Odebrat" aria-label={`Odebrat: ${r.row?.n ?? s.name}`}>
                             <I n="trash-2" size={16} />
                           </button>
                         </div>
@@ -304,7 +304,7 @@ export default function Configurator() {
             {price.priced} {price.priced === 1 ? 'komponenta' : price.priced >= 2 && price.priced <= 4 ? 'komponenty' : 'komponent'} · nejnižší ceny v zapojených obchodech, bez dopravy
           </p>
           <div class="mt-4 flex items-center gap-2">
-            <StatusChip status={items.length ? report.status : 'UNKNOWN'} label={!items.length ? 'Zatím prázdné' : undefined} />
+            {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="compat-h" /> : <StatusChip status="UNKNOWN" label="Zatím prázdné" />}
             {report.missing.length > 0 && items.length > 0 && <span class="text-[12px] text-muted">Chybí: {report.missing.join(', ').toLowerCase()}</span>}
           </div>
           <dl class="mt-4 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 border-t border-line pt-3 text-[13px]">

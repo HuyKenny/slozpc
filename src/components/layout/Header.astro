@@ -5,7 +5,6 @@ import SearchBox from '@/islands/SearchBox';
 import BuildBadge from '@/islands/BuildBadge';
 import { CATEGORIES } from '@/lib/catalog/categories';
 import { catalog, categoryCounts } from '@/lib/data';
-import { PART_MERCHANTS } from '@/lib/merchants';
 import { czDate } from '@/lib/site';
 
 export const NAV = [
@@ -25,7 +24,7 @@ const updated = czDate(catalog().lastImport);
 
 <div data-site class="hidden border-b-2 border-frame bg-sun text-[12.5px] font-semibold text-[#14181f] md:block">
   <div class="wrap flex h-8 items-center gap-5">
-    <span class="flex items-center gap-1.5"><Icon name="store" size={14} />Porovnáváme ceny z {PART_MERCHANTS.length} obchodů</span>
+    <span class="flex items-center gap-1.5"><Icon name="store" size={14} />Porovnáváme ceny z českých obchodů</span>
     <span class="flex items-center gap-1.5"><Icon name="refresh-cw" size={14} />Ceny aktualizované {updated}</span>
     <span class="hidden items-center gap-1.5 lg:flex"><Icon name="circle-check" size={14} />Pořadí určuje cena, nikdy provize</span>
     <span class="ml-auto flex gap-4"><a href="/metodika-cen/" class="no-underline hover:underline">Jak porovnáváme</a><a href="/obchody/" class="no-underline hover:underline">Obchody</a><a href="/kontakt/" class="no-underline hover:underline">Kontakt</a></span>

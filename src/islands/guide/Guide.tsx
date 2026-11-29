@@ -17,7 +17,7 @@ import type { CatalogRow } from '@/types/catalog';
 import { $store, currentBuild, initStore, newBuild, setItems } from '../buildStore';
 import { loadCategory, rowOffers, toPart } from '../data';
 import { Picker } from '../Picker';
-import { I, Img, StatusChip } from '../ui';
+import { I, Img, StatusChip, StatusExplain } from '../ui';
 import { IssuesList, PartShop, PlansCard } from '../build/BuildCards';
 import { applyPrefs, usePrefs } from '../shopPrefs';
 import { BuildExtras } from '../build/BuildExtras';
@@ -310,7 +310,16 @@ function StartScreen(p: StartProps) {
         <h2 id="g-ucel" class="mt-1 text-[24px] sm:text-[28px]">
           Na co budete počítač používat?
         </h2>
-        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <p class="mt-1 min-h-[22px] text-[14.5px] text-ink-2" aria-live="polite">
+          {p.purpose ? (
+            <>
+              Vybráno: <strong class="text-accent-ink">{PURPOSE_INFO[p.purpose]?.label}</strong>
+            </>
+          ) : (
+            'Vyberte jednu možnost.'
+          )}
+        </p>
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {(Object.keys(PURPOSES) as Purpose[]).map((k) => {
             const info = PURPOSE_INFO[k]!;
             const on = p.purpose === k;
@@ -318,12 +327,22 @@ function StartScreen(p: StartProps) {
               <button
                 type="button"
                 aria-pressed={on}
-                onClick={() => p.setPurpose(k)}
-                class={`card card-hover flex flex-col items-center gap-1 p-3 text-center transition ${on ? '!border-accent ring-2 ring-accent' : ''}`}
+                onClick={() => {
+                  p.setPurpose(k);
+                  const next = document.getElementById('g-rozpocet');
+                  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  if (next && next.getBoundingClientRect().top > window.innerHeight * 0.75) next.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+                }}
+                class={`card relative flex flex-col items-center gap-1 p-3 text-center transition ${on ? 'purpose-on' : 'card-hover'}`}
               >
+                {on && (
+                  <span class="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full border-2 border-frame bg-sun text-[#14181f]">
+                    <I n="check" size={16} />
+                  </span>
+                )}
                 <img src={`/images/purposes/${info.img}.webp`} alt="" width="96" height="96" class="h-20 w-20" loading="lazy" />
                 <span class="font-bold">{info.label}</span>
-                <span class="text-[12.5px] leading-snug text-muted">{info.text}</span>
+                <span class={`text-[12.5px] leading-snug ${on ? 'opacity-90' : 'text-muted'}`}>{info.text}</span>
               </button>
             );
           })}
@@ -799,7 +818,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
           })}
         </ol>
         {nonOk.length > 0 && (
-          <div class="card mt-4 p-4">
+          <div id="pozor" class="card mt-4 scroll-mt-24 p-4">
             <h3 class="text-[17px]">Na co dát pozor</h3>
             <div class="mt-2">
               <IssuesList report={report} />
@@ -823,7 +842,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
           <p class="eyebrow">Celkem</p>
           <p class="num text-[34px] font-extrabold leading-none">{formatCzk(price.total)}</p>
           <div class="mt-3">
-            <StatusChip status={items.length ? report.status : 'UNKNOWN'} />
+            {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="pozor" /> : <StatusChip status="UNKNOWN" label="Sestava je prázdná" />}
           </div>
           {report.missing.length > 0 && <p class="mt-2 text-[13px] text-warn">Ještě chybí: {report.missing.join(', ').toLowerCase()}</p>}
           <dl class="mt-4 grid grid-cols-[1fr_auto] gap-y-1 text-[14px]">

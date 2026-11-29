@@ -1,6 +1,7 @@
 // Small shared UI pieces for islands.
 import { icon } from '@/lib/icons';
-import { STATUS_LABEL, type Status } from '@/lib/compatibility/types';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { STATUS_LABEL, type CheckResult, type Status } from '@/lib/compatibility/types';
 
 export function I({ n, size = 18, class: cls = '' }: { n: string; size?: number; class?: string }) {
   return <span class={`inline-flex shrink-0 [&>svg]:h-full [&>svg]:w-full ${cls}`} style={{ width: `${size}px`, height: `${size}px` }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon(n) }} />;
@@ -13,6 +14,61 @@ export function StatusChip({ status, label }: { status: Status; label?: string }
     <span class={`st st-${status}`}>
       <I n={ST_ICON[status]} size={14} />
       {label ?? STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+const ST_TEXT: Record<Status, string> = {
+  COMPATIBLE: 'Všechny kontrolované díly do sebe zapadají.',
+  WARNING: 'Sestava funguje, ale na tyhle věci dejte pozor:',
+  INCOMPATIBLE: 'Tyto díly spolu nefungují:',
+  UNKNOWN: 'U některých dílů chybí údaj, takže kontrolu nejde dokončit:',
+};
+
+/** Build status chip that explains itself: click (or hover) opens the list of reasons behind the status. */
+export function StatusExplain({ status, results, missing = [], label, more }: { status: Status; results: CheckResult[]; missing?: string[]; label?: string; more?: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const issues = results.filter((r) => r.status !== 'COMPATIBLE');
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => {
+      document.removeEventListener('keydown', close);
+      document.removeEventListener('pointerdown', close);
+    };
+  }, [open]);
+  if (status === 'COMPATIBLE' && !missing.length) return <StatusChip status={status} label={label} />;
+  return (
+    <span ref={ref} class="relative inline-block" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" class={`st st-${status} cursor-pointer`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <I n={ST_ICON[status]} size={14} />
+        {label ?? STATUS_LABEL[status]}
+        <I n="chevron-down" size={12} />
+      </button>
+      {open && (
+        <span role="dialog" aria-label="Proč tento stav" class="absolute left-0 top-full z-40 mt-2 block w-[min(320px,80vw)] rounded-md border-2 border-frame bg-bg p-3 text-left text-[13px] leading-snug text-ink shadow-[var(--sh)]">
+          <span class="block font-bold">{ST_TEXT[status]}</span>
+          <ul class="mt-1.5 grid gap-1.5">
+            {issues.slice(0, 4).map((r) => (
+              <li key={r.rule + r.parts.join()}>
+                <strong>{r.title}:</strong> {r.message}
+              </li>
+            ))}
+            {missing.length > 0 && <li>Ještě chybí: {missing.join(', ').toLowerCase()}.</li>}
+          </ul>
+          {issues.length > 0 && issues[0]!.advice && <span class="mt-1.5 block text-muted">{issues[0]!.advice}</span>}
+          {more && issues.length > 0 && (
+            <a class="link mt-2 inline-block font-bold" href={`#${more}`} onClick={() => setOpen(false)}>
+              {issues.length > 4 ? `Zobrazit všech ${issues.length}` : 'Podrobnosti'}
+            </a>
+          )}
+        </span>
+      )}
     </span>
   );
 }

@@ -6,7 +6,7 @@ import { CATEGORIES } from '@/lib/catalog/categories';
 import { byCat, catalog, historyOf, productUrl, products } from '@/lib/data';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
-import { MERCHANTS, PART_MERCHANTS } from '@/lib/merchants';
+import { MERCHANTS } from '@/lib/merchants';
 import { imgAt } from '@/lib/catalog/images';
 import ProductTile from '@/components/products/ProductTile.astro';
 import { perShop, spread } from '@/lib/catalog/priceFacts';
@@ -41,10 +41,10 @@ const bySpread = priced
   .filter((x): x is { p: (typeof all)[number]; d: number } => x.d != null)
   .sort((a, b) => b.d - a.d)
   .slice(0, 12);
-const byShops = priced.filter((p) => p.img).sort((a, b) => perShop(b.offers).length - perShop(a.offers).length || (a.offers[0]!.price - b.offers[0]!.price)).slice(0, 12);
+const byShops = priced.filter((p) => p.img).sort((a, b) => perShop(b.offers).length - perShop(a.offers).length || (a.offers[0]!.price - b.offers[0]!.price)).slice(0, 6);
 const gpuCount = new Map<string, number>();
 for (const p of byCat('gpu')) if (p.specs.gpuChip && p.offers.length && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(p.specs.gpuChip)) gpuCount.set(p.specs.gpuChip, (gpuCount.get(p.specs.gpuChip) ?? 0) + 1);
-const topChips = [...gpuCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([c]) => c);
+const topChips = [...gpuCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c]) => c);
 const gpuByChip = topChips
   .map((chip) => byCat('gpu').filter((p) => p.specs.gpuChip === chip && p.offers.length).sort((a, b) => a.offers[0]!.price - b.offers[0]!.price)[0])
   .filter((p): p is (typeof all)[number] => !!p)
@@ -68,7 +68,7 @@ const jsonld = [
       <div class="min-w-0">
         <p class="sticker sticker-ok !text-[12.5px]">Slož si počítač, který do sebe zapadne</p>
         <h1 id="hero-h" class="mt-3 text-[28px] leading-[1.08] sm:text-[38px]">Srovnání cen komponent a <span class="hl">konfigurátor PC</span></h1>
-        <p class="mt-2 max-w-[62ch] text-[15.5px] text-ink-2">Porovnej ceny {all.length.toLocaleString('cs-CZ')} komponent z {PART_MERCHANTS.length} českých obchodů. Konfigurátor pohlídá, že deska, procesor, paměti i zdroj spolu fungují.</p>
+        <p class="mt-2 max-w-[62ch] text-[15.5px] text-ink-2">Porovnej ceny {all.length.toLocaleString('cs-CZ')} komponent z českých obchodů. Konfigurátor pohlídá, že deska, procesor, paměti i zdroj spolu fungují.</p>
         <div class="mt-4 flex flex-wrap items-center gap-2.5">
           <a href="/konfigurator/" class="btn btn-primary"><Icon name="plus" size={17} />Sestavit PC</a>
           <a href="/konfigurator/volny/" class="btn">Volný konfigurátor</a>
@@ -99,7 +99,7 @@ const jsonld = [
     <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {heroPurposes.map((k, i) => (
         <li>
-          <a href={`/konfigurator/?ucel=${k}`} class:list={['card card-hover flex h-full flex-col items-center gap-2 p-4 text-center text-[15px] font-bold no-underline', ['bg-bg', 'bg-sun-soft', 'bg-accent-soft'][i % 3]]}>
+          <a href={`/konfigurator/?ucel=${k}`} class:list={['card card-hover flex h-full flex-col items-center gap-2 p-4 text-center text-[15px] font-bold no-underline', ['bg-accent-soft', 'bg-sun-soft'][i % 2]]}>
             <img src={`/images/purposes/${PURPOSE_INFO[k]!.img}.webp`} alt="" width="72" height="72" class="wiggle h-16 w-16" loading="lazy" />
             {PURPOSE_INFO[k]!.label}
           </a>
@@ -150,7 +150,7 @@ const jsonld = [
     { id: 'spread', title: 'Největší rozdíl cen mezi obchody', sub: 'Stejný produkt, jiná cena: tady se srovnání vyplatí nejvíc.', items: bySpread.map((x) => x.p), href: '/komponenty/' },
     { id: 'gpu', title: 'Nejlevnější grafiky podle čipu', sub: 'Pro každý čip nejlevnější karta z porovnávaných obchodů.', items: gpuByChip, href: `/komponenty/${CAT.gpu.slug}/`, label: (p: (typeof all)[number]) => `Nejlevnější ${p.specs.gpuChip}` },
     { id: 'shops', title: 'Nejvíc nabídek', sub: 'Produkty, které prodává nejvíc obchodů.', items: byShops, href: '/komponenty/' },
-  ].filter((s) => s.items.length >= 4).map((s) => (
+  ].filter((s) => s.items.length >= 6).map((s) => ({ ...s, items: s.items.slice(0, s.items.length >= 12 ? 12 : 6) })).map((s) => (
     <section class="wrap mt-12" aria-labelledby={`${s.id}-h`}>
       <div>
         <div class="flex flex-wrap items-end justify-between gap-2">
@@ -160,8 +160,8 @@ const jsonld = [
           </div>
           <a class="link text-[14px]" href={s.href}>Zobrazit vše</a>
         </div>
-        <ul class="hscroll mt-3 [grid-auto-columns:minmax(190px,1fr)] sm:[grid-auto-columns:minmax(210px,calc((100%-36px)/4))] xl:[grid-auto-columns:calc((100%-60px)/6)]">
-          {s.items.map((p) => <li><ProductTile p={p} label={s.label ? s.label(p) : undefined} /></li>)}
+        <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {s.items.map((p, i) => <li class:list={[i >= 6 && 'hidden sm:block']}><ProductTile p={p} label={s.label ? s.label(p) : undefined} /></li>)}
         </ul>
       </div>
     </section>

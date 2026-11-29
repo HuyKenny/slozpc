@@ -365,6 +365,17 @@
   .card-hover {
     transition: box-shadow 0.12s, transform 0.12s, border-color 0.12s;
   }
+  /* selected choice tile (guide): filled CTA green, pressed in */
+  .purpose-on {
+    background: var(--cta);
+    color: var(--on-cta);
+    box-shadow: none;
+    transform: translate(3px, 3px);
+    transition: box-shadow 0.12s, transform 0.12s;
+  }
+  .purpose-on .text-accent-ink {
+    color: inherit;
+  }
   .card-hover:hover {
     border-color: var(--frame);
     box-shadow: var(--sh-h);

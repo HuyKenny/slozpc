@@ -13,7 +13,7 @@ import type { CatalogRow } from '@/types/catalog';
 import { newBuild, setItems } from '../buildStore';
 import { rowOffers, toPart } from '../data';
 import { PartList } from '../PartList';
-import { I, Img, StatusChip } from '../ui';
+import { I, Img, StatusChip, StatusExplain } from '../ui';
 import { useBuild } from '../build/useBuild';
 import { IssuesList, PartShop, PlansCard } from '../build/BuildCards';
 import { BuildExtras } from '../build/BuildExtras';
@@ -250,7 +250,7 @@ export default function FreeBuilder() {
           <p class="eyebrow">Vaše sestava</p>
           <p class="num text-[34px] font-extrabold leading-none">{formatCzk(total)}</p>
           <div class="mt-3">
-            <StatusChip status={items.length ? report.status : 'UNKNOWN'} label={items.length ? undefined : 'Zatím prázdná'} />
+            {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="pozor" /> : <StatusChip status="UNKNOWN" label="Zatím prázdná" />}
           </div>
           {report.missing.length > 0 && <p class="mt-2 text-[13px] text-warn">Ještě chybí: {report.missing.join(', ').toLowerCase()}</p>}
           <dl class="mt-4 grid grid-cols-[1fr_auto] gap-y-1 text-[14px]">
@@ -275,7 +275,7 @@ export default function FreeBuilder() {
           </div>
         </div>
         {report.results.some((r) => r.status !== 'COMPATIBLE') && (
-          <div class="card p-5">
+          <div id="pozor" class="card scroll-mt-24 p-5">
             <h3 class="text-[17px]">Na co dát pozor</h3>
             <div class="mt-2">
               <IssuesList report={report} />
@@ -297,7 +297,7 @@ export default function FreeBuilder() {
       {/* mobile bottom bar */}
       <div class="sticky bottom-0 z-30 -mx-4 flex items-center gap-3 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur lg:col-span-2 xl:hidden">
         <span class="num text-[20px] font-extrabold">{formatCzk(total)}</span>
-        {items.length > 0 && <StatusChip status={report.status} />}
+        {items.length > 0 && <StatusExplain status={report.status} results={report.results} missing={report.missing} more="pozor" />}
         <a class="btn btn-primary btn-sm ml-auto" href="#souhrn">
           Souhrn
           <I n="arrow-down" size={14} />

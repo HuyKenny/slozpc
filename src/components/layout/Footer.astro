@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import { CATEGORIES } from '@/lib/catalog/categories';
 import { OPERATOR, SITE } from '@/lib/site';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
-import { MERCHANTS, PART_MERCHANTS } from '@/lib/merchants';
+import { MERCHANTS } from '@/lib/merchants';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/lib/icons';
 const year = new Date().getFullYear();
@@ -56,7 +56,7 @@ const cols = [
       {
         [
           ['circle-check', 'Kontrola kompatibility', '20 pravidel, nic neodhadujeme', '/metodika-kompatibility/'],
-          ['store', `Ceny z ${PART_MERCHANTS.length} obchodů`, 'Pořadí určuje cena, ne provize', '/metodika-cen/'],
+          ['store', `Ceny z českých obchodů`, 'Pořadí určuje cena, ne provize', '/metodika-cen/'],
           ['refresh-cw', 'Aktualizace každý den', 'Ceny a dostupnost z feedů obchodů', '/aktualnost-cen/'],
           ['wrench', 'Návod na složení', '12 kroků s obrázky', '/navod/jak-slozit-pc/'],
         ].map(([ic, t, d, href]) => (
