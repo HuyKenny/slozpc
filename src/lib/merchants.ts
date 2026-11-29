@@ -4,6 +4,8 @@ import type { Merchant } from '@/types/catalog';
 export interface MerchantInfo extends Merchant {
   imgDomain?: string;
   note?: string;
+  /** Store slug on our coupon site kuponmat.cz (/shop/<slug>/), linked from /obchody/. */
+  coupons?: string;
   logo?: string;
   lw?: number;
   lh?: number;

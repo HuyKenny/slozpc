@@ -34,6 +34,7 @@ Na otázku „kolik stojí počítač“ neexistuje jedno číslo. Záleží, k 
 2. **Neplať za výkon, který nevyužiješ.** Na hraní stačí 6–8 jader, ušetřené peníze dej do grafiky.
 3. **Starší platforma** (AM4 s DDR4) je pořád dobrá volba do kanceláře a na lehčí hraní.
 4. **Windows** si započítej zvlášť, u vlastní sestavy v ceně není.
+5. **Akce ber s rezervou.** Přeškrtnutá „původní cena“ ještě neznamená skutečnou slevu. Jak poznat skutečnou slevu o Black Friday a kdy se vyplatí slevový kód, rozebírá [průvodce černým pátkem na Kuponmat.cz](https://kuponmat.cz/cerny-patek-2026-jak-poznat-skutecnou-slevu/).
 
 ## Složit, nebo koupit hotové?
 

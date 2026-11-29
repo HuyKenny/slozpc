@@ -3,6 +3,7 @@
   "merchants": [
     {
       "id": "smarty",
+      "coupons": "smarty-cz",
       "name": "Smarty.cz",
       "domain": "smarty.cz",
       "imgDomain": "smarty.cz",
@@ -21,6 +22,7 @@
     },
     {
       "id": "bscom",
+      "coupons": "bscom-cz",
       "name": "BScom.cz",
       "domain": "bscom.cz",
       "network": "ehub",
@@ -36,6 +38,7 @@
     },
     {
       "id": "shopcom",
+      "coupons": "shopcom-cz",
       "name": "Shopcom.cz",
       "domain": "shopcom.cz",
       "network": "ehub",
@@ -51,6 +54,7 @@
     },
     {
       "id": "allegro",
+      "coupons": "allegro-cz",
       "name": "Allegro.cz",
       "domain": "allegro.cz",
       "network": "cj",
@@ -65,6 +69,7 @@
     },
     {
       "id": "hpmarket",
+      "coupons": "hpmarket-cz",
       "name": "HPmarket.cz",
       "domain": "hpmarket.cz",
       "imgDomain": "hpmarket.cz",
@@ -82,6 +87,7 @@
     },
     {
       "id": "pocitace24",
+      "coupons": "pocitace24-cz",
       "name": "Počítače24.cz",
       "domain": "pocitace24.cz",
       "imgDomain": "myshoptet.com",
@@ -99,6 +105,7 @@
     },
     {
       "id": "comfor",
+      "coupons": "comfor-cz",
       "name": "Comfor.cz",
       "domain": "comfor.cz",
       "network": "affiliateport",
@@ -115,6 +122,7 @@
     },
     {
       "id": "xm",
+      "coupons": "xm-cz",
       "name": "XM.cz",
       "domain": "xm.cz",
       "imgDomain": "xm.cz",
