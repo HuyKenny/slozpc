@@ -9,10 +9,10 @@ import { SITE, czDate } from '@/lib/site';
 const all = (await getCollection('poradna')).sort((a, b) => b.data.updated.localeCompare(a.data.updated) || a.data.title.localeCompare(b.data.title, 'cs'));
 const TOPICS: { id: string; label: string; test: RegExp }[] = [
   { id: 'grafiky', label: 'Grafiky', test: /grafick|grafika/ },
-  { id: 'procesory', label: 'Procesory a chlazení', test: /procesor|pasta|chlazen/ },
+  { id: 'procesory', label: 'Procesory a chlazení', test: /procesor|pasta|chlazen|intel|amd/ },
   { id: 'pameti', label: 'Paměti', test: /ram|ddr/ },
-  { id: 'disky-desky', label: 'Desky a disky', test: /desk|ssd/ },
-  { id: 'stavba', label: 'Stavba a nákup', test: /sestavit|slozit|skrin|zdroj/ },
+  { id: 'disky-desky', label: 'Desky a disky', test: /desk|ssd|hdd/ },
+  { id: 'stavba', label: 'Stavba, nákup a testy', test: /sestavit|slozit|skrin|zdroj|pocitac|komponenty/ },
 ];
 const topicOf = (id: string) => TOPICS.find((t) => t.test.test(id))?.id ?? 'stavba';
 const [lead, ...rest] = all;

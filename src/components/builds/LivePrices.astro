@@ -1,0 +1,38 @@
+---
+// Today's price of a compatible build per purpose (presets that the engine filled), for "Kolik stojí počítač".
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { PURPOSES } from '@/lib/recommendation';
+import { formatCzk } from '@/lib/pricing';
+import { catalog } from '@/lib/data';
+import { czDate } from '@/lib/site';
+
+const ok = presetResults().filter((x) => x.result.ok);
+const by = new Map<string, typeof ok>();
+for (const x of ok) (by.get(x.preset.req.purpose) ?? by.set(x.preset.req.purpose, []).get(x.preset.req.purpose)!).push(x);
+const rows = [...by.entries()].map(([purpose, xs]) => {
+  const s = xs.slice().sort((a, b) => a.result.total - b.result.total);
+  return { purpose: PURPOSES[purpose as keyof typeof PURPOSES] ?? purpose, from: s[0]!, to: s[s.length - 1]! };
+});
+---
+
+{
+  rows.length > 0 && (
+    <div class="not-prose my-6 overflow-x-auto rounded-md border-2 border-frame">
+      <table class="tbl min-w-[480px]">
+        <caption class="px-3 pt-3 text-left text-[14px] font-bold">Kolik dnes stojí kompatibilní sestava (ceny k {czDate(catalog().lastImport)}, bez dopravy a Windows)</caption>
+        <thead>
+          <tr><th scope="col">Účel</th><th scope="col">Nejlevnější sestava</th><th scope="col" class="text-right">Cena od</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">{r.purpose}</th>
+              <td><a href={`/sestavy/${r.from.preset.slug}/`}>{r.from.preset.name}</a>{r.to !== r.from && <span class="text-muted"> · až <a href={`/sestavy/${r.to.preset.slug}/`}>{r.to.preset.name}</a> za {formatCzk(r.to.result.total)}</span>}</td>
+              <td class="num text-right font-bold">{formatCzk(r.from.result.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
