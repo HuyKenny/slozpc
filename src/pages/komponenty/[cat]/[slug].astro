@@ -9,13 +9,14 @@ import ShopLogo from '@/components/ui/ShopLogo.astro';
 import { notWorse, sameKind, specDiff } from '@/lib/recommendation/alternatives';
 import ProductActions from '@/islands/ProductActions';
 import CategoryBrowser from '@/islands/CategoryBrowser';
+import ChipHub from '@/components/products/ChipHub.astro';
 import { CAT } from '@/lib/catalog/categories';
 import type { Facet } from '@/lib/catalog/facets';
 import { NA, specRows } from '@/lib/catalog/specLabels';
 import { describe } from '@/lib/catalog/describe';
 import { imgAt } from '@/lib/catalog/images';
 import { alternatives, compatibleWith } from '@/lib/catalog/related';
-import { allFacets, catalog, historyOf, productUrl, products, shopCount } from '@/lib/data';
+import { allFacets, catalog, facetsOf, historyOf, productUrl, products, shopCount } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { MERCHANT, merchantName } from '@/lib/merchants';
 import { AFFILIATE_NOTE, SITE, clip, czDate } from '@/lib/site';
@@ -103,7 +104,9 @@ const facet = props.kind === 'facet' ? props.facet : null;
 if (facet) {
   const low = Math.min(...facet.products.map((p) => p.offers[0]?.price ?? Infinity));
   title = `${facet.title}${Number.isFinite(low) ? ` od ${formatCzk(low)}` : ''}`;
-  description = clip(`${facet.lead} ${facet.products.length} produktů s aktuální cenou v českých obchodech${Number.isFinite(low) ? `, nejlevněji od ${formatCzk(low)}` : ''}. Filtrování podle parametrů a kontrola kompatibility.`);
+  description = facet.key === 'gpuChip'
+    ? clip(`${facet.value}: ${facet.products.length} grafických karet${Number.isFinite(low) ? ` od ${formatCzk(low)}` : ''} v českých obchodech. Příkon, doporučený zdroj, délka karet, naměřená FPS ve hrách a kontrola kompatibility.`)
+    : clip(`${facet.lead} ${facet.products.length} produktů s aktuální cenou v českých obchodech${Number.isFinite(low) ? `, nejlevněji od ${formatCzk(low)}` : ''}. Filtrování podle parametrů a kontrola kompatibility.`);
   jsonld = [
     {
       '@context': 'https://schema.org',
@@ -118,7 +121,15 @@ const cat = CAT[product?.cat ?? facet!.cat];
 const histLow = hist.length ? Math.min(...hist.map((h) => h[1])) : null;
 const histHigh = hist.length ? Math.max(...hist.map((h) => h[1])) : null;
 const daysTracked = hist.length ? Math.round((Date.parse(today) - Date.parse(hist[0]![0])) / 86_400_000) : 0;
-const siblingFacets = facet ? allFacets().filter((f) => f.cat === facet.cat && f.slug !== facet.slug && f.index) : [];
+const chipOthers =
+  facet?.key === 'gpuChip'
+    ? allFacets()
+        .filter((f) => f.key === 'gpuChip' && f.index && f.slug !== facet.slug)
+        .map((f) => ({ href: `/komponenty/${CAT[f.cat].slug}/${f.slug}/`, name: f.value, low: Math.min(...f.products.map((p) => p.offers[0]?.price ?? Infinity)) }))
+        .filter((o) => Number.isFinite(o.low))
+        .sort((a, b) => a.low - b.low)
+    : [];
+const siblingFacets = facet ? allFacets().filter((f) => f.cat === facet.cat && f.slug !== facet.slug && f.index && !(facet.key === 'gpuChip' && f.key === 'gpuChip')) : [];
 const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && f.products.some((x) => x.id === product!.id) && f.index) : [];
 ---
 
@@ -316,6 +327,14 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             <div class="mt-2 grid max-w-[78ch] gap-2 text-[15px] leading-relaxed text-ink-2">
               {about.map((t) => <p>{t}</p>)}
             </div>
+            {facetsOf(product.id).length > 0 && (
+              <p class="mt-3 flex flex-wrap items-center gap-1.5 text-[13.5px]">
+                <span class="text-muted">Zařazeno do:</span>
+                {facetsOf(product.id).map((f) => (
+                  <a class="chip !py-0.5 !text-[13px]" href={`/komponenty/${CAT[f.cat].slug}/${f.slug}/`}>{f.key === 'gpuChip' ? `Všechny karty ${f.value}` : f.h1}</a>
+                ))}
+              </p>
+            )}
             <p class="mt-2 text-[12.5px] text-muted">Text vychází z technických parametrů v tabulce níže. Před nákupem je ověřte u obchodu nebo výrobce.</p>
           </section>
         )}
@@ -452,6 +471,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
           <CategoryBrowser client:idle cat={facet.cat} preset={{ [facet.key]: facet.value }} />
           <ProductList id="ssr-list" items={facet.products.slice(0, 30)} />
         </div>
+        {facet.key === 'gpuChip' && <ChipHub chip={facet.value} products={facet.products} date={catalog().lastImport ?? null} others={chipOthers} />}
         {siblingFacets.length > 0 && (
           <nav class="mt-10" aria-label="Další výběry">
             <h2 class="text-[16px] font-semibold">Další výběry: {cat.name.toLowerCase()}</h2>

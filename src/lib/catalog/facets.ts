@@ -28,12 +28,13 @@ const FFN: Record<string, string> = { ITX: 'Mini-ITX', mATX: 'Micro-ATX', ATX: '
 const tb = (gb: number) => (gb >= 1000 && gb % 1000 === 0 ? `${gb / 1000} TB` : `${gb} GB`);
 
 type Gen = (v: string) => Omit<Facet, 'cat' | 'key' | 'value'> | null;
-const RULES: Array<{ cat: CategoryKey; key: Facet['key']; gen: Gen }> = [
+/** min = generate AND index from this many products (rich data pages: GPU chip hubs carry specs, FPS and FAQ of their own). */
+const RULES: Array<{ cat: CategoryKey; key: Facet['key']; gen: Gen; min?: number }> = [
   { cat: 'cpu', key: 'socket', gen: (v) => ({ slug: `socket-${slugify(v)}`, h1: `Procesory pro patici ${v}`, title: `Procesory ${v} – srovnání cen`, lead: `Procesory s paticí ${v}. Do desky se vejde jen procesor se stejnou paticí.` }) },
   { cat: 'cpu', key: 'brand', gen: (v) => (/^(amd|intel)$/i.test(v) ? { slug: slugify(v), h1: `Procesory ${v}`, title: `Procesory ${v} – ceny a parametry`, lead: `Procesory ${v} pro stolní počítače.` } : null) },
   { cat: 'gpu', key: 'vramGb', gen: (v) => ({ slug: `${v}-gb`, h1: `Grafické karty s ${v} GB paměti`, title: `Grafické karty ${v} GB – srovnání cen`, lead: `Grafické karty s ${v} GB grafické paměti.` }) },
   { cat: 'gpu', key: 'gpuVendor', gen: (v) => ({ slug: slugify(v), h1: `Grafické karty ${v}`, title: `Grafické karty ${v} – ceny a parametry`, lead: `Grafické karty s čipem ${v}.` }) },
-  { cat: 'gpu', key: 'gpuChip', gen: (v) => ({ slug: slugify(v), h1: `${v}: grafické karty`, title: `${v} – srovnání cen karet`, lead: `Grafické karty s čipem ${v} od různých výrobců.` }) },
+  { cat: 'gpu', key: 'gpuChip', min: 3, gen: (v) => ({ slug: slugify(v), h1: `${v}: ceny a srovnání karet`, title: `${v} – cena, srovnání karet a FPS`, lead: `Všechny grafické karty s čipem ${v}, které porovnáváme: ceny, délka karty, napájení a naměřené FPS ve hrách.` }) },
   { cat: 'motherboard', key: 'socket', gen: (v) => ({ slug: `socket-${slugify(v)}`, h1: `Základní desky pro patici ${v}`, title: `Základní desky ${v} – srovnání cen`, lead: `Základní desky s paticí ${v}.` }) },
   { cat: 'motherboard', key: 'chipset', gen: (v) => ({ slug: slugify(v), h1: `Základní desky s čipsetem ${v}`, title: `Základní desky ${v} – ceny a parametry`, lead: `Základní desky s čipovou sadou ${v}.` }) },
   { cat: 'motherboard', key: 'formFactor', gen: (v) => (FFN[v] ? { slug: slugify(FFN[v]!), h1: `Základní desky ${FFN[v]}`, title: `Základní desky ${FFN[v]} – srovnání cen`, lead: `Základní desky ve formátu ${FFN[v]}.` } : null) },
@@ -60,13 +61,13 @@ export function buildFacets(products: Product[], productSlugs: Set<string>): Arr
     const groups = new Map<string, Product[]>();
     for (const p of products) if (p.cat === r.cat && p.offers.length) for (const v of valuesOf(p, r.key)) (groups.get(v) ?? groups.set(v, []).get(v)!).push(p);
     for (const [v, ps] of groups) {
-      if (ps.length < MIN_PAGE) continue;
+      if (ps.length < (r.min ?? MIN_PAGE)) continue;
       const g = r.gen(v);
       if (!g || !g.slug) continue;
       const id = `${r.cat}/${g.slug}`;
       if (seen.has(id) || productSlugs.has(id)) continue; // never shadow a product URL
       seen.add(id);
-      out.push({ ...g, cat: r.cat, key: r.key, value: v, products: ps, index: ps.length >= MIN_INDEX });
+      out.push({ ...g, cat: r.cat, key: r.key, value: v, products: ps, index: ps.length >= (r.min ?? MIN_INDEX) });
     }
   }
   return out;

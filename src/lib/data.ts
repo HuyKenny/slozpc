@@ -43,3 +43,12 @@ import { buildFacets } from '@/lib/catalog/facets';
 let facetCache: ReturnType<typeof buildFacets> | null = null;
 /** All facet landing pages (cached for the whole build). */
 export const allFacets = () => (facetCache ??= buildFacets(products(), new Set(products().map((p) => `${p.cat}/${p.slug}`))));
+let facetIndex: Map<string, ReturnType<typeof allFacets>> | null = null;
+/** Indexable facet landing pages a product belongs to (internal links product → its chip/socket/capacity page). */
+export const facetsOf = (id: string) => {
+  if (!facetIndex) {
+    facetIndex = new Map();
+    for (const f of allFacets()) if (f.index) for (const p of f.products) (facetIndex.get(p.id) ?? facetIndex.set(p.id, []).get(p.id)!).push(f);
+  }
+  return facetIndex.get(id) ?? [];
+};

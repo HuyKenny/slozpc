@@ -1,0 +1,115 @@
+---
+// GPU chip landing page content (e.g. /komponenty/graficke-karty/geforce-rtx-5070/): key facts from the official chip data
+// (data/specs/gpu-chips.json, with source links), price and size range of the cards we compare, measured FPS (one review,
+// data/games/fps.json) and a data-driven FAQ. Every number comes from the catalog or a cited source — nothing estimated.
+import type { Product } from '@/types/catalog';
+import { chipRows } from '@/lib/catalog/gpuChip';
+import { FPS, RES, fpsFor } from '@/lib/games/fps';
+import { formatCzk } from '@/lib/pricing';
+import { czDate } from '@/lib/site';
+
+interface Props {
+  chip: string;
+  products: Product[];
+  date: string | null;
+  others: { href: string; name: string; low: number }[];
+}
+const { chip, products, date, others } = Astro.props;
+const priced = products.filter((p) => p.offers.length).sort((a, b) => a.offers[0]!.price - b.offers[0]!.price);
+const low = priced[0];
+const high = priced[priced.length - 1];
+const rows = chipRows(chip);
+const vrams = [...new Set(products.map((p) => p.specs.vramGb).filter((x): x is number => !!x))].sort((a, b) => a - b);
+const lens = products.map((p) => p.specs.gpuLengthMm).filter((x): x is number => !!x);
+const power = [...new Set(products.map((p) => p.specs.gpuPower).filter((x): x is string => !!x))];
+const board = rows.map((r) => r.boardPowerW).filter((x): x is number => !!x);
+const psu = rows.map((r) => r.psuW).filter((x): x is number => !!x);
+const src = rows[0]?.src;
+const vendor = /radeon|amd/i.test(chip) ? 'AMD' : /arc|intel/i.test(chip) ? 'Intel' : 'NVIDIA';
+const fps = vrams.map((v) => fpsFor(chip, v)).find(Boolean) ?? null;
+const games = fps ? fps.games.slice(0, 12) : [];
+const range = (xs: number[], unit: string) => (xs.length ? (Math.min(...xs) === Math.max(...xs) ? `${Math.min(...xs)} ${unit}` : `${Math.min(...xs)}–${Math.max(...xs)} ${unit}`) : null);
+const short = chip.replace(/^(GeForce|Radeon) /, '');
+const faq: [string, string][] = [];
+if (low) faq.push([`Kolik stojí ${short}?`, `Nejlevnější karta s čipem ${chip} stojí ${formatCzk(low.offers[0]!.price)} (${low.name})${high && high !== low ? `, nejdražší ${formatCzk(high.offers[0]!.price)}` : ''}. Ceny jsou z ${date ? czDate(date) : 'poslední aktualizace'} a mění se každý den.`]);
+if (vrams.length) faq.push([`Kolik paměti má ${short}?`, `Karty s čipem ${chip}, které porovnáváme, mají ${vrams.map((v) => `${v} GB`).join(' nebo ')} grafické paměti.`]);
+if (psu.length) faq.push([`Jaký zdroj potřebuje ${short}?`, `${vendor} pro kartu s čipem ${chip} uvádí doporučený zdroj ${range(psu, 'W')}${board.length ? ` při příkonu karty ${range(board, 'W')}` : ''}. Skutečnou potřebu celé sestavy spočítá náš konfigurátor.`]);
+if (lens.length) faq.push([`Vejde se ${short} do mé skříně?`, `Karty s tímto čipem jsou dlouhé ${range(lens, 'mm')} podle modelu. Porovnejte délku s maximální délkou grafiky, kterou uvádí výrobce skříně; konfigurátor to zkontroluje automaticky.`]);
+if (fps) faq.push([`Kolik FPS má ${short} ve hrách?`, `Podle testu ${fps.test.source} (${fps.test.settings}) karta s ${fps.gpu.vramGb} GB dosáhla například ${games.slice(0, 3).map((g) => `${g.name} ${g.fps[fps.resolutions[0]!] ?? '–'} FPS`).join(', ')} v rozlišení ${RES[fps.resolutions[0]!]}.`]);
+---
+
+<section class="panel mt-4 p-5" aria-labelledby="chip-facts-h">
+  <h2 id="chip-facts-h" class="panel-h">{chip} v kostce</h2>
+  <dl class="mt-3 grid gap-x-6 gap-y-2 text-[14.5px] sm:grid-cols-2 lg:grid-cols-3">
+    <div><dt class="text-muted">Cena karet</dt><dd class="font-bold">{low ? `${formatCzk(low.offers[0]!.price)}${high && high !== low ? ` – ${formatCzk(high.offers[0]!.price)}` : ''}` : 'Údaj není k dispozici'}</dd></div>
+    <div><dt class="text-muted">Počet karet ve srovnání</dt><dd class="font-bold">{products.length}</dd></div>
+    <div><dt class="text-muted">Grafická paměť</dt><dd class="font-bold">{vrams.length ? vrams.map((v) => `${v} GB`).join(' / ') : 'Údaj není k dispozici'}</dd></div>
+    <div><dt class="text-muted">Příkon karty ({vendor})</dt><dd class="font-bold">{range(board, 'W') ?? 'Údaj není k dispozici'}</dd></div>
+    <div><dt class="text-muted">Doporučený zdroj ({vendor})</dt><dd class="font-bold">{range(psu, 'W') ?? 'Údaj není k dispozici'}</dd></div>
+    <div><dt class="text-muted">Délka karet</dt><dd class="font-bold">{range(lens, 'mm') ?? 'Údaj není k dispozici'}</dd></div>
+    {power.length > 0 && <div class="sm:col-span-2 lg:col-span-3"><dt class="text-muted">Přídavné napájení</dt><dd class="font-bold">{power.slice(0, 4).join(' · ')}</dd></div>}
+  </dl>
+  {src && <p class="mt-3 text-[12.5px] text-muted">Příkon a zdroj: <a class="link" href={src} rel="noopener nofollow" target="_blank">specifikace výrobce čipu</a>. Ceny a délky: nabídky obchodů k {date ? czDate(date) : 'poslední aktualizaci'}.</p>}
+</section>
+
+{
+  fps && (
+    <section class="panel mt-3 p-5" aria-labelledby="chip-fps-h">
+      <h2 id="chip-fps-h" class="panel-h">Naměřená FPS: {chip} {fps.gpu.vramGb} GB</h2>
+      <p class="mt-1 text-[13.5px] text-muted">
+        Test <a class="link" href={fps.test.url} rel="noopener nofollow" target="_blank">{fps.test.source}</a>, {fps.test.settings}, procesor {fps.test.cpu}. Hodnoty přebíráme beze změny. <a class="link" href="/metodika-fps/">Jak s FPS pracujeme</a>
+      </p>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tbl min-w-[420px]">
+          <thead>
+            <tr>
+              <th scope="col">Hra</th>
+              {fps.resolutions.map((i) => <th scope="col" class="text-right">{RES[i]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {games.map((g) => (
+              <tr>
+                <th scope="row" class="!font-semibold">{g.name}</th>
+                {fps.resolutions.map((i) => <td class="num text-right">{g.fps[i] ?? '–'}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+{
+  faq.length > 0 && (
+    <section class="panel mt-3 p-5" aria-labelledby="chip-faq-h">
+      <h2 id="chip-faq-h" class="panel-h">Časté otázky k {short}</h2>
+      <div class="mt-2 grid gap-2">
+        {faq.map(([q, a]) => (
+          <details class="rounded-md border-2 border-line px-4 py-2.5" open={faq[0]![0] === q}>
+            <summary class="cursor-pointer font-bold">{q}</summary>
+            <p class="mt-1.5 text-[14.5px] text-ink-2">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  others.length > 0 && (
+    <nav class="panel mt-3 p-5" aria-label="Další grafické čipy">
+      <h2 class="panel-h">Další čipy {vendor === 'AMD' ? 'AMD Radeon' : vendor === 'Intel' ? 'Intel Arc' : 'NVIDIA GeForce'} a konkurence</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {others.map((o) => (
+          <li>
+            <a class="chip" href={o.href}>
+              {o.name} <span class="text-muted">od {formatCzk(o.low)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
