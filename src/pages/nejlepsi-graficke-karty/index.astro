@@ -113,6 +113,7 @@ const jsonld = [
               </tbody>
             </table>
           </div>
+          {r.excluded.length > 0 && <p class="mt-2 text-[12.5px] text-muted">Bez {r.excluded.map((g) => `${g.chip} ${g.vramGb} GB`).join(', ')}: test ji ve většině her měřil s jiným nastavením (např. starší upscaling), průměr by nebyl srovnatelný.</p>}
           <p class="mt-2 text-[12.5px] text-muted">„–“ = kartu s tímto čipem a pamětí dnes žádný ze sledovaných obchodů nenabízí. Hry s odlišným nastavením u některé karty (starší upscaling, snížené textury) do průměru nepočítáme.</p>
         </section>
       ))

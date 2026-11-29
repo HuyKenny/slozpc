@@ -21,6 +21,8 @@ export interface Ranking {
   res: number;
   games: { slug: string; name: string }[];
   rows: RankRow[];
+  /** cards left out because they were measured with different settings in most games */
+  excluded: FpsGpu[];
 }
 
 const clean = (gpus: FpsGpu[], res: number, d: FpsData) =>
@@ -30,9 +32,19 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
 
 export function ranking(testId: string, res: number, priceOf: PriceOf, d: FpsData = FPS, minGames = 5): Ranking | null {
   const test = d.tests.find((t) => t.id === testId);
-  const gpus = d.gpus.filter((g) => g.test === testId && Object.values(g.fps).some((v) => v[res] != null));
+  let gpus = d.gpus.filter((g) => g.test === testId && Object.values(g.fps).some((v) => v[res] != null));
   if (!test || gpus.length < 2) return null;
-  const games = clean(gpus, res, d);
+  // a card measured with different settings in most games (e.g. an older upscaler) would empty the common game set:
+  // leave that card out of the table rather than the games
+  let games = clean(gpus, res, d);
+  const excluded: FpsGpu[] = [];
+  while (games.length < minGames && gpus.length > 2) {
+    const usable = (g: FpsGpu) => d.games.filter((x) => g.fps[x.slug]?.[res] != null && !g.notes?.[x.slug]).length;
+    const worst = gpus.slice().sort((x, y) => usable(x) - usable(y))[0]!;
+    excluded.push(worst);
+    gpus = gpus.filter((g) => g !== worst);
+    games = clean(gpus, res, d);
+  }
   if (games.length < minGames) return null;
   const rows = gpus
     .map((gpu) => {
@@ -41,7 +53,7 @@ export function ranking(testId: string, res: number, priceOf: PriceOf, d: FpsDat
       return { gpu, avg, price, perFps: price ? Math.round(price.low / avg) : null };
     })
     .sort((a, b) => b.avg - a.avg);
-  return { test, res, games, rows };
+  return { test, res, games, rows, excluded };
 }
 
 export interface VsGame {

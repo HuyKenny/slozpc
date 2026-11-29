@@ -30,3 +30,12 @@ describe('FPS value (ranking / versus)', () => {
     expect(v.avg[2]).toBeNull();
   });
 });
+
+describe('ranking drops a card measured with different settings instead of the games', () => {
+  it('keeps the games and lists the card as excluded', () => {
+    const d2: FpsData = { ...d, gpus: [...d.gpus, { chip: 'N', vramGb: 8, label: 'N', test: 't1', fps: Object.fromEntries(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].map((g) => [g, [50, 20, null]])) as FpsData['gpus'][number]['fps'], notes: { g1: 'x', g2: 'x', g3: 'x', g4: 'x', g5: 'x' } }] };
+    const r = ranking('t1', 0, () => null, d2)!;
+    expect(r.excluded.map((g) => g.chip)).toEqual(['N']);
+    expect(r.games).toHaveLength(5);
+  });
+});
