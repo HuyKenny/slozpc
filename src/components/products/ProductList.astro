@@ -6,11 +6,13 @@ interface Props {
   items: Product[];
   id?: string;
   cols?: 'grid' | 'compact';
+  /** category/landing first page: rows from 1024 px like the CategoryBrowser list view (its default there), grid below */
+  rows?: boolean;
 }
-const { items, id, cols = 'grid' } = Astro.props;
+const { items, id, cols = 'grid', rows = false } = Astro.props;
 ---
 
-<ul id={id} class:list={['grid gap-3', cols === 'grid' ? 'grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3']}>
+<ul id={id} class:list={['grid gap-3', rows && 'ssr-rows', cols === 'grid' ? 'grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3']}>
   {
     items.map((p) => (
       <li>

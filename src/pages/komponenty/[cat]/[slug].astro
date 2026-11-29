@@ -512,7 +512,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
         </p>
         <div class="mt-6">
           <CategoryBrowser client:idle cat={facet.cat} preset={facet.preset ?? { [facet.key]: facet.value }} />
-          <ProductList id="ssr-list" items={facet.products.slice(0, 30)} />
+          <ProductList id="ssr-list" rows items={facet.products.slice(0, 30)} />
         </div>
         {facet.key === 'gpuChip' && <ChipHub chip={facet.value} products={facet.products} date={catalog().lastImport ?? null} others={chipOthers} />}
         {siblingFacets.length > 0 && (

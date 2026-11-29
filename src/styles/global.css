@@ -896,6 +896,30 @@
   }
 }
 
+/* Server-rendered first page of a category: from 1024 px the tiles become rows, the same layout the CategoryBrowser
+   list view uses there by default, so swapping the static list for the island does not jump from grid to rows. */
+@media (min-width: 1024px) {
+  .ssr-rows {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px;
+  }
+  .ssr-rows .card {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 230px;
+    grid-template-areas: 'img label buy' 'img name buy' 'img spec buy';
+    grid-template-rows: auto auto 1fr;
+    column-gap: 16px;
+    align-items: start;
+  }
+  .ssr-rows .pt-img { grid-area: img; aspect-ratio: 1 / 1; }
+  .ssr-rows .pt-label { grid-area: label; }
+  .ssr-rows .pt-name { grid-area: name; margin-top: 0; min-height: 0; font-size: 15.5px; }
+  .ssr-rows .pt-spec { grid-area: spec; }
+  .ssr-rows .pt-buy { grid-area: buy; margin-top: 0; padding-top: 0; text-align: right; }
+  .ssr-rows .pt-buy > p:first-child { justify-content: flex-end; }
+  .ssr-rows .pt-buy > div { justify-content: flex-end; }
+}
+
 @media print {
   header[data-site],
   footer[data-site],

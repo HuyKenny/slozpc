@@ -97,7 +97,7 @@ const jsonld = [
         items.length ? (
           <>
             <CategoryBrowser client:idle cat={c.key} />
-            <ProductList id="ssr-list" items={items.slice(0, 24)} />
+            <ProductList id="ssr-list" rows items={items.slice(0, 24)} />
           </>
         ) : (
           <div class="panel p-8 text-center text-muted">V této kategorii zatím nemáme nabídky zapojených obchodů.</div>

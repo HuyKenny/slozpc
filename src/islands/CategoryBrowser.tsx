@@ -30,7 +30,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
   const [msg, setMsg] = useState('');
   const dlg = useRef<HTMLDialogElement>(null);
   const locked = Object.keys(preset ?? {});
-  // Grid or list (per-viewer convenience, not shared state).
+  // Grid or list (per-viewer convenience, not shared state): list on wide screens by default.
   const [view, setViewRaw] = useState<'list' | 'grid'>('grid');
   useEffect(() => {
     let v: string | null = null;
@@ -39,8 +39,9 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
     } catch {
       /* ignore */
     }
-    // Grid by default, same as the server-rendered list (no jump after load); only the visitor's own choice switches it.
-    if (v === 'list') setViewRaw('list');
+    // Same default as the server-rendered list (.ssr-rows: rows from 1024 px, grid below), so nothing jumps after load;
+    // the visitor's own choice wins.
+    setViewRaw(v === 'grid' || v === 'list' ? v : matchMedia('(min-width: 1024px)').matches ? 'list' : 'grid');
   }, []);
   const setView = (v: 'list' | 'grid') => {
     setViewRaw(v);
