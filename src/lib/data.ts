@@ -45,6 +45,15 @@ let facetCache: ReturnType<typeof buildFacets> | null = null;
 export const allFacets = () => (facetCache ??= buildFacets(products(), new Set(products().map((p) => `${p.cat}/${p.slug}`))));
 let facetIndex: Map<string, ReturnType<typeof allFacets>> | null = null;
 /** Indexable facet landing pages a product belongs to (internal links product → its chip/socket/capacity page). */
+/** Indexable landing pages of a category in link order: grouped classes and combos first (OLED, NVMe, mechanické…),
+ * then series/chips, then the rest by size. Used for the category chips and the „Další výběry“ block. */
+export const facetsByCat = (cat: string) => {
+  const rank = (f: ReturnType<typeof allFacets>[number]) => (f.preset ? 0 : f.key === 'cpuSeries' || f.key === 'gpuChip' ? 1 : f.key === 'brand' ? 3 : 2);
+  return allFacets()
+    .filter((f) => f.cat === cat && f.index)
+    .sort((a, b) => rank(a) - rank(b) || b.products.length - a.products.length);
+};
+
 export const facetsOf = (id: string) => {
   if (!facetIndex) {
     facetIndex = new Map();

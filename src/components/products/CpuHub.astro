@@ -1,0 +1,144 @@
+---
+// Processor page hub: what the CPU needs, neighbours on the same socket, builds that use it, FAQ. Data from lib/catalog/cpuHub.ts.
+import type { CpuHub } from '@/lib/catalog/cpuHub';
+import { formatCzk } from '@/lib/pricing';
+import { productUrl } from '@/lib/data';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  hub: CpuHub;
+  boardHref: string;
+  ramHref: string;
+  builds: { name: string; slug: string }[];
+}
+const { hub, boardHref, ramHref, builds } = Astro.props;
+const coolerHref = hub.socket ? `/komponenty/chladice-procesoru/#f.coolerSockets=${encodeURIComponent(hub.socket)}${hub.coolers?.minTdp ? `&r.coolerTdpW=${hub.coolers.minTdp}-` : ''}` : '/komponenty/chladice-procesoru/';
+const price = (p: { offers: { price: number }[] }) => (p.offers[0] ? formatCzk(p.offers[0].price) : '–');
+---
+
+<section id="co-potrebujes" class="panel mt-3 scroll-mt-40 p-5" aria-labelledby="need-h">
+  <h2 id="need-h" class="panel-h">Co k {hub.short} potřebuješ</h2>
+  <ul class="reveal-grid mt-3 grid gap-3 sm:grid-cols-2">
+    {
+      hub.socket && (
+        <li class="rounded-md border-2 border-line p-4">
+          <p class="eyebrow">Základní deska</p>
+          <p class="mt-1 font-bold">Patice {hub.socket}</p>
+          <p class="mt-1 text-[14px] text-ink-2">
+            {hub.boards.count > 0 ? `${hub.boards.count} desek v nabídce${hub.boards.chipsets.length ? `, čipsety ${hub.boards.chipsets.join(', ')}` : ''}.` : 'Desku s touto paticí dnes v nabídce nemáme.'}
+            {hub.boards.low && (
+              <>
+                {' '}Nejlevnější: <a href={productUrl(hub.boards.low)}>{hub.boards.low.name}</a> za {price(hub.boards.low)}.
+              </>
+            )}
+          </p>
+          <a class="link mt-2 inline-flex items-center gap-1 text-[14px] font-semibold" href={boardHref}>Desky {hub.socket}<Icon name="arrow-right" size={14} /></a>
+        </li>
+      )
+    }
+    {
+      hub.memory.length > 0 && (
+        <li class="rounded-md border-2 border-line p-4">
+          <p class="eyebrow">Operační paměť</p>
+          <p class="mt-1 font-bold">{hub.memory.join(' nebo ')}</p>
+          <p class="mt-1 text-[14px] text-ink-2">Typ paměti musí sedět s deskou. Na hraní dnes stačí 32 GB ve dvou modulech.</p>
+          <a class="link mt-2 inline-flex items-center gap-1 text-[14px] font-semibold" href={ramHref}>Paměti {hub.memory.at(-1)}<Icon name="arrow-right" size={14} /></a>
+        </li>
+      )
+    }
+    <li class="rounded-md border-2 border-line p-4">
+      <p class="eyebrow">Chladič</p>
+      {
+        hub.coolers === null ? (
+          <p class="mt-1 font-bold">V balení je</p>
+          <p class="mt-1 text-[14px] text-ink-2">Na tišší provoz se vyplatí koupit lepší chladič.</p>
+        ) : (
+          <>
+            <p class="mt-1 font-bold">Kup zvlášť{hub.coolers.minTdp ? ` (aspoň ${hub.coolers.minTdp} W)` : ''}</p>
+            <p class="mt-1 text-[14px] text-ink-2">
+              {hub.coolers.count > 0 ? `${hub.coolers.count} chladičů s paticí ${hub.socket} a dost velkým chladicím výkonem.` : 'Chladič s ověřenou paticí a výkonem dnes v nabídce nemáme.'}
+              {hub.coolers.low && (
+                <>
+                  {' '}Nejlevnější: <a href={productUrl(hub.coolers.low)}>{hub.coolers.low.name}</a> za {price(hub.coolers.low)}.
+                </>
+              )}
+            </p>
+          </>
+        )
+      }
+      <a class="link mt-2 inline-flex items-center gap-1 text-[14px] font-semibold" href={coolerHref}>Kompatibilní chladiče<Icon name="arrow-right" size={14} /></a>
+    </li>
+    <li class="rounded-md border-2 border-line p-4">
+      <p class="eyebrow">Sestava</p>
+      <p class="mt-1 font-bold">Zbytek pohlídá konfigurátor</p>
+      <p class="mt-1 text-[14px] text-ink-2">Přidej procesor do sestavy a konfigurátor ukáže jen desky, paměti a chladiče, které k němu pasují.</p>
+      <a class="link mt-2 inline-flex items-center gap-1 text-[14px] font-semibold" href="/konfigurator/volny/">Volný konfigurátor<Icon name="arrow-right" size={14} /></a>
+    </li>
+  </ul>
+</section>
+
+{
+  hub.neighbours.length > 1 && (
+    <section id="srovnani" class="panel mt-3 scroll-mt-40 p-5" aria-labelledby="nb-h">
+      <h2 id="nb-h" class="panel-h">Srovnání s procesory na patici {hub.socket}</h2>
+      <p class="mt-1 text-[13.5px] text-muted">Parametry podle výrobce, ceny dnes. Výkon ve hrách z parametrů nepoznáš, ten ukáže až test.</p>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-[14px]">
+          <thead class="text-[12.5px] text-muted">
+            <tr>
+              <th class="py-2 pr-3 font-semibold">Procesor</th>
+              <th class="py-2 pr-3 font-semibold">Jádra / vlákna</th>
+              <th class="py-2 pr-3 font-semibold">Boost</th>
+              <th class="py-2 pr-3 font-semibold">L3 cache</th>
+              <th class="py-2 pr-3 font-semibold">TDP</th>
+              <th class="py-2 text-right font-semibold">Cena od</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hub.neighbours.map((r, i) => (
+              <tr class:list={['border-t border-line', i === 0 && 'bg-accent-soft font-semibold']}>
+                <td class="py-2 pr-3">{i === 0 ? r.p.name : <a href={productUrl(r.p)}>{r.p.name}</a>}</td>
+                <td class="num py-2 pr-3">{r.cores ?? '–'} / {r.threads ?? '–'}</td>
+                <td class="num py-2 pr-3">{r.boost ?? '–'}</td>
+                <td class="num py-2 pr-3">{r.l3 ?? '–'}</td>
+                <td class="num py-2 pr-3">{r.tdp ? `${r.tdp} W` : '–'}</td>
+                <td class="num py-2 text-right">{price(r.p)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+{
+  builds.length > 0 && (
+    <section class="panel mt-3 p-5" aria-labelledby="cpu-builds-h">
+      <h2 id="cpu-builds-h" class="panel-h">Sestavy s {hub.short}</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {builds.map((b) => (
+          <li>
+            <a class="chip !py-1 !text-[13.5px]" href={`/sestavy/${b.slug}/`}>{b.name}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+{
+  hub.faq.length > 0 && (
+    <section id="otazky" class="panel mt-3 scroll-mt-40 p-5" aria-labelledby="cpu-faq-h">
+      <h2 id="cpu-faq-h" class="panel-h">Časté otázky k {hub.short}</h2>
+      <div class="mt-2 grid gap-2">
+        {hub.faq.map(([q, a], i) => (
+          <details class="rounded-md border-2 border-line px-4 py-2.5" open={i === 0}>
+            <summary class="cursor-pointer font-bold">{q}</summary>
+            <p class="mt-1.5 text-[14.5px] text-ink-2">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}

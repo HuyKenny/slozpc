@@ -70,7 +70,12 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Generace PCIe', p: 'PCIe 4.0 je dnes běžný standard, PCIe 5.0 je rychlejší, ale dražší a víc hřeje. Disk vyšší generace funguje i ve starším slotu, jen pomaleji.' },
       { h: 'Kapacita a slot', p: 'Pro systém a pár her je rozumný základ 1 TB, na větší herní knihovnu 2 TB. Ověř, že deska má volný slot M.2 a podporuje délku disku (nejčastěji 2280).' },
     ],
-    links: [{ href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' }],
+    links: [
+      { href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' },
+      { href: '/komponenty/ssd-disky/nvme/', label: 'NVMe SSD' },
+      { href: '/komponenty/ssd-disky/m-2/', label: 'M.2 SSD' },
+      { href: '/komponenty/ssd-disky/sata/', label: 'SATA SSD' },
+    ],
   },
   psu: {
     title: 'Jak vybrat napájecí zdroj',
@@ -116,6 +121,49 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Rozlišení a grafika', p: 'Full HD (1920 × 1080) zvládne i levnější grafika, QHD (2560 × 1440) a 4K potřebují výkonnější kartu. Naměřená FPS u grafik ukazují, co karta v daném rozlišení zvládne.' },
       { h: 'Obnovovací frekvence a panel', p: 'Pro hraní se hodí 144 Hz a víc. Panel IPS má věrné barvy, VA vyšší kontrast, OLED nejrychlejší odezvu a dokonalou černou.' },
     ],
-    links: [{ href: '/metodika-fps/', label: 'Naměřená FPS ve hrách' }],
+    links: [
+      { href: '/komponenty/monitory/herni-144-hz/', label: 'Herní monitory 144 Hz+' },
+      { href: '/komponenty/monitory/oled/', label: 'OLED monitory' },
+      { href: '/komponenty/monitory/qhd-1440p/', label: 'QHD monitory' },
+      { href: '/komponenty/monitory/4k/', label: '4K monitory' },
+      { href: '/nejlepsi-graficke-karty/', label: 'Grafika k monitoru: cena za FPS' },
+    ],
+  },
+  keyboard: {
+    title: 'Jak vybrat klávesnici',
+    blocks: [
+      { h: 'Mechanická, membránová, magnetická', p: 'Mechanické spínače mají jasný bod sepnutí a vydrží roky, membránové jsou tišší a levnější. Magnetické (Hall effect) spínače umí nastavit, jak hluboko klávesa sepne, což ocení hráči rychlých her.' },
+      { h: 'Velikost', p: 'Plná klávesnice (100 %) má numerickou část. TKL (80 %) ji nemá a myš má víc místa; 75 %, 65 % a 60 % ubírají další klávesy a hodí se na malý stůl.' },
+      { h: 'Připojení a rozložení', p: 'Bezdrátové klávesnice používají přijímač 2,4 GHz nebo Bluetooth, na hraní je rychlejší přijímač. Zkontroluj i rozložení kláves (CZ, US) a tvar klávesy Enter.' },
+    ],
+    links: [
+      { href: '/komponenty/klavesnice/herni/', label: 'Herní klávesnice' },
+      { href: '/komponenty/klavesnice/mechanicke/', label: 'Mechanické klávesnice' },
+      { href: '/komponenty/klavesnice/bezdratove/', label: 'Bezdrátové klávesnice' },
+      { href: '/komponenty/klavesnice/tkl/', label: 'TKL klávesnice' },
+    ],
+  },
+  mouse: {
+    title: 'Jak vybrat myš',
+    blocks: [
+      { h: 'Drátová, nebo bezdrátová', p: 'Bezdrátové myši s přijímačem 2,4 GHz mají odezvu srovnatelnou s kabelem; Bluetooth šetří baterii, ale na hraní je pomalejší. Drátová myš nikdy nepotřebuje nabíjet.' },
+      { h: 'Hmotnost a tvar', p: 'Lehké myši (pod 70 g) se hodí na rychlé střílečky. Tvar a úchop (dlaň, prsty, drápek) jsou otázka ruky, proto obchody uvádějí rozměry a hmotnost.' },
+    ],
+    links: [
+      { href: '/komponenty/mysi/herni/', label: 'Herní myši' },
+      { href: '/komponenty/mysi/bezdratove/', label: 'Bezdrátové myši' },
+    ],
+  },
+  headset: {
+    title: 'Jak vybrat sluchátka k PC',
+    blocks: [
+      { h: 'Připojení', p: 'Bezdrátové headsety s přijímačem 2,4 GHz mají nízké zpoždění na hraní, Bluetooth se hodí k telefonu. Kabel 3,5 mm funguje s PC i konzolí bez ovladačů.' },
+      { h: 'Konzole', p: 'Ne každý bezdrátový headset funguje s PlayStationem nebo Xboxem; obchod u každého uvádí, pro které platformy je.' },
+    ],
+    links: [
+      { href: '/komponenty/headsety/herni/', label: 'Herní sluchátka' },
+      { href: '/komponenty/headsety/bezdratove/', label: 'Bezdrátová sluchátka' },
+      { href: '/komponenty/headsety/pro-playstation/', label: 'Headsety pro PlayStation' },
+    ],
   },
 };

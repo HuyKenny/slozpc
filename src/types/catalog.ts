@@ -15,6 +15,7 @@ export const SpecsSchema = z
     memoryTypes: z.array(z.enum(['DDR4', 'DDR5'])),
     coolerIncluded: z.boolean(),
     cpuGeneration: z.string(),
+    cpuSeries: z.string(), // "AMD Ryzen 7" | "Intel Core i5" | "Intel Core Ultra 7" (shop's performance class param)
     // Motherboard
     chipset: z.string(),
     formFactor: z.string(), // ATX | mATX | ITX | E-ATX | …
@@ -79,8 +80,13 @@ export const SpecsSchema = z
     resolution: z.string(),
     refreshHz: z.number().positive(),
     panel: z.string(),
+    curved: z.boolean(),
     // Peripherals
     wireless: z.boolean(),
+    gaming: z.boolean(), // true only when the shop itself calls it „herní“ in the product name; never inferred
+    kbType: z.string(), // Mechanická | Membránová | Magnetická | Hybridní
+    kbSize: z.string(), // Standard (100%) | TKL (80%) | Kompaktní (65%) …
+    platforms: z.array(z.string()), // headset: PC | PlayStation | Xbox | Nintendo Switch
   })
   .partial();
 export type Specs = z.infer<typeof SpecsSchema>;

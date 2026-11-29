@@ -142,6 +142,7 @@ export function extractSpecs(cat: CategoryKey, p: Params, title: string): Specs 
       set('memoryTypes', memType(pick(p, 'Podporovaný typ paměti')));
       set('coolerIncluded', yes(pick(p, 'Chladič procesoru v balení')));
       set('cpuGeneration', pick(p, 'Generace procesoru'));
+      set('cpuSeries', pick(p, 'Řada procesoru (výkonnostní třída)'));
       break;
     }
     case 'motherboard': {
@@ -254,6 +255,8 @@ export function extractSpecs(cat: CategoryKey, p: Params, title: string): Specs 
       set('resolution', pick(p, 'Rozlišení displeje zařízení', 'Rozlišení'));
       set('refreshHz', num(pick(p, 'Maximální obnovovací frekvence displeje', 'Obnovovací frekvence')));
       set('panel', pick(p, 'Typ displeje', 'Typ panelu'));
+      const shape = pick(p, 'Typ konstrukce displeje');
+      if (shape) set('curved', /prohnut|zakřiven|curved/i.test(shape) ? true : /rovn|flat/i.test(shape) ? false : undefined);
       break;
     }
     case 'keyboard':
@@ -261,6 +264,19 @@ export function extractSpecs(cat: CategoryKey, p: Params, title: string): Specs 
     case 'headset': {
       const c = pick(p, 'Typ připojení', 'Připojení');
       if (c) set('wireless', /bezdrát|wireless|bluetooth|2,4/i.test(c));
+      // the shop's own label in the product name ("Trust GXT 109 herní myš"); absence is not "not gaming", so only true
+      if (/(^|[^\p{L}])hern[íi](?!\p{L})/iu.test(title)) set('gaming', true); // \b does not see „í“ as a letter
+      if (cat === 'keyboard') {
+        set('kbType', pick(p, 'Typ klávesnice'));
+        set('kbSize', pick(p, 'Velikost klávesnice'));
+      }
+      if (cat === 'headset') {
+        // "vhodné pro" lists platforms the shop names; consoles are folded to their family (PlayStation 5 -> PlayStation)
+        const fam = list(pick(p, 'Vhodné pro'))
+          .map((v): string | null => (/playstation|ps[45]/i.test(v) ? 'PlayStation' : /xbox/i.test(v) ? 'Xbox' : /switch/i.test(v) ? 'Nintendo Switch' : /^pc$/i.test(v) ? 'PC' : null))
+          .filter((v): v is string => !!v);
+        set('platforms', [...new Set(fam)]);
+      }
       break;
     }
     case 'os':

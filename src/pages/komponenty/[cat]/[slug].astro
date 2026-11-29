@@ -11,13 +11,16 @@ import { notWorse, sameKind, specDiff } from '@/lib/recommendation/alternatives'
 import ProductActions from '@/islands/ProductActions';
 import CategoryBrowser from '@/islands/CategoryBrowser';
 import ChipHub from '@/components/products/ChipHub.astro';
+import CpuHub from '@/components/products/CpuHub.astro';
+import { cpuHub, type CpuHub as CpuHubData } from '@/lib/catalog/cpuHub';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { CAT } from '@/lib/catalog/categories';
 import type { Facet } from '@/lib/catalog/facets';
 import { NA, specRows } from '@/lib/catalog/specLabels';
 import { describe } from '@/lib/catalog/describe';
 import { imgAt } from '@/lib/catalog/images';
 import { alternatives, compatibleWith } from '@/lib/catalog/related';
-import { allFacets, catalog, facetsOf, historyOf, productUrl, products, shopCount } from '@/lib/data';
+import { allFacets, facetsByCat, catalog, facetsOf, historyOf, productUrl, products, shopCount } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { MERCHANT, merchantName } from '@/lib/merchants';
 import { AFFILIATE_NOTE, SITE, clip, czDate } from '@/lib/site';
@@ -46,6 +49,10 @@ let compat: ReturnType<typeof compatibleWith> = [];
 let alts: Product[] = [];
 let altDown: { p: Product; delta: number; diffs: string[] } | null = null;
 let altUp: { p: Product; delta: number; diffs: string[] } | null = null;
+let hub: CpuHubData | null = null;
+let hubBuilds: { name: string; slug: string }[] = [];
+let boardHref = '';
+let ramHref = '';
 if (props.kind === 'product') {
   const p = (product = props.product);
   const low = p.offers[0]?.price;
@@ -65,6 +72,22 @@ if (props.kind === 'product') {
   altUp = near.filter((x) => x.delta > 0 && x.up).sort((a, b) => a.delta - b.delta)[0] ?? null;
   const base = `${p.name}${low ? `: cena od ${formatCzk(low)}` : ''}`;
   title = base.length <= 46 ? `${base}, parametry` : base;
+  if (p.cat === 'cpu') {
+    const builds = presetResults()
+      .filter((x) => x.result.ok)
+      .map((x) => ({ name: x.preset.name, slug: x.preset.slug, cpuId: x.result.picks.find((k) => k.slot === 'cpu')?.cand.id }));
+    hub = cpuHub(p, products(), builds);
+    hubBuilds = builds.filter((b) => b.cpuId === p.id);
+    const fac = allFacets();
+    const sock = fac.find((f) => f.cat === 'motherboard' && f.key === 'socket' && f.value === p.specs.socket && f.index);
+    boardHref = sock ? `/komponenty/zakladni-desky/${sock.slug}/` : `/komponenty/zakladni-desky/${p.specs.socket ? `#f.socket=${encodeURIComponent(p.specs.socket)}` : ''}`;
+    const mem = p.specs.memoryTypes?.at(-1);
+    const memF = mem ? fac.find((f) => f.cat === 'ram' && f.key === 'memoryType' && f.value === mem && f.index) : undefined;
+    ramHref = memF ? `/komponenty/operacni-pameti/${memF.slug}/` : '/komponenty/operacni-pameti/';
+    // "ryzen 7 9800x3d" is searched without the brand: keep it in the title, add what the page answers
+    const t = `${p.name}${low ? `: cena od ${formatCzk(low)}` : ''}, parametry a deska`;
+    if (t.length <= 70) title = t;
+  }
   const lead = about[0]?.split(/(?<=\.)\s/)[0];
   description = lead
     ? clip(`${lead} ${low ? `Od ${formatCzk(low)}, ${shopCount(p) > 1 ? `ceny v ${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`)
@@ -104,6 +127,7 @@ if (props.kind === 'product') {
           : {}),
     },
   ];
+  if (hub?.faq.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: hub.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 }
 // ---------------------------------------------------------------- facet
 const facet = props.kind === 'facet' ? props.facet : null;
@@ -139,7 +163,7 @@ const chipOthers =
         .filter((o) => Number.isFinite(o.low))
         .sort((a, b) => a.low - b.low)
     : [];
-const siblingFacets = facet ? allFacets().filter((f) => f.cat === facet.cat && f.slug !== facet.slug && f.index && !(facet.key === 'gpuChip' && f.key === 'gpuChip')) : [];
+const siblingFacets = facet ? facetsByCat(facet.cat).filter((f) => f.slug !== facet.slug && !(facet.key === 'gpuChip' && f.key === 'gpuChip')).slice(0, 30) : [];
 const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && f.products.some((x) => x.id === product!.id) && f.index) : [];
 ---
 
@@ -355,6 +379,8 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             <p class="mt-2 text-[12.5px] text-muted">Text vychází z technických parametrů v tabulce níže. Před nákupem je ověř u obchodu nebo výrobce.</p>
           </section>
         )}
+
+        {hub && <CpuHub hub={hub} boardHref={boardHref} ramHref={ramHref} builds={hubBuilds} />}
 
         <div class="mt-3 grid gap-3 lg:grid-cols-2">
           <section id="parametry" class="panel scroll-mt-40 p-5" aria-labelledby="spec-h">

@@ -32,6 +32,8 @@ export interface Category {
   /** true = part of the computer itself (power estimate, compatibility); false = peripheral. */
   core: boolean;
   intro: string; // one factual sentence for the category page
+  /** H1/title wording with the head search term where it differs from the menu name (Ahrefs CZ: „monitor k pc“ 3 100) */
+  seo?: string;
 }
 
 export const SLOT_KEYS = ['cpu', 'cooler', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd', 'psu', 'case', 'fan', 'os', 'monitor', 'keyboard', 'mouse', 'headset'] as const;
@@ -53,18 +55,18 @@ export const CATEGORIES: Category[] = [
   { key: 'cooler', slug: 'chladice-procesoru', name: 'Chladiče procesoru', one: 'Chladič procesoru', icon: 'fan', slot: 'cooler', core: true, intro: 'Ať procesor nehřeje jako kamna. Vzduchové chladiče s výškou a paticemi, které podporují.' },
   { key: 'aio', slug: 'vodni-chlazeni', name: 'Vodní chlazení', one: 'Vodní chlazení', icon: 'droplets', slot: 'cooler', core: true, intro: 'Uzavřené vodní chlazení (AIO) pro výkonné procesory a čistý look. S velikostí radiátoru a paticemi.' },
   { key: 'motherboard', slug: 'zakladni-desky', name: 'Základní desky', one: 'Základní deska', icon: 'circuit-board', slot: 'motherboard', core: true, intro: 'Páteř celé sestavy. Základní desky podle patice, čipové sady, formátu a typu pamětí.' },
-  { key: 'ram', slug: 'operacni-pameti', name: 'Operační paměti', one: 'Operační paměť', icon: 'memory-stick', slot: 'ram', core: true, intro: 'Paměti DDR4 a DDR5 do stolního PC. Podle kapacity, počtu modulů a rychlosti, ať se nic nesekne.' },
+  { key: 'ram', slug: 'operacni-pameti', name: 'Operační paměti', one: 'Operační paměť', icon: 'memory-stick', slot: 'ram', core: true, intro: 'Paměti DDR4 a DDR5 do stolního PC. Podle kapacity, počtu modulů a rychlosti, ať se nic nesekne.' , seo: 'Operační paměti RAM' },
   { key: 'gpu', slug: 'graficke-karty', name: 'Grafické karty', one: 'Grafická karta', icon: 'gpu', slot: 'gpu', core: true, intro: 'Tady se rodí FPS. Grafické karty NVIDIA GeForce, AMD Radeon a Intel Arc s délkou karty a doporučeným zdrojem.' },
-  { key: 'ssd', slug: 'ssd-disky', name: 'SSD disky', one: 'SSD disk', icon: 'hard-drive', slot: 'ssd', core: true, intro: 'Konec načítacích obrazovek. Interní SSD M.2 NVMe a SATA podle kapacity a rozhraní.' },
+  { key: 'ssd', slug: 'ssd-disky', name: 'SSD disky', one: 'SSD disk', icon: 'hard-drive', slot: 'ssd', core: true, intro: 'Konec načítacích obrazovek. Interní SSD M.2 NVMe a SATA podle kapacity a rozhraní.' , seo: 'SSD disky M.2 NVMe i SATA' },
   { key: 'hdd', slug: 'hdd-disky', name: 'HDD disky', one: 'HDD disk', icon: 'database', slot: 'hdd', core: true, intro: 'Velké a levné místo na zálohy, fotky a filmy. Interní pevné disky 3,5" a 2,5".' },
-  { key: 'psu', slug: 'napajeci-zdroje', name: 'Napájecí zdroje', one: 'Napájecí zdroj', icon: 'plug-zap', slot: 'psu', core: true, intro: 'Na zdroji se nešetří. Zdroje ATX a SFX podle výkonu, účinnosti a konektorů pro grafiku.' },
+  { key: 'psu', slug: 'napajeci-zdroje', name: 'Napájecí zdroje', one: 'Napájecí zdroj', icon: 'plug-zap', slot: 'psu', core: true, intro: 'Na zdroji se nešetří. Zdroje ATX a SFX podle výkonu, účinnosti a konektorů pro grafiku.' , seo: 'PC zdroje (napájecí zdroje)' },
   { key: 'case', slug: 'pc-skrine', name: 'PC skříně', one: 'PC skříň', icon: 'box', slot: 'case', core: true, intro: 'Domov pro tvoje díly. Skříně s podporovanými formáty desek, maximální délkou grafiky a výškou chladiče.' },
   { key: 'fan', slug: 'ventilatory', name: 'Ventilátory', one: 'Ventilátor', icon: 'wind', slot: 'fan', core: true, intro: 'Víc vzduchu, míň stupňů. Skříňové ventilátory 120 a 140 mm.' },
   { key: 'os', slug: 'operacni-systemy', name: 'Operační systémy', one: 'Operační systém', icon: 'app-window', slot: 'os', core: false, intro: 'Licence operačních systémů.' },
-  { key: 'monitor', slug: 'monitory', name: 'Monitory', one: 'Monitor', icon: 'monitor', slot: 'monitor', core: false, intro: 'Ať vidíš, co grafika umí. Monitory podle úhlopříčky, rozlišení a obnovovací frekvence.' },
-  { key: 'keyboard', slug: 'klavesnice', name: 'Klávesnice', one: 'Klávesnice', icon: 'keyboard', slot: 'keyboard', core: false, intro: 'Klávesnice k počítači, od kancelářských po herní.' },
-  { key: 'mouse', slug: 'mysi', name: 'Myši', one: 'Myš', icon: 'mouse', slot: 'mouse', core: false, intro: 'Myši drátové i bezdrátové, od kanceláře po headshoty.' },
-  { key: 'headset', slug: 'headsety', name: 'Headsety', one: 'Headset', icon: 'headphones', slot: 'headset', core: false, intro: 'Sluchátka s mikrofonem na hraní, Discord i porady.' },
+  { key: 'monitor', slug: 'monitory', name: 'Monitory', one: 'Monitor', icon: 'monitor', slot: 'monitor', core: false, intro: 'Ať vidíš, co grafika umí. Monitory podle úhlopříčky, rozlišení a obnovovací frekvence.' , seo: 'Monitory k PC' },
+  { key: 'keyboard', slug: 'klavesnice', name: 'Klávesnice', one: 'Klávesnice', icon: 'keyboard', slot: 'keyboard', core: false, intro: 'Klávesnice k počítači, od kancelářských po herní.' , seo: 'Klávesnice k PC' },
+  { key: 'mouse', slug: 'mysi', name: 'Myši', one: 'Myš', icon: 'mouse', slot: 'mouse', core: false, intro: 'Myši drátové i bezdrátové, od kanceláře po headshoty.' , seo: 'Myši k PC' },
+  { key: 'headset', slug: 'headsety', name: 'Headsety', one: 'Headset', icon: 'headphones', slot: 'headset', core: false, intro: 'Sluchátka s mikrofonem na hraní, Discord i porady.' , seo: 'Sluchátka a headsety k PC' },
 ];
 
 export const SLOTS: Slot[] = [

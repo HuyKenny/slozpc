@@ -4,8 +4,8 @@ import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import ProductList from '@/components/products/ProductList.astro';
 import CategoryBrowser from '@/islands/CategoryBrowser';
-import { CATEGORIES, type Category } from '@/lib/catalog/categories';
-import { allFacets, byCat, catalog, productUrl } from '@/lib/data';
+import { CAT, CATEGORIES, type Category } from '@/lib/catalog/categories';
+import { allFacets, byCat, catalog, facetsByCat, productUrl } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { SITE, clip, czDate } from '@/lib/site';
 import { CATEGORY_GUIDE } from '@/lib/catalog/categoryGuide';
@@ -17,15 +17,18 @@ export function getStaticPaths() {
 const { c } = Astro.props as { c: Category };
 const items = byCat(c.key).filter((p) => p.offers.length);
 const low = items.length ? Math.min(...items.map((p) => p.offers[0]!.price)) : null;
-const facets = allFacets().filter((f) => f.cat === c.key && f.index);
-const title = `${c.name}: srovnání cen ${items.length.toLocaleString('cs-CZ')} produktů${low ? ` od ${formatCzk(low)}` : ''}`;
+const facets = facetsByCat(c.key);
+const heading = c.seo ?? c.name;
+// guide links to landing pages only when the page exists in this build (fixtures have fewer products)
+const facetHrefs = new Set(allFacets().filter((f) => f.index).map((f) => `/komponenty/${CAT[f.cat].slug}/${f.slug}/`));
+const title = `${heading}: srovnání cen ${items.length.toLocaleString('cs-CZ')} produktů${low ? ` od ${formatCzk(low)}` : ''}`;
 const guide = CATEGORY_GUIDE[c.key];
 const articles = new Set((await getCollection('poradna')).map((a) => `/poradna/${a.id}/`));
 const TERM: Partial<Record<string, [string, string]>> = { cpu: ['procesor', 'Co je procesor'], ram: ['ram', 'Co je RAM'], ssd: ['ssd', 'Co je SSD'], gpu: ['gpu', 'Co je GPU'], motherboard: ['zakladni-deska', 'Co je základní deska'], psu: ['zdroj', 'Co je zdroj'] };
 const termIds = new Set((await getCollection('slovnik')).map((t) => t.id));
 const term = TERM[c.key];
 const guideLinks = [
-  ...(guide?.links ?? []).filter((l) => !l.href.startsWith('/poradna/') || articles.has(l.href)),
+  ...(guide?.links ?? []).filter((l) => (l.href.startsWith('/poradna/') ? articles.has(l.href) : l.href.startsWith('/komponenty/') ? facetHrefs.has(l.href) : true)),
   ...(term && termIds.has(term[0]) ? [{ href: `/slovnik/${term[0]}/`, label: term[1] }] : []),
 ];
 const cheapest = items.slice().sort((a, b) => a.offers[0]!.price - b.offers[0]!.price)[0];
@@ -66,7 +69,7 @@ const jsonld = [
         <div class="flex items-center gap-4">
           <img src={asset(`/images/categories/${c.key}.webp`)} alt="" width="80" height="80" class="h-16 w-16 rounded-xl bg-bg-2 p-1 sm:h-20 sm:w-20" />
           <div>
-            <h1 class="text-[26px] sm:text-[32px]">{c.name}</h1>
+            <h1 class="text-[26px] sm:text-[32px]">{heading}</h1>
             <p class="mt-0.5 max-w-[70ch] text-[14px] text-ink-2">{c.intro}</p>
             <p class="mt-1 text-[13px] text-muted"><strong class="text-ink">{items.length.toLocaleString('cs-CZ')}</strong> produktů{low != null && <> · ceny od <strong class="text-ink">{formatCzk(low)}</strong></>} · aktualizováno {czDate(catalog().lastImport)}</p>
           </div>
@@ -77,7 +80,7 @@ const jsonld = [
         facets.length > 0 && (
           <nav class="mt-4 border-t border-line pt-3" aria-label="Rychlé výběry">
             <ul class="flex flex-wrap gap-1.5">
-              {facets.slice(0, 24).map((f) => (
+              {facets.slice(0, 30).map((f) => (
                 <li>
                   <a class="inline-flex rounded-full border border-line px-3 py-1 text-[13px] font-semibold text-ink-2 no-underline hover:border-cta hover:text-ink" href={`/komponenty/${c.slug}/${f.slug}/`}>
                     {f.h1.replace(new RegExp(`^${c.name}\\s*`, 'i'), '') || f.h1}

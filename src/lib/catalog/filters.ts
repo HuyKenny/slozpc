@@ -4,6 +4,7 @@
 // State lives in the URL hash only (never indexable URLs) and is validated on read: the hash is user input.
 import type { CategoryKey } from './categories';
 import type { CatalogRow, Specs } from '@/types/catalog';
+import { hzClass, panelTech, resClass, ssdKind } from './classes';
 
 export type FacetType = 'multi' | 'range' | 'bool';
 export interface FacetDef {
@@ -30,6 +31,7 @@ const spec = (key: keyof Specs, label: string, type: FacetType, o: Partial<Facet
 export const FACETS: Record<CategoryKey, FacetDef[]> = {
   cpu: [
     spec('socket', 'Patice', 'multi'),
+    spec('cpuSeries', 'Řada', 'multi'),
     spec('cores', 'Počet jader', 'range'),
     spec('cpuGeneration', 'Generace', 'multi'),
     spec('igpu', 'Integrovaná grafika', 'bool'),
@@ -69,6 +71,7 @@ export const FACETS: Record<CategoryKey, FacetDef[]> = {
   ],
   ssd: [
     spec('capacityGb', 'Kapacita', 'multi', { fmt: gbf }),
+    { key: 'ssdKind', label: 'Typ', type: 'multi', get: (r) => ssdKind(r.sp) },
     spec('storageInterface', 'Rozhraní', 'multi'),
     spec('storageFormat', 'Formát', 'multi'),
     spec('readMbs', 'Rychlost čtení', 'range', { unit: 'MB/s', step: 100 }),
@@ -101,13 +104,17 @@ export const FACETS: Record<CategoryKey, FacetDef[]> = {
   os: [],
   monitor: [
     spec('screenInch', 'Úhlopříčka', 'range', { unit: '"', step: 0.5 }),
-    spec('resolution', 'Rozlišení', 'multi', { search: true }),
-    spec('refreshHz', 'Obnovovací frekvence', 'range', { unit: 'Hz', step: 5 }),
-    spec('panel', 'Panel', 'multi'),
+    { key: 'resClass', label: 'Rozlišení', type: 'multi', get: (r) => resClass(r.sp) },
+    { key: 'hzClass', label: 'Obnovovací frekvence', type: 'multi', get: (r) => hzClass(r.sp) },
+    { key: 'panelTech', label: 'Panel', type: 'multi', get: (r) => panelTech(r.sp) },
+    spec('curved', 'Prohnutý', 'bool', { fmt: yes }),
+    spec('refreshHz', 'Frekvence přesně', 'range', { unit: 'Hz', step: 5, more: true }),
+    spec('resolution', 'Rozlišení přesně', 'multi', { search: true, more: true }),
+    spec('panel', 'Typ panelu', 'multi', { more: true }),
   ],
-  keyboard: [spec('wireless', 'Bezdrátová', 'bool', { fmt: yes })],
-  mouse: [spec('wireless', 'Bezdrátová', 'bool', { fmt: yes })],
-  headset: [spec('wireless', 'Bezdrátový', 'bool', { fmt: yes })],
+  keyboard: [spec('gaming', 'Herní (podle obchodu)', 'bool', { fmt: yes }), spec('wireless', 'Bezdrátová', 'bool', { fmt: yes }), spec('kbType', 'Typ klávesnice', 'multi'), spec('kbSize', 'Velikost', 'multi')],
+  mouse: [spec('gaming', 'Herní (podle obchodu)', 'bool', { fmt: yes }), spec('wireless', 'Bezdrátová', 'bool', { fmt: yes })],
+  headset: [spec('gaming', 'Herní (podle obchodu)', 'bool', { fmt: yes }), spec('wireless', 'Bezdrátový', 'bool', { fmt: yes }), spec('platforms', 'Pro', 'multi')],
 };
 
 /** Facets every category has. */
