@@ -44,3 +44,5 @@ Win + R, napiš **dxdiag**. Na kartě Zobrazení je název grafické karty, výr
 - **Nový procesor:** patice desky a seznam podporovaných procesorů u výrobce desky.
 
 Kompatibilitu nových dílů ti ohlídá [konfigurátor](/konfigurator/volny/).
+
+Chceš díly vyměnit? Pokračuj článkem [Jak upgradovat PC](/poradna/jak-upgradovat-pc/).

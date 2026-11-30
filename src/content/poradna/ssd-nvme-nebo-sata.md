@@ -53,3 +53,5 @@ Moderní hry často zabírají desítky GB, proto se u herního PC vyplatí 1–
 3. Neobsadí slot M.2 některé porty SATA?
 
 Rozhraní a formát disků najdeš v parametrech v kategorii [SSD disky](/komponenty/ssd-disky/).
+
+Rozměry 2230, 2242 a 2280, klíče a sloty na desce rozebírá článek [M.2 SSD: formáty, sloty a PCIe](/poradna/m2-ssd-formaty-sloty-a-pcie/).

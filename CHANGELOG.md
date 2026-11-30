@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 — 2026-11-30 — content gap round 3
+- Ahrefs CZ gap (KD ≤ 12): models (rtx 4060 4 600/měs., rtx 5060 2 400, ryzen 5 5600 cluster ~5 000), DLSS, VRAM, M.2, eGPU, used GPUs.
+- 10 new poradna guides (Ryzen 5 5600 / AM4 vs AM5, RTX 4060, RTX 5060 + 5060 Ti 8 vs 16 GB, DLSS/FSR, VRAM, bottleneck without
+  percentages, M.2 formats and slots, PC upgrade + BIOS, eGPU, used GPU) and 8 glossary terms (DLSS, VRAM, PCIe, TDP, M.2, NVMe,
+  chipset, XMP/EXPO). FPS numbers only from `fps.json` (one test per comparison); no FPS for cards we have no data for.
+- Back-links from 8 older guides and the category guide blocks (CPU, GPU, SSD).
+
 ## 1.4.0 — 2026-11-29 — Google Tag Manager
 - GTM GTM-NQV7SSJ2 (GA4 inside the container) on production only, Consent Mode v2: everything „denied“ until the visitor
   agrees in the consent bar (`Consent.astro`, choice in localStorage `slozpc:consent`, „Nastavení cookies“ in the footer).

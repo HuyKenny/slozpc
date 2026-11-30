@@ -61,3 +61,5 @@ Rozdíl mezi integrovanou a samostatnou grafikou popisujeme v článku [Integrov
 3. Ověř, jestli potřebuješ integrovanou grafiku a chladič v balení.
 
 Kompatibilitu s deskou a pamětmi zkontroluje [konfigurátor](/konfigurator/).
+
+Starší platformu řeší článek [Je Ryzen 5 5600 pořád dobrá volba?](/poradna/je-ryzen-5-5600-stale-dobra-volba/). Jestli procesor nebrzdí grafiku, ukáže [postup měření bottlenecku](/poradna/bottleneck-co-to-je-a-jak-ho-poznat/).

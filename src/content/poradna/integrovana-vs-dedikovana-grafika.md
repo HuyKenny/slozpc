@@ -50,3 +50,5 @@ S takovým procesorem počítač bez grafické karty obraz nezobrazí. Konfigur�
 
 - **Kancelář a studium:** procesor s integrovanou grafikou, karta není potřeba. Viz [hotové sestavy](/sestavy/).
 - **Hry a náročná práce:** grafická karta podle rozpočtu, viz [Jak vybrat grafickou kartu](/poradna/jak-vybrat-grafickou-kartu/) a [Herní PC](/herni-pc/).
+
+Kdo má notebook a chce víc výkonu, najde v článku [externí grafická karta (eGPU)](/poradna/externi-graficka-karta-egpu/), kdy to dává smysl.

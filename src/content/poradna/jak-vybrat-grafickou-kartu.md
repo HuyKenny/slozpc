@@ -56,3 +56,5 @@ Výkonné karty mívají přes 300 mm a zabírají dva až tři sloty. Výrobce 
 2. Zvol variantu paměti.
 3. Najdi kartu, která se vejde do skříně a kterou utáhne zdroj.
 4. Porovnej ceny stejné karty v obchodech. Rozdíly bývají stovky korun.
+
+Víc k tématu: [kolik VRAM potřebuješ](/poradna/kolik-vram-potrebujes/), [co je DLSS a generování snímků](/poradna/dlss-fsr-a-generovani-snimku/), [RTX 4060: vyplatí se dnes?](/poradna/rtx-4060-vyplati-se-dnes/) a [8 vs. 16 GB u RTX 5060 Ti](/poradna/rtx-5060-a-5060-ti-8-vs-16-gb/). Kartu z druhé ruky popisuje [průvodce bazarem](/poradna/pouzita-graficka-karta-z-bazaru/).

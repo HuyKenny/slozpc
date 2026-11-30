@@ -57,3 +57,5 @@ Než koupíš, podívej se, kolik generací procesorů daná patice podporuje a 
 ## Shrnutí
 
 Vyber platformu podle rozpočtu a pamětí, pak nejvýkonnější procesor, který se vejde. Víc v článku [Jak vybrat procesor](/poradna/jak-vybrat-procesor/), procesory porovnáš v [katalogu](/komponenty/procesory/).
+
+Konkrétní model AM4 řeší [Ryzen 5 5600: AM4, nebo AM5 dnes](/poradna/je-ryzen-5-5600-stale-dobra-volba/), výměnu dílů v hotovém počítači [upgrade PC](/poradna/jak-upgradovat-pc/).

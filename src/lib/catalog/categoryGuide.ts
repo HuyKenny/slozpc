@@ -22,6 +22,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     ],
     links: [
       { href: '/poradna/jak-vybrat-procesor/', label: 'Jak vybrat procesor' },
+      { href: '/poradna/je-ryzen-5-5600-stale-dobra-volba/', label: 'Ryzen 5 5600: AM4, nebo AM5?' },
       { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
     ],
   },
@@ -35,6 +36,9 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     links: [
       { href: '/nejlepsi-graficke-karty/', label: 'Žebříček: cena za FPS' },
       { href: '/poradna/jak-vybrat-grafickou-kartu/', label: 'Jak vybrat grafickou kartu' },
+      { href: '/poradna/kolik-vram-potrebujes/', label: 'Kolik VRAM potřebuješ' },
+      { href: '/poradna/dlss-fsr-a-generovani-snimku/', label: 'DLSS, FSR a generování snímků' },
+      { href: '/poradna/rtx-4060-vyplati-se-dnes/', label: 'RTX 4060: vyplatí se dnes?' },
       { href: '/metodika-fps/', label: 'Naměřená FPS ve hrách' },
       { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
     ],
@@ -72,6 +76,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
     ],
     links: [
       { href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' },
+      { href: '/poradna/m2-ssd-formaty-sloty-a-pcie/', label: 'M.2 SSD: formáty a sloty' },
       { href: '/komponenty/ssd-disky/nvme/', label: 'NVMe SSD' },
       { href: '/komponenty/ssd-disky/m-2/', label: 'M.2 SSD' },
       { href: '/komponenty/ssd-disky/sata/', label: 'SATA SSD' },

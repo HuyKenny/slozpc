@@ -59,3 +59,5 @@ Disky M.2 NVMe se zasouvají přímo do desky — počet slotů M.2 je omezený.
 ## Co konfigurátor kontroluje a co ne
 
 Kontrolujeme pevnými pravidly hodnoty z parametrů, které uvádějí obchody (přehled v [metodice](/metodika-kompatibility/)). Pokud údaj chybí, výsledek označíme jako „Nelze ověřit“ — nikdy ho nepovažujeme za kompatibilní. Detaily jako přesné umístění konektorů nebo kolize chladiče s vysokými paměťmi z dat obvykle zjistit nejde; ověř je v manuálu výrobce.
+
+Až budeš mít díly vybrané, přečti si [jak upgradovat PC](/poradna/jak-upgradovat-pc/) a [M.2 SSD: formáty, sloty a PCIe](/poradna/m2-ssd-formaty-sloty-a-pcie/).

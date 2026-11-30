@@ -44,3 +44,5 @@ Co máš v počítači teď, zjistíš podle článku [Jak zjistit komponenty v 
 Nainstaluj aktuální ovladač z webu výrobce ([NVIDIA](https://www.nvidia.com/en-us/drivers/), [AMD](https://www.amd.com/en/support/download/drivers.html)). V GPU-Z zkontroluj, že karta běží na správném PCIe. Pak pusť náročnou hru nebo zátěžový test, viz [Jak otestovat nový počítač](/poradna/jak-otestovat-novy-pocitac/).
 
 Kolik FPS nová karta dá, najdeš v [žebříčku grafik](/nejlepsi-graficke-karty/).
+
+Kartu z bazaru zkontroluj podle [průvodce použitou grafikou](/poradna/pouzita-graficka-karta-z-bazaru/).
