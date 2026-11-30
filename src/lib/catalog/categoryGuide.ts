@@ -110,7 +110,10 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Chladicí výkon', p: 'Uváděný chladicí výkon (TDP) by měl odpovídat procesoru s rezervou. Větší chladič se stejným výkonem může běžet tišeji.' },
       { h: 'Výška a skříň', p: 'Velké věžové chladiče mívají kolem 150–170 mm; porovnej výšku s maximem, které uvádí výrobce skříně, a hlídej i vysoké moduly pamětí.' },
     ],
-    links: [{ href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' }],
+    links: [
+      { href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' },
+      { href: '/poradna/vzduchovy-chladic-nebo-aio/', label: 'Vzduch, nebo AIO?' },
+    ],
   },
   aio: {
     title: 'Jak vybrat vodní chlazení',
@@ -118,7 +121,10 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Velikost radiátoru', p: 'Radiátor 240 mm stačí na většinu procesorů, 360 mm má rezervu pro nejvýkonnější modely. Skříň musí mít pro radiátor místo; výrobce skříně ho uvádí.' },
       { h: 'Patice a výbava', p: 'Ověř podporu patice procesoru a délku hadic. Uzavřené AIO chlazení se neplní ani neudržuje.' },
     ],
-    links: [{ href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' }],
+    links: [
+      { href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' },
+      { href: '/poradna/vzduchovy-chladic-nebo-aio/', label: 'Vzduch, nebo AIO?' },
+    ],
   },
   monitor: {
     title: 'Jak vybrat monitor',

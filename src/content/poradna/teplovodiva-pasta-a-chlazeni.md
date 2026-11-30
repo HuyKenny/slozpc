@@ -46,3 +46,5 @@ Pasta časem vysychá. Když teploty procesoru při stejné zátěži výrazně 
 - **Vodní chlazení (AIO):** radiátor 240 mm zvládne většinu procesorů, 360 mm nejvýkonnější. Skříň musí mít pro radiátor místo.
 
 Chladiče porovnáš v kategoriích [chladiče procesoru](/komponenty/chladice-procesoru/) a [vodní chlazení](/komponenty/vodni-chlazeni/).
+
+Rozdíl mezi vzduchem a AIO rozebírá článek [Vzduchový chladič, nebo vodní chlazení](/poradna/vzduchovy-chladic-nebo-aio/).
