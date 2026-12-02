@@ -23,7 +23,7 @@ const jsonld = [
 ];
 ---
 
-<Page title={t.data.title} h1={t.data.title} description={t.data.description} crumbs={[{ name: 'Slovník', href: '/slovnik/' }, { name: t.data.term, href: `/slovnik/${t.id}/` }]} updated={czDate(t.data.updated)} jsonld={jsonld}>
+<Page title={t.data.title} h1={t.data.title} description={t.data.description} crumbs={[{ name: 'Slovník', href: '/slovnik/' }, { name: t.data.term, href: `/slovnik/${t.id}/` }]} updated={czDate(t.data.updated)} jsonld={jsonld} ogType="article" modified={t.data.updated}>
   <Content />
   <p class="!mt-6 flex flex-wrap gap-2">
     <a class="btn btn-primary" href={t.data.category}>Ceny v katalogu<Icon name="arrow-right" size={15} /></a>

@@ -35,7 +35,7 @@ const jsonld = [
 ];
 ---
 
-<Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} jsonld={jsonld} ogImage={a.data.image.src} ogType="article">
+<Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} jsonld={jsonld} ogImage={a.data.image.src} ogImageAlt={a.data.image.alt} ogType="article" published={a.data.published} modified={a.data.updated}>
   <p slot="kicker" class="eyebrow mb-2">Poradna · {minutes} min čtení · aktualizováno {czDate(a.data.updated)}</p>
   <figure slot="hero" class="mt-5">
     <img src={asset(a.data.image.src)} srcset={`${asset(a.data.image.src.replace('-1200.', '-640.'))} 640w, ${asset(a.data.image.src)} 1200w`} sizes="(min-width: 900px) 720px, 100vw" alt={a.data.image.alt} width="1200" height="675" fetchpriority="high" class="aspect-[16/9] w-full rounded-lg border-2 border-frame object-cover" />
@@ -67,7 +67,7 @@ const jsonld = [
         more.map((r) => (
           <li>
             <a href={`/poradna/${r.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
-              <img src={asset(r.data.image.src.replace('-1200.', '-640.'))} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+              <img src={asset(r.data.image.src.replace('-1200.', '-640.'))} alt={r.data.image.alt} width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
               <span class="font-display p-4 text-[16px] font-extrabold leading-snug">{r.data.title}</span>
             </a>
           </li>

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "tsx scripts/generation/asset-hashes.ts && astro build",
+    "build": "tsx scripts/generation/asset-hashes.ts && tsx scripts/generation/hreflang-remote.ts && astro build",
+    "hreflang-map": "tsx scripts/generation/hreflang-map.ts",
     "assets": "tsx scripts/generation/asset-hashes.ts",
     "preview": "astro preview --port 4321",
     "check": "tsx scripts/generation/asset-hashes.ts && astro check",

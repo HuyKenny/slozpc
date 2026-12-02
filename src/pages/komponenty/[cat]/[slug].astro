@@ -102,6 +102,8 @@ if (props.kind === 'product') {
   const offers = p.offers.map((o) => ({
     '@type': 'Offer',
     itemCondition: 'https://schema.org/NewCondition',
+    // prices are re-read by the daily build, so a week after the last import is the longest they are claimed to hold
+    priceValidUntil: new Date(Date.parse(today) + 7 * 86_400_000).toISOString().slice(0, 10),
     price: (o.price / 100).toFixed(2),
     priceCurrency: 'CZK',
     url: new URL(productUrl(p), SITE.url).href,
@@ -176,7 +178,7 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
   preloadImage={product?.img ? { src: imgAt(product.img, 600)!, srcset: `${imgAt(product.img, 300)} 300w, ${imgAt(product.img, 600)} 600w`, sizes: '(min-width: 1024px) 400px, 92vw' } : undefined}
 >
   <div class="wrap pt-5">
-    <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: cat.name, href: `/komponenty/${cat.slug}/` }, { name: product?.name ?? facet!.h1, href: Astro.url.pathname }]} />
+    <Breadcrumbs items={[{ name: 'Komponenty', href: '/komponenty/' }, { name: cat.name, href: `/komponenty/${cat.slug}/` }, { name: product?.name ?? facet!.h1, href: product ? productUrl(product) : `/komponenty/${cat.slug}/${facet!.slug}/` }]} />
   </div>
 
   {

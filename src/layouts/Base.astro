@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer.astro';
 import { CONSENT_KEY, GTM_ID, IS_PROD, SITE } from '@/lib/site';
 import Consent from '@/components/layout/Consent.astro';
 import { isFixture } from '@/lib/data';
+import { LOCALE, SELF, alternatesFor, hreflangLinks, type Alternates } from '@/lib/hreflang';
 
 interface Props {
   title: string;
@@ -17,15 +18,27 @@ interface Props {
   jsonld?: Record<string, unknown>[];
   /** Canonical path override (e.g. for paginated or filtered variants). */
   canonicalPath?: string;
+  /** hreflang alternates; default = alternatesFor(canonical path), i.e. the JSON map + product/facet index. */
+  alternates?: Alternates;
+  /** Alt text of the social image (defaults to the page title / site claim). */
+  ogImageAlt?: string;
+  /** ISO dates for article:published_time / article:modified_time (editorial pages). */
+  publishedTime?: string;
+  modifiedTime?: string;
   /** LCP image to preload from <head> (product photo on the shop CDN). */
   preloadImage?: { src: string; srcset?: string; sizes?: string };
 }
-const { title, description, noindex = false, ogImage = '/images/social/og-default.png', ogType = 'website', jsonld = [], canonicalPath, preloadImage } = Astro.props;
+const { title, description, noindex = false, ogImage = '/images/social/og-default.png', ogType = 'website', jsonld = [], canonicalPath, preloadImage, alternates, ogImageAlt, publishedTime, modifiedTime } = Astro.props;
 const fixture = isFixture();
 const robotsNoindex = noindex || !IS_PROD || fixture;
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).href;
-const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+// the brand suffix is dropped when it would push the title past the ~60 characters Google shows
+const fullTitle = title.includes(SITE.name) || title.length + SITE.name.length + 3 > 60 ? title : `${title} | ${SITE.name}`;
 const og = new URL(ogImage, Astro.site).href;
+const imageAlt = ogImageAlt ?? (ogImage === '/images/social/og-default.png' ? `${SITE.name}: konfigurátor PC a srovnání cen komponent` : title);
+// hreflang only on indexable pages that have a real counterpart (self + counterpart + x-default); none when noindex.
+const hreflang = noindex ? [] : hreflangLinks(alternates ?? alternatesFor(new URL(canonical).pathname));
+const altLocale = hreflang.length ? LOCALE[SELF === 'cs' ? 'sk' : 'cs'] : null;
 const beacon = import.meta.env.PUBLIC_CF_BEACON as string | undefined;
 // GTM on production only, Consent Mode v2: "denied" until the visitor agrees in the bar (Consent.astro). gtm.js loads when the
 // browser is idle after load or at the first interaction, never inside a speculative prerender, so it stays off the LCP path.
@@ -63,6 +76,7 @@ for (const code of [speculation, gtmBoot].filter(Boolean)) Astro.csp?.insertScri
     <meta name="description" content={description} />
     <meta name="robots" content={robotsNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     {!noindex && <link rel="canonical" href={canonical} />}
+    {hreflang.map((l) => <link rel="alternate" hreflang={l.hreflang} href={l.href} />)}
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#f7f6f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0f0d" media="(prefers-color-scheme: dark)" />
@@ -72,14 +86,22 @@ for (const code of [speculation, gtmBoot].filter(Boolean)) Astro.csp?.insertScri
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="cs_CZ" />
-    <meta property="og:type" content={ogType === 'product' ? 'website' : ogType} />
+    {altLocale && <meta property="og:locale:alternate" content={altLocale} />}
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content={ogImage.includes('/poradna/') ? '675' : '630'} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {ogType === 'article' && (modifiedTime ?? publishedTime) && <meta property="article:modified_time" content={modifiedTime ?? publishedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     {gtm && <script is:inline set:html={gtmBoot} />}
     <script is:inline type="speculationrules" set:html={speculation} />
     {jsonld.map((j) => <script type="application/ld+json" set:html={jsonLd(j)} />)}

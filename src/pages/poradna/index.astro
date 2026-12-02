@@ -43,7 +43,7 @@ const jsonld = [
       {
         lead && (
           <a href={`/poradna/${lead.id}/`} class="card card-hover mt-5 grid overflow-hidden no-underline md:grid-cols-[1.2fr_1fr]">
-            <img src={asset(lead.data.image.src)} alt="" width="1200" height="675" class="aspect-[16/9] h-full w-full border-b-2 border-frame object-cover md:border-b-0 md:border-r-2" />
+            <img src={asset(lead.data.image.src)} alt={lead.data.image.alt} width="1200" height="675" class="aspect-[16/9] h-full w-full border-b-2 border-frame object-cover md:border-b-0 md:border-r-2" />
             <span class="flex flex-col justify-center p-5 sm:p-7">
               <span class="eyebrow">Nejnovější</span>
               <span class="font-display mt-1 text-[24px] font-extrabold leading-tight sm:text-[28px]">{lead.data.title}</span>
@@ -65,7 +65,7 @@ const jsonld = [
                   {items.map((a) => (
                     <li>
                       <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
-                        <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt="" width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+                        <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt={a.data.image.alt} width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
                         <span class="flex flex-1 flex-col p-4">
                           <span class="font-display text-[18px] font-extrabold leading-snug">{a.data.title}</span>
                           <span class="mt-1.5 line-clamp-3 text-[14px] text-ink-2">{a.data.description}</span>

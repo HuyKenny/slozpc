@@ -21,6 +21,9 @@ export const OPERATOR = {
 export const ENV = (import.meta.env.SP_ENV ?? process.env.SP_ENV ?? 'staging') as 'staging' | 'production';
 export const IS_PROD = ENV === 'production';
 
+/** Date of the last edit of the hand-written pages (sitemap lastmod); bump it when their text changes. */
+export const CONTENT_UPDATED = '2026-11-28';
+
 export const AFFILIATE_NOTE =
   'SložPC může získat provizi z nákupu uskutečněného prostřednictvím partnerského odkazu. Pro vás se cena nákupu nezvyšuje.';
 

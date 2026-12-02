@@ -53,6 +53,8 @@ jobs:
         run: npx tsx scripts/check-budget.ts dist
       - name: SEO audit
         run: node scripts/validation/seo-audit.mjs dist
+      - name: hreflang check
+        run: node scripts/validation/hreflang-check.mjs dist
       - name: Secret check (build output)
         run: node scripts/validation/verify-no-secrets.mjs dist
       - name: Dependency audit (report only)

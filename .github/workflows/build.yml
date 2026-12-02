@@ -86,6 +86,9 @@ jobs:
       - name: SEO audit
         if: ${{ !inputs.quick }}
         run: node scripts/validation/seo-audit.mjs dist
+      - name: hreflang check
+        if: ${{ !inputs.quick }}
+        run: node scripts/validation/hreflang-check.mjs dist
       - name: Secret check (build output)
         run: node scripts/validation/verify-no-secrets.mjs dist
         env:

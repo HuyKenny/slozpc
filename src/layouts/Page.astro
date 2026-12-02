@@ -3,6 +3,7 @@
 // (articles) a sticky side column (contents, configurator CTA, related) sits next to it on wide screens.
 import Base from './Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import type { Alternates } from '@/lib/hreflang';
 interface Props {
   title: string;
   description: string;
@@ -13,12 +14,18 @@ interface Props {
   jsonld?: Record<string, unknown>[];
   ogImage?: string;
   ogType?: 'article' | 'website' | 'product';
+  ogImageAlt?: string;
+  /** ISO dates (article:published_time / modified_time). */
+  published?: string;
+  modified?: string;
+  canonicalPath?: string;
+  alternates?: Alternates;
 }
-const { title, description, h1, crumbs, updated, noindex, jsonld, ogImage, ogType } = Astro.props;
+const { title, description, h1, crumbs, updated, noindex, jsonld, ogImage, ogType, ogImageAlt, published, modified, canonicalPath, alternates } = Astro.props;
 const hasAside = Astro.slots.has('aside');
 ---
 
-<Base title={title} description={description} noindex={noindex} jsonld={jsonld} ogImage={ogImage} ogType={ogType}>
+<Base title={title} description={description} noindex={noindex} jsonld={jsonld} ogImage={ogImage} ogType={ogType} ogImageAlt={ogImageAlt} publishedTime={published} modifiedTime={modified} canonicalPath={canonicalPath ?? Astro.url.pathname} alternates={alternates}>
   <div class="wrap pt-5 pb-4">
     <div class:list={['mx-auto', hasAside ? 'grid max-w-[1140px] items-start gap-8 xl:grid-cols-[minmax(0,780px)_300px] xl:justify-center' : 'max-w-[820px]']}>
       <div class="min-w-0">

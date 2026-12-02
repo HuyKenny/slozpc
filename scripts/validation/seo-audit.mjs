@@ -24,6 +24,8 @@ const hard = [];
 const soft = [];
 const existing = new Set(pages.map(urlOf));
 if (existsSync(join(dist, 'go'))) for (const shop of readdirSync(join(dist, 'go'))) existing.add(`/go/${shop}/`);
+// staging/fixture builds are noindex everywhere; the noindex-vs-sitemap assertion only makes sense on a production build
+const PROD = existsSync(join(dist, 'index.html')) && !/<meta name="robots" content="noindex/.test(readFileSync(join(dist, 'index.html'), 'utf8'));
 const titles = new Map();
 let indexable = 0;
 for (const p of pages) {
@@ -34,6 +36,7 @@ for (const p of pages) {
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
   if (!title) hard.push(`${url}: missing <title>`);
   if (!/<meta name="description" content="[^"]{20,}/.test(html)) hard.push(`${url}: missing meta description`);
+  if (PROD && noindex && sitemapUrls.has(url)) hard.push(`${url}: noindex page listed in a sitemap`);
   if (h1 !== 1 && url !== '/404/') hard.push(`${url}: ${h1} <h1>`);
   if (/kvalita|lorem ipsum/i.test(title)) soft.push(`${url}: suspicious title`);
   for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
@@ -48,15 +51,21 @@ for (const p of pages) {
   else if (canon.replace(SITE, '') !== url) hard.push(`${url}: canonical points elsewhere (${canon})`);
   if (!sitemapUrls.has(url) && url !== '/404/') soft.push(`${url}: indexable but not in a sitemap`);
   if (titles.has(title)) soft.push(`${url}: duplicate title with ${titles.get(title)}`);
-  if (title.length > 70) soft.push(`${url}: title ${title.length} chars (Google shows ~60)`);
+  if (title.length > 60) soft.push(`${url}: title ${title.length} chars (limit 60)`);
   const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
-  if (desc.length > 170) soft.push(`${url}: description ${desc.length} chars`);
+  if (desc.length > 160 || desc.length < 120) soft.push(`${url}: description ${desc.length} chars (want 120-160)`);
+  if (!/<meta property="og:image:alt" content="[^"]+"/.test(html)) hard.push(`${url}: missing og:image:alt`);
   titles.set(title, url);
 }
 for (const u of sitemapUrls) if (!existing.has(u)) hard.push(`sitemap lists a missing page ${u}`);
 if (!existsSync(join(dist, '404.html')) && !existsSync(join(dist, '404/index.html'))) hard.push('missing 404 page');
 const uniq = (a) => [...new Set(a)];
 console.log(`seo-audit: ${pages.length} pages, ${indexable} indexable, ${sitemapUrls.size} in sitemaps`);
+if (soft.length) {
+  const kinds = {};
+  for (const m of uniq(soft)) { const k = m.replace(/^\S+: /, '').replace(/\d+/g, 'N').slice(0, 60); kinds[k] = (kinds[k] ?? 0) + 1; }
+  console.log(`soft by kind: ${Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${n}x ${k}`).join('; ')}`);
+}
 if (soft.length) console.log(`soft (${soft.length}):\n  ${uniq(soft).slice(0, 30).join('\n  ')}`);
 if (hard.length) {
   console.error(`HARD (${hard.length}):\n  ${uniq(hard).slice(0, 60).join('\n  ')}`);
