@@ -61,6 +61,7 @@ jobs:
       - name: Relayed feeds (encrypted, for sources that block cloud IPs)
         run: scripts/feed-relay.sh pull
         env:
+          FEED_KEY: ${{ secrets.FEED_KEY }}
           STATE_KEY: ${{ secrets.STATE_KEY }}
           GH_TOKEN: ${{ github.token }}
       - name: Import limits
