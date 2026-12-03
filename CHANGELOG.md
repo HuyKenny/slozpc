@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 — 2026-12-03 — TERA.cz via Dognet
+- New network `dognet` (`src/lib/affiliate/dognet/links.ts`: `go.dognet.com/?chid=<public id>&url=<encoded product URL>`), host added
+  to the trusted click-link list in `catalog.ts`; `/go/` learns the `url=` template like for the other networks.
+- TERA.cz (Google feed, role `offers`: EAN-matched offers only). Dry check against the current catalog: ~850 EAN matches
+  (monitors, keyboards/mice, components) before the variant/price check. Feed URL only in `FEEDS_JSON` (`dn_tera`).
+
 ## 1.5.0 — 2026-11-30 — content gap round 3
 - Ahrefs CZ gap (KD ≤ 12): models (rtx 4060 4 600/měs., rtx 5060 2 400, ryzen 5 5600 cluster ~5 000), DLSS, VRAM, M.2, eGPU, used GPUs.
 - 10 new poradna guides (Ryzen 5 5600 / AM4 vs AM5, RTX 4060, RTX 5060 + 5060 Ti 8 vs 16 GB, DLSS/FSR, VRAM, bottleneck without

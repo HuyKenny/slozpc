@@ -17,7 +17,7 @@ import { goLink, learnTemplates, type GoStats } from '../../src/lib/affiliate/go
 import { isCjClickUrl } from '../../src/lib/affiliate/cj/validation';
 
 /** Outbound links must be official network click links (fail-closed: anything else is dropped before publishing). */
-const NETWORK_HOSTS = new Set(['tracking.affiliateport.eu', 'ehub.cz']);
+const NETWORK_HOSTS = new Set(['tracking.affiliateport.eu', 'ehub.cz', 'go.dognet.com']);
 const trustedLink = (u: string) => {
   try {
     const x = new URL(u);

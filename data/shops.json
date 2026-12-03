@@ -137,6 +137,23 @@
       "lw": 333,
       "lh": 120,
       "logo_src": 23171
+    },
+    {
+      "id": "tera",
+      "name": "TERA.cz",
+      "domain": "tera.cz",
+      "network": "dognet",
+      "networkId": "GqeO8G7R",
+      "feedKey": "dn_tera",
+      "feedFormat": "google",
+      "role": "offers",
+      "marketplace": false,
+      "note": "Nabídky spárované s produkty v katalogu podle EAN, partnerský odkaz přes Dognet.",
+      "logo": "/images/shops/tera.webp",
+      "lw": 292,
+      "lh": 120,
+      "logo_src": 23106,
+      "coupons": "tera-cz"
     }
   ]
 }

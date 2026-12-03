@@ -2,6 +2,7 @@
 import type { MerchantInfo } from '@/lib/merchants';
 import { apLink } from './affiliateport/links';
 import { ehubLink } from './ehub/links';
+import { dognetLink } from './dognet/links';
 
 /** Tracking parameters of other channels are removed so the visit is attributed only through our affiliate link. */
 export function cleanShopUrl(u: string): string {
@@ -18,7 +19,8 @@ export function affiliateLink(m: Pick<MerchantInfo, 'network' | 'networkId'>, sh
   const url = cleanShopUrl(shopUrl);
   if (m.network === 'affiliateport') return apLink(m.networkId, url);
   if (m.network === 'ehub') return ehubLink(m.networkId, url);
+  if (m.network === 'dognet') return dognetLink(m.networkId, url);
   throw new Error(`no feed link builder for network ${m.network}`);
 }
 
-export const NETWORK_LABEL: Record<string, string> = { cj: 'CJ Affiliate', ehub: 'eHub', affiliateport: 'AffiliatePort' };
+export const NETWORK_LABEL: Record<string, string> = { cj: 'CJ Affiliate', ehub: 'eHub', affiliateport: 'AffiliatePort', dognet: 'Dognet' };

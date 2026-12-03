@@ -28,5 +28,6 @@ describe('affiliate links', () => {
   it('builds by network', () => {
     expect(affiliateLink({ network: 'affiliateport', networkId: '776' }, 'https://www.smarty.cz/p')).toContain('tracking.affiliateport.eu/click?o=776');
     expect(affiliateLink({ network: 'ehub', networkId: 'f4a2088a' }, 'https://www.bscom.cz/p')).toContain('a_bid=f4a2088a');
+    expect(affiliateLink({ network: 'dognet', networkId: 'GqeO8G7R' }, 'https://www.tera.cz/p_d1.html')).toBe('https://go.dognet.com/?chid=GqeO8G7R&url=https%3A%2F%2Fwww.tera.cz%2Fp_d1.html');
   });
 });

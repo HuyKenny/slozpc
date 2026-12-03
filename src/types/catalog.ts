@@ -135,7 +135,7 @@ export interface Merchant {
   id: string;
   name: string;
   domain: string;
-  network: 'cj' | 'ehub' | 'affiliateport';
+  network: 'cj' | 'ehub' | 'affiliateport' | 'dognet';
   /** Public network id (CJ advertiser id / eHub a_bid / AffiliatePort offer id) — appears in every public affiliate link, not a secret. */
   networkId: string;
   feedKey?: string;
