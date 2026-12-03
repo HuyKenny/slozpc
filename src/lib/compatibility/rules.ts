@@ -312,7 +312,8 @@ rule('storage-m2', 'Sloty M.2', ({ one, all }, self) => {
   const mb = one('motherboard');
   const drives = [...all('ssd'), ...all('hdd')];
   if (!mb || !drives.length) return [];
-  if (drives.some((d) => !d.specs.storageFormat)) return [unknown(self, 'formát disku', [...drives, mb])];
+  // a hard disk is never M.2, so only a drive of unknown format that could be an SSD blocks the check
+  if (all('ssd').some((d) => !d.specs.storageFormat)) return [unknown(self, 'formát disku', [...drives, mb])];
   const n = drives.filter(isM2).reduce((a, d) => a + d.qty, 0);
   if (!n) return [];
   const slots = mb.specs.m2Slots;

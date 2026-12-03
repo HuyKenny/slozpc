@@ -128,3 +128,11 @@ describe('candidateStatus while picking parts', () => {
     expect(candidateStatus({}, 'cpu', cpu).status).toBe('WARNING');
   });
 });
+
+describe('storage-m2 and hard disks', () => {
+  it('a 3.5" HDD without stated format does not block the M.2 check', () => {
+    const mk = (id: string, cat: 'motherboard' | 'hdd', specs: Record<string, unknown>) => ({ id, cat, name: id, specs, qty: 1 }) as never;
+    const rep = checkBuild({ motherboard: [mk('mb', 'motherboard', { m2Slots: 2, sataPorts: 4 })], hdd: [mk('hd', 'hdd', { storageInterface: 'SATA' })] });
+    expect(rep.results.some((r) => r.rule === 'storage-m2' && r.status === 'UNKNOWN')).toBe(false);
+  });
+});

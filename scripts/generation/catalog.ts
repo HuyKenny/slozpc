@@ -182,14 +182,23 @@ function main() {
       continue;
     }
     products.push(ok.data);
-    if (candidate) candMpn.set(ok.data.id, rows.map((r) => r.mpn).find((m) => m && normMpn(m).length >= 4) ?? '');
+    candMpn.set(ok.data.id, rows.map((r) => r.mpn).find((m) => m && normMpn(m).length >= 4) ?? '');
   }
-  // two candidates with the same name (shops list one model under several EANs, e.g. Kingston ValueRAM variants): the MPN tells them apart
+  // two products with the same name (shops list one model under several EANs, e.g. Kingston ValueRAM variants): the MPN tells them apart
   const nameCount = new Map<string, number>();
   for (const p of products) nameCount.set(`${p.cat}|${p.name}`, (nameCount.get(`${p.cat}|${p.name}`) ?? 0) + 1);
   for (const p of products) {
     const m = candMpn.get(p.id);
     if (m && (nameCount.get(`${p.cat}|${p.name}`) ?? 0) > 1 && !p.name.includes(m)) p.name = `${p.name} (${m})`;
+  }
+  // a motherboard whose socket no processor in the catalog fits cannot be part of a build the visitor can finish (sTR5 boards without Threadrippers)
+  const cpuSockets = new Set(products.filter((p) => p.cat === 'cpu').map((p) => p.specs.socket));
+  if (cpuSockets.size) {
+    const orphan = products.filter((p) => p.cat === 'motherboard' && p.specs.socket && !cpuSockets.has(p.specs.socket));
+    if (orphan.length) {
+      for (const p of orphan) products.splice(products.indexOf(p), 1);
+      log(`motherboards hidden: ${orphan.length} (no processor in the catalog for socket ${[...new Set(orphan.map((p) => p.specs.socket))].join(', ')})`);
+    }
   }
   if (dupOfSpecs) log(`candidates: ${dupOfSpecs} skipped (same model already in the catalog under another EAN)`);
 

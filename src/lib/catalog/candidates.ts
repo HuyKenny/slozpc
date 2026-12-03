@@ -48,6 +48,7 @@ export function candidateSpecs(cat: CategoryKey, rawTitle: string): Specs {
       else if (/3[.,]5\s?("|''|palc|inch)/i.test(title)) set('storageFormat', '3.5"');
       else if (/\b2280\b/.test(title)) set('storageFormat', 'M.2 2280');
       else if (/\b2230\b/.test(title)) set('storageFormat', 'M.2 2230');
+      else if (cat === 'ssd' && /\bm\.2\b/i.test(title)) set('storageFormat', 'M.2');
       break;
     }
     case 'psu': {
@@ -56,6 +57,7 @@ export function candidateSpecs(cat: CategoryKey, rawTitle: string): Specs {
       if (/\bsfx-?l\b/i.test(title)) set('psuFormat', 'SFX-L');
       else if (/\bsfx\b/i.test(title)) set('psuFormat', 'SFX');
       else if (/\btfx\b/i.test(title)) set('psuFormat', 'TFX');
+      else if (/\batx\b/i.test(title) && !/\b(m|e|mini|micro)-?atx\b/i.test(title)) set('psuFormat', 'ATX');
       break;
     }
     case 'ram': {
@@ -108,7 +110,7 @@ export function mergeSpecs(cat: CategoryKey, rows: Array<{ title: string }>): Sp
 export function rejectGroup(cat: CategoryKey, rows: CandRow[]): string | null {
   if (new Set(rows.map((r) => r.shop)).size < 2) return 'jen jeden obchod';
   const prices = rows.map((r) => r.price);
-  if (Math.max(...prices) / Math.min(...prices) > 2.5) return 'ceny se příliš liší';
+  if (Math.max(...prices) / Math.min(...prices) > (Math.min(...prices) < 200_000 ? 2 : 2.5)) return 'ceny se příliš liší';
   if (cat === 'ram' && !rows.some((r) => r.desktop)) return 'není jisté, že jde o paměť do PC';
   const per = rows.map((r) => candidateSpecs(cat, r.title));
   for (const k of NUM_KEYS) {
@@ -118,7 +120,7 @@ export function rejectGroup(cat: CategoryKey, rows: CandRow[]): string | null {
   for (const k of STR_KEYS) {
     const v = per.map((p) => p[k] as string | undefined).filter((x): x is string => x !== undefined);
     // "NVMe" (no PCIe generation named) agrees with "NVMe PCIe 4.0"
-    const norm = (x: string) => (k === 'storageInterface' ? x.replace(/ PCIe .*/, '') : x);
+    const norm = (x: string) => (k === 'storageInterface' ? x.replace(/ PCIe .*/, '') : k === 'storageFormat' ? x.replace(/^(M\.2) \d+$/, '$1') : x);
     if (new Set(v.map(norm)).size > 1) return `názvy si odporují (${k})`;
   }
   const merged = mergeSpecs(cat, rows);
@@ -136,6 +138,11 @@ export function cleanTitle(t: string): string {
       .map((x) => x.trim())
       .filter((x) => x && !/^\d\s?R$/i.test(x) && !/^(retail|bulk|0)$/i.test(x))
       .join(' ');
+  }
+  // long marketing tails ("ARCTIC Liquid Freezer III Pro 280 - All-in-One CPU Water Cooler with 280mm radiator …"): keep the model
+  if (s.length > 60) {
+    const cut = s.search(/\s[-–]\s/);
+    if (cut >= 18) s = s.slice(0, cut);
   }
   return s.replace(/\s+/g, ' ').replace(/[\s,;:-]+$/, '').trim();
 }

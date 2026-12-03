@@ -93,3 +93,22 @@ describe('quality gates', () => {
     expect(sameModel(modelTokens('GIGABYTE RTX 3050 WINDFORCE V2/8GB/GDDR6'), modelTokens('GIGABYTE NVIDIA GeForce RTX 3050 WINDFORCE OC V2 8GB GDDR6'))).toBe(false);
   });
 });
+
+describe('user-facing gaps (audit 3. 12.)', () => {
+  it('reads M.2 and ATX from names, never guesses', () => {
+    expect(candidateSpecs('ssd', 'PATRIOT P320 128GB SSD M.2 NVMe').storageFormat).toBe('M.2');
+    expect(candidateSpecs('ssd', 'ADATA SU630 240GB SSD 2.5" SATA').storageFormat).toBe('2.5"');
+    expect(candidateSpecs('psu', 'EVOLVEO/350W/ATX').psuFormat).toBe('ATX');
+    expect(candidateSpecs('psu', 'Seasonic Focus SFX 650W').psuFormat).toBe('SFX');
+    expect(candidateSpecs('psu', 'Corsair RM850 850W').psuFormat).toBeUndefined();
+  });
+  it('M.2 and M.2 2280 agree across shops, prices over 2x on cheap parts do not', () => {
+    const row = (shop: string, title: string, price: number) => ({ shop, title, price, desktop: false, mpn: null });
+    expect(rejectGroup('ssd', [row('a', 'X 256GB SSD M.2 NVMe', 80000), row('b', 'X 256GB SSD M.2 2280 NVMe', 90000)] as never)).toBeNull();
+    expect(rejectGroup('ssd', [row('a', 'X 240GB SSD 2.5" SATA', 45100), row('b', 'X 240GB SSD 2.5" SATA', 100400)] as never)).toMatch(/ceny/);
+  });
+  it('cleanTitle cuts a long marketing tail', () => {
+    expect(cleanTitle('ARCTIC Liquid Freezer III Pro 280 (Black) - All-in-One CPU Water Cooler with 280mm radiator')).toBe('ARCTIC Liquid Freezer III Pro 280 (Black)');
+    expect(cleanTitle('Seagate IronWolf - 8TB')).toBe('Seagate IronWolf - 8TB');
+  });
+});

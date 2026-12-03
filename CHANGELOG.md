@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 — 2026-12-03
+
+- Audit fixes: hard disks no longer block the M.2 check; M.2 and ATX read from names when stated literally (fewer "cannot verify" results for SSDs and PSUs); price spread limit 2x for cheap candidates; long marketing tails cut from names; workstation GPUs (RTX PRO/A, Quadro, Radeon PRO, Arc Pro) left out; same-name products get the MPN suffix; motherboards for sockets with no processor in the catalogue are hidden.
+
 ## 1.7.1 — 2026-12-03
 
 - Catalog candidates audited by hand and hardened: OEM/server/enterprise parts excluded, desktop-only RAM, required specs per category, promo prefixes and soft hyphens cleaned from names, duplicate names disambiguated with the MPN, models already in Smarty under another EAN skipped (incl. 2.5"/3.5" drive sizes). 463 → 410 products.

@@ -14,7 +14,8 @@ const fold = (s: string) =>
 type Rule = { need: (s: Specs, name: string) => boolean; deny?: RegExp; what: string };
 const RULES: Partial<Record<CategoryKey, Rule>> = {
   case: { need: (s) => !!s.caseFormFactors?.length || !!s.caseMaxGpuMm, deny: /zaslepk|rotating platform|klavesnic|keyboard|drzak|holder|filtr|filter/, what: 'formát desky nebo délka grafiky' },
-  gpu: { need: (s, n) => !!s.gpuChip || /\b(rtx|gtx|gt \d|radeon|arc|quadro)\b/.test(n), deny: /drzak|holder|bracket|kabel|cable|podpera|support/, what: 'grafický čip' },
+  // workstation / datacentre cards (RTX PRO, RTX A-series, Quadro, Radeon PRO, Arc Pro) are not parts of a home PC build
+  gpu: { need: (s, n) => !!s.gpuChip || /\b(rtx|gtx|gt \d|radeon|arc|quadro)\b/.test(n), deny: /drzak|holder|bracket|kabel|cable|podpera|support|\brtx pro\b|\brtx a\d{3,4}\b|quadro|radeon pro|arc pro|workstation/, what: 'grafický čip' },
   psu: { need: (s) => !!s.psuW, deny: /\bups\b|kabel|cable|injector|injektor|adapter|adapter|prodluz|redukce/, what: 'výkon zdroje' },
   fan: { need: (s, n) => !!s.fanMm || /\b(80|92|120|140|200) ?mm\b/.test(n), deny: /filtr|filter|uchyt|braket|bracket|odhlucn|antivibr|mrizk|grill/, what: 'velikost ventilátoru' },
   motherboard: { need: (s) => !!s.socket, deny: /\btpm\b|modul tpm/, what: 'patice' },
