@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from '../../src/lib/catalog/categories';
-import { ProductSchema, type PrebuiltRow, type CatalogRow, type Offer, type PricePoint, type Product } from '../../src/types/catalog';
+import { ProductSchema, type Specs, type PrebuiltRow, type CatalogRow, type Offer, type PricePoint, type Product } from '../../src/types/catalog';
 import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
@@ -13,6 +13,7 @@ import { extractSpecs } from '../../src/lib/catalog/params';
 import { MERCHANTS } from '../../src/lib/merchants';
 import { plainText } from '../../src/lib/security/text';
 import { implausible } from '../../src/lib/catalog/plausible';
+import { bestTitle, candidateSpecs, rejectGroup } from '../../src/lib/catalog/candidates';
 import { goLink, learnTemplates, type GoStats } from '../../src/lib/affiliate/go';
 import { isCjClickUrl } from '../../src/lib/affiliate/cj/validation';
 
@@ -84,10 +85,26 @@ function main() {
   let dropped = 0;
   const excluded: Record<string, string[]> = {};
   const specShops = new Set(MERCHANTS.filter((m) => m.role === 'specs').map((m) => m.id));
+  // MPNs of products a specs shop already lists: a candidate with the same MPN but another EAN would be a duplicate page.
+  const normMpn = (m: string | null | undefined) => (m ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const knownMpns = new Set<string>();
+  for (const rows of groups.values()) for (const r of rows) if (specShops.has(r.shop) && normMpn(r.mpn).length >= 4) knownMpns.add(normMpn(r.mpn));
   for (const [key, rows] of groups) {
     // A product needs a row from a specs shop (parameters for compatibility); offer-only groups are skipped.
-    if (!fixtures && !rows.some((r) => specShops.has(r.shop))) continue;
-    const primary = [...rows].sort((a, b) => Number(specShops.has(b.shop)) - Number(specShops.has(a.shop)) || b.params.length - a.params.length)[0]!;
+    const hasSpecsRow = rows.some((r) => specShops.has(r.shop));
+    // ...or a candidate listed by ≥ 2 offers shops whose names carry the defining parameter (src/lib/catalog/candidates.ts)
+    const candidate = !fixtures && !hasSpecsRow && rows.length > 0 && rows.every((r) => r.cand);
+    if (!fixtures && !hasSpecsRow) {
+      if (!candidate) continue;
+      if (rows.some((r) => normMpn(r.mpn).length >= 4 && knownMpns.has(normMpn(r.mpn)))) continue;
+      const cats = new Set(rows.map((r) => r.cat));
+      const why = cats.size > 1 ? 'obchody ho řadí do různých kategorií' : rejectGroup(rows[0]!.cat, rows);
+      if (why) {
+        if (new Set(rows.map((r) => r.shop)).size >= 2) (excluded[rows[0]!.cat] ??= []).push(`${rows[0]!.title} (kandidát: ${why})`);
+        continue;
+      }
+    }
+    const primary = candidate ? bestTitle(rows) : [...rows].sort((a, b) => Number(specShops.has(b.shop)) - Number(specShops.has(a.shop)) || b.params.length - a.params.length)[0]!;
     let ids = s.ids[key];
     if (!ids) {
       const id = hashId(key);
@@ -108,7 +125,13 @@ function main() {
     }
     offers.sort((a, b) => a.price - b.price);
     // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
-    const specs = !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
+    let candSpecs: Record<string, unknown> | null = null;
+    if (candidate) {
+      // parameters only from the names; the first shop that states a value wins (agreement of the defining one was checked above)
+      candSpecs = {};
+      for (const r of [primary, ...rows.filter((x) => x !== primary)]) for (const [k, v] of Object.entries(candidateSpecs(r.cat, r.title))) if (candSpecs[k] === undefined) candSpecs[k] = v;
+    }
+    const specs = candSpecs ? ({ ...candSpecs } as Specs) : !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
     const why = implausible(primary.cat, specs, primary.title);
     if (why) {
       (excluded[primary.cat] ??= []).push(`${primary.title} (${why})`);
@@ -129,7 +152,7 @@ function main() {
       name: plainText(primary.title, 300),
       brand: primary.brand,
       eans: [...new Set(rows.flatMap((r) => (r.ean ? [r.ean] : [])))],
-      img: primary.img,
+      img: primary.img ?? (candidate ? (rows.find((r) => r.img)?.img ?? null) : null),
       specs,
       specSrc,
       params: primary.params,

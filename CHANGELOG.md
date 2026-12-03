@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — 2026-12-03 — products only offers shops list
+- Offers shops with `catalog: true` (BScom, Comfor, TERA.cz) can now add catalog products that no specs shop (Smarty) lists:
+  GPU, SSD, HDD, RAM, PSU, AIO. Their Google feeds have no parameters, so values are read from the product NAME only where it
+  literally states them (`candidates.ts`: GPU chip via `gpu-chips.json`, capacity, wattage, DDR type…); missing = unknown.
+- Gate: the same EAN from ≥ 2 shops, category from the feed path (`classifyFeed.ts`, accessories/SO-DIMM/UPS/OEM server drives out),
+  defining parameter present and equal in every shop's name, prices within 2.5×, no MPN already in the Smarty catalog.
+  Candidates are imported after the matched offers (cap `MAX_PRODUCTS_PER_IMPORT`). Dry run on 3 Dec feeds: ~470 products.
+- CPUs and motherboards stay out until a sourced socket/chipset table exists (the socket is not in the name).
+- Images from the shops' CDNs (CSP `img-src`: bscom.cz, comfor.b-cdn.net, tera.cz).
+
 ## 1.6.0 — 2026-12-03 — TERA.cz via Dognet
 - New network `dognet` (`src/lib/affiliate/dognet/links.ts`: `go.dognet.com/?chid=<public id>&url=<encoded product URL>`), host added
   to the trusted click-link list in `catalog.ts`; `/go/` learns the `url=` template like for the other networks.

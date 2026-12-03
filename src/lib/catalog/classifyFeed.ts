@@ -1,0 +1,60 @@
+// Category of an item from an OFFERS shop's Google feed (BScom "E-shop > Počítače a notebooky > PC komponenty > …",
+// Comfor "Elektronika | Počítače a kancelář | Počítačové komponenty | …", Tera "Doplňky | Komponenty | …").
+// These feeds carry no technical parameters, so only categories whose defining parameter is literally in the product name
+// can become catalog products on their own (see candidates.ts): GPU, SSD, HDD, RAM, PSU, AIO. Everything unclear returns null.
+// Shops also misfile accessories (a power extension cable under "Základní desky"), so the name has to agree with the path.
+import type { CategoryKey } from './categories';
+import { pathParts } from './classify';
+
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+
+/** OEM server parts (Dell/HPE drives, SAS, 10K/15K rpm) are not desktop components. */
+const OEM_SERVER = /^(dell|hpe|hp|lenovo|fujitsu|supermicro|cisco|ibm|netapp)\b|\bsas\b|\b(10|15)k\b|\bhot-?swap\b|enterprise|\bu\.2\b/;
+
+export type FeedCategory = Extract<CategoryKey, 'gpu' | 'ssd' | 'hdd' | 'ram' | 'psu' | 'aio'>;
+
+const NOT_DESKTOP = /notebook|laptop|so-?dimm|server|serverov|\bnas\b|synology|qnap|raspberry|konzol|\bups\b|\bpoe\b|extern|prenosn|portable|\busb\b|box\b|rámeč|ramec|adapter|redukce|kabel|cable/;
+
+export function classifyFeedItem(path: string, title: string): FeedCategory | null {
+  const parts = pathParts(path);
+  const leaf = parts[parts.length - 1] ?? '';
+  const t = fold(title);
+  // Only the computer-components branch of a shop; UPS batteries, laptop parts, flash drives, memory cards stay out.
+  const at = parts.findIndex((x) => /^(pc komponenty|pocitacove komponenty|komponenty)$/.test(x));
+  if (at < 0) return null;
+  const all = parts.slice(at + 1).join(' / '); // below the components node: "notebooky" in the shop's top path must not matter
+  if (/prislusenstvi|servery|\bups\b|zalozni zdroje|notebook/.test(all)) return null;
+
+  if (parts.includes('graficke karty')) return /drzak|holder|bracket|kabel|cable|podpera|support|riser|chladic|vodnik|waterblock/.test(t) ? null : 'gpu';
+
+  if (OEM_SERVER.test(t) && !parts.includes('graficke karty') && !/chlazeni|chladice/.test(all)) return null;
+
+  if (leaf === 'pc zdroje' || leaf === 'zdroje' || leaf === 'napajeci zdroje') return /\bups\b|kabel|cable|adapter|injector|prodluz|redukce|server|redundant|hot-?swap|\bpoe\b|nabijec|notebook|laptop/.test(t) ? null : 'psu';
+
+  if (/(^|\/ )(operacni )?pameti( \/|$)/.test(all) && !/pro notebooky/.test(all)) {
+    if (NOT_DESKTOP.test(t)) return null;
+    return /\bddr[345]\b/.test(t) ? 'ram' : null;
+  }
+
+  // Storage: BScom splits "SSD" / `3.5" HDD`; Comfor and Tera mix both under one disks node, so the name decides.
+  if (/ssd a hdd|pevne disky|pevny disk|disky a ssd/.test(all) || /ssd|hdd/.test(leaf)) {
+    if (NOT_DESKTOP.test(t) || /pevne disky externi|externi/.test(all)) return null;
+    const ssd = /\bssd\b|\bnvme\b|\bm\.?2\b/.test(t);
+    const hdd = /\bhdd\b|\b(5400|7200) ?(rpm|ot)|barracuda|ironwolf|skyhawk|wd (blue|red|purple|black|gold)|toshiba (p300|n300|x300)|\b3[.,]5"?\b/.test(t);
+    if (ssd && !hdd) return 'ssd';
+    if (hdd && !ssd) return 'hdd';
+    if (leaf === 'ssd') return 'ssd';
+    return null;
+  }
+
+  if (/chlazeni|chladice/.test(all)) {
+    // water cooling only; air coolers have no socket/TDP in the name, so they stay with the Smarty catalog
+    if (NOT_DESKTOP.test(t) || /pasta|paste|podlozk|do skrini|ventilator|\bfan\b/.test(t)) return null;
+    return leaf === 'vodni chlazeni' || /\baio\b|vodni chlazeni|liquid|kapalin|\b(240|280|360|420)\b.*(mm|argb|rgb)|(mm|argb|rgb).*\b(240|280|360|420)\b/.test(t) ? 'aio' : null;
+  }
+  return null;
+}

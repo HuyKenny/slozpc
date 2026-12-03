@@ -8,6 +8,7 @@ import { affiliateLink } from '../../src/lib/affiliate/links';
 import { parseGoogleFeed } from '../../src/lib/affiliate/feeds/google';
 import { parseHeurekaFeed } from '../../src/lib/affiliate/ehub/feed';
 import { matchProduct, normEan } from '../../src/lib/matching';
+import { classifyFeedItem } from '../../src/lib/catalog/classifyFeed';
 import type { MerchantInfo } from '../../src/lib/merchants';
 import { today, type RawProduct, type ReviewItem } from './state';
 
@@ -23,6 +24,16 @@ export async function openFeed(m: MerchantInfo, feedUrl: string, log: (s: string
   throw new Error(`${m.id} feed ${res instanceof Error ? res.message : `HTTP ${res.status}`}, no relay copy`);
 }
 
+/** Image hosts of candidate shops; must match the CSP img-src in astro.config.mjs (anything else is dropped, the page shows no photo). */
+const CAND_IMG_HOSTS = new Set(['www.bscom.cz', 'comfor.b-cdn.net', 'www.tera.cz']);
+const candImg = (u: string | null | undefined) => {
+  try {
+    return u && CAND_IMG_HOSTS.has(new URL(u).hostname) ? u : null;
+  } catch {
+    return null;
+  }
+};
+
 interface OfferItem {
   id: string;
   title: string;
@@ -33,6 +44,9 @@ interface OfferItem {
   brand: string | null;
   inStock: boolean;
   shipping: number | null;
+  /** feed category path (Google feeds only) and image, used for catalog candidates */
+  path?: string;
+  img?: string | null;
 }
 
 export async function importGoogleOffers(
@@ -44,10 +58,20 @@ export async function importGoogleOffers(
 ): Promise<{ items: number; kept: RawProduct[] }> {
   const stream = await openFeed(m, feedUrl, log);
   const best = new Map<string, RawProduct>();
+  const cands = new Map<string, RawProduct>();
   let review = 0;
   const take = (it: OfferItem) => {
     const ean = normEan(it.gtin);
     const p = ean ? ref.get(ean) : undefined;
+    if (ean && !p && m.catalog && it.path) {
+      // not in any specs shop: keep as a candidate when the feed path says it is a real PC part we can describe from its name
+      const cat = classifyFeedItem(it.path, it.title);
+      const cur = cands.get(ean);
+      if (cat && !(cur && cur.price <= it.price)) {
+        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true });
+      }
+      return;
+    }
     if (!ean || !p) return;
     const r = matchProduct({ title: p.title, eans: [ean], price: p.price }, { title: it.title, eans: [ean], mpn: it.mpn, price: it.price });
     if (!r.match) {
@@ -92,10 +116,10 @@ export async function importGoogleOffers(
           shopDomain: m.domain,
           onItem: (it) => {
             if (it.condition !== 'new' || it.availability === 'out_of_stock') return;
-            take({ id: it.id, title: it.title, url: it.url, price: it.price, gtin: it.gtin, mpn: it.mpn, brand: it.brand, inStock: it.availability === 'in_stock', shipping: it.shipping });
+            take({ id: it.id, title: it.title, url: it.url, price: it.price, gtin: it.gtin, mpn: it.mpn, brand: it.brand, inStock: it.availability === 'in_stock', shipping: it.shipping, path: it.productType, img: it.img });
           },
         });
-  const kept = [...best.values()];
-  log(`${m.id}: ${items} items in feed, ${kept.length} matched to catalog products by EAN, ${review} to review`);
+  const kept = [...best.values(), ...cands.values()];
+  log(`${m.id}: ${items} items in feed, ${best.size} matched to catalog products by EAN, ${review} to review${cands.size ? `, ${cands.size} catalog candidates` : ''}`);
   return { items, kept };
 }

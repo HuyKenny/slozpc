@@ -68,7 +68,7 @@ async function main() {
         }
         // Product cap per import: core components first, then peripherals.
         const order = (p: RawProduct) => CATEGORY_KEYS.indexOf(p.cat);
-        const capped = kept.sort((a, b) => order(a) - order(b) || a.price - b.price).slice(0, limits.maxProductsPerImport);
+        const capped = kept.sort((a, b) => Number(!!a.cand) - Number(!!b.cand) || order(a) - order(b) || a.price - b.price).slice(0, limits.maxProductsPerImport);
         if (capped.length < kept.length) log(`${m.id}: capped ${kept.length} → ${capped.length} products (MAX_PRODUCTS_PER_IMPORT)`);
         s.raw[m.id] = capped;
         s.feeds[m.id] = { items, kept: capped.length, date: today() };

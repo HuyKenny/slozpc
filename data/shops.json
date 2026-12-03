@@ -1,5 +1,5 @@
 {
-  "_doc": "Merchants in the comparison. No secrets: network ids (CJ advertiser id, eHub a_bid, AffiliatePort offer id) are public — they are in every affiliate link. feedKey = key in the FEEDS_JSON secret (feed URL, kept only in credentials/ and GitHub secrets). role: specs = the feed defines catalog products and their parameters; offers = only offers matched to catalog products by EAN; prebuilt = only prebuilt desktop PCs (compared with custom builds). prebuilt: true = a specs shop whose feed also lists prebuilt PCs. Shipping: only the cheapest delivery the shop publishes in its own feed; null = not published, never guessed.",
+  "_doc": "Merchants in the comparison. No secrets: network ids (CJ advertiser id, eHub a_bid, AffiliatePort offer id) are public — they are in every affiliate link. feedKey = key in the FEEDS_JSON secret (feed URL, kept only in credentials/ and GitHub secrets). role: specs = the feed defines catalog products and their parameters; offers = only offers matched to catalog products by EAN; prebuilt = only prebuilt desktop PCs (compared with custom builds). prebuilt: true = a specs shop whose feed also lists prebuilt PCs. Shipping: only the cheapest delivery the shop publishes in its own feed; null = not published, never guessed. catalog: true = an offers shop whose Google feed may also supply catalog candidates (items no specs shop lists; parameters only from the product name, only with ≥ 2 shops, see src/lib/catalog/candidates.ts).",
   "merchants": [
     {
       "id": "smarty",
@@ -34,7 +34,8 @@
       "logo": "/images/shops/bscom.webp",
       "lw": 292,
       "lh": 120,
-      "logo_src": 24684
+      "logo_src": 24684,
+      "catalog": true
     },
     {
       "id": "shopcom",
@@ -118,7 +119,8 @@
       "logo": "/images/shops/comfor.webp",
       "lw": 360,
       "lh": 93,
-      "logo_src": 22622
+      "logo_src": 22622,
+      "catalog": true
     },
     {
       "id": "xm",
@@ -153,7 +155,8 @@
       "lw": 292,
       "lh": 120,
       "logo_src": 23106,
-      "coupons": "tera-cz"
+      "coupons": "tera-cz",
+      "catalog": true
     }
   ]
 }

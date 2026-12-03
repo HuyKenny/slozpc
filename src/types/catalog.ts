@@ -136,6 +136,8 @@ export interface Merchant {
   name: string;
   domain: string;
   network: 'cj' | 'ehub' | 'affiliateport' | 'dognet';
+  /** offers shop whose feed may also supply catalog candidates (items no specs shop lists), see src/lib/catalog/candidates.ts */
+  catalog?: boolean;
   /** Public network id (CJ advertiser id / eHub a_bid / AffiliatePort offer id) — appears in every public affiliate link, not a secret. */
   networkId: string;
   feedKey?: string;

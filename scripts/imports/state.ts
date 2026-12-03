@@ -25,6 +25,8 @@ export interface RawProduct {
   dispatchDays: number | null;
   /** Cheapest delivery published in the shop's feed, haléře; null/undefined = not published. */
   shipping?: number | null;
+  /** Candidate from an offers shop: its EAN is not in any specs shop; becomes a product only with ≥ 2 shops (candidates.ts). */
+  cand?: boolean;
 }
 
 export interface ImportRun {
