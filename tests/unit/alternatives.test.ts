@@ -39,3 +39,30 @@ describe('alternativesFor', () => {
     expect(r.better).toBeNull();
   });
 });
+
+describe('equivalents (same thing, cheaper)', () => {
+  const gpu = (id: string, p: number, chip = 'GeForce RTX 5060', vram = 8, extra: Record<string, unknown> = {}): Cand => ({ id, cat: 'gpu', n: `GPU ${id}`, b: null, p, sp: { gpuChip: chip, vramGb: vram, gpuLengthMm: 250, gpuPower: '1x 8pin', gpuRecommendedPsuW: 550, ...extra } });
+  const pc: Cand = { id: 'case000001', cat: 'case', n: 'Case', b: null, p: 100000, sp: { caseFormFactors: ['ATX'], caseMaxGpuMm: 400 } };
+  const psu: Cand = { id: 'psu0000001', cat: 'psu', n: 'PSU', b: null, p: 100000, sp: { psuW: 650, psu8pin: 3, psuFormat: 'ATX' } };
+  const cur = gpu('gpu0000001', 900000);
+  const mk = (pool: Cand[]) => alternativesFor({ gpu: [part(cur)], case: [part(pc)], psu: [part(psu)] }, 'gpu', cur, [cur, pc, psu, ...pool]);
+  it('offers the cheapest brand of the same chip and memory', () => {
+    const r = mk([gpu('gpu0000002', 800000), gpu('gpu0000003', 750000), gpu('gpu0000004', 600000, 'GeForce RTX 5060', 16)]);
+    expect(r.equivalent?.cand.id).toBe('gpu0000003');
+    expect(r.equivalent?.delta).toBe(-150000);
+  });
+  it('never offers another chip or less memory as an equivalent', () => {
+    const r = mk([gpu('gpu0000005', 500000, 'GeForce RTX 5050'), gpu('gpu0000006', 500000, 'GeForce RTX 5060', 6)]);
+    expect(r.equivalent).toBeNull();
+  });
+  it('a cheaper card that does not fit the case is not offered', () => {
+    const r = mk([gpu('gpu0000007', 500000, 'GeForce RTX 5060', 8, { gpuLengthMm: 500 })]);
+    expect(r.equivalent).toBeNull();
+  });
+  it('an unverifiable cheaper twin is offered separately and says what is missing', () => {
+    const r = mk([gpu('gpu0000008', 800000), gpu('gpu0000009', 500000, 'GeForce RTX 5060', 8, { gpuLengthMm: undefined })]);
+    expect(r.equivalent?.cand.id).toBe('gpu0000008');
+    expect(r.equivalentUnverified?.cand.id).toBe('gpu0000009');
+    expect(r.equivalentUnverified?.unverified?.join(' ')).toMatch(/délka/);
+  });
+});

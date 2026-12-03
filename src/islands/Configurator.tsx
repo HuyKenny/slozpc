@@ -10,7 +10,10 @@ import { specSummary } from '@/lib/catalog/specLabels';
 import { imgAt } from '@/lib/catalog/images';
 import { merchantName } from '@/lib/merchants';
 import type { CatalogRow } from '@/types/catalog';
-import { $store, currentBuild, deleteBuild, duplicateBuild, initStore, newBuild, renameBuild, selectBuild, setItems } from './buildStore';
+import { alternativesFor, type Alt } from '@/lib/recommendation/alternatives';
+import { fitToBudget, type FitResult } from '@/lib/recommendation/fit';
+import type { Cand } from '@/lib/recommendation';
+import { $store, currentBuild, deleteBuild, duplicateBuild, initStore, newBuild, renameBuild, selectBuild, setBudget, setItems } from './buildStore';
 import { loadCategory, rowOffers, toPart } from './data';
 import { I, Img, StatusChip, StatusExplain, useBump } from './ui';
 import { Picker } from './Picker';
@@ -31,6 +34,8 @@ export default function Configurator() {
   const [notice, setNotice] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const noticeTimer = useRef<number>(0);
+  const [locked, setLocked] = useState<Set<SlotKey>>(new Set());
+  const [fit, setFit] = useState<{ result: FitResult; before: ShareItem[] } | null>(null);
 
   // Init: localStorage + optional ?b= shared build (opened as a new build, the visitor's own builds stay untouched).
   useEffect(() => {
@@ -88,6 +93,32 @@ export default function Configurator() {
   const price = buildPrice(lines);
   const totalBump = useBump<HTMLParagraphElement>(price.total);
   const plans = useMemo(() => (lines.length ? optimize(lines) : null), [lines.map((l) => `${l.id}.${l.qty}`).join()]);
+  const pool: Cand[] = useMemo(() => [...rows.values()].filter((x) => x.row.p).map(({ row, cat }) => ({ id: row.id, cat, n: row.n, b: row.b, p: row.p!, sp: row.sp, slug: row.slug })), [rows]);
+  // "same thing cheaper" and nearest cheaper/pricier alternatives for every part of the build (parameters only, never a performance claim)
+  const alts = useMemo(() => {
+    const m = new Map<string, ReturnType<typeof alternativesFor>>();
+    if (loading || !pool.length) return m;
+    for (const r of resolved) {
+      if (!r.row?.p || resolved.filter((x) => x.item.slot === r.item.slot).length !== 1) continue;
+      const cand = pool.find((c) => c.id === r.item.id);
+      if (cand) m.set(r.item.id, alternativesFor(partsBuild, r.item.slot, cand, pool));
+    }
+    return m;
+  }, [pool, partsBuild, loading]);
+  const budgetH = build?.budget ? build.budget * 100 : null;
+  const over = budgetH != null && price.total > budgetH;
+  const swap = (slot: SlotKey, fromId: string, toId: string) => {
+    setFit(null);
+    setItems(items.map((x) => (x.slot === slot && x.id === fromId ? { ...x, id: toId } : x)));
+  };
+  const runFit = () => {
+    if (budgetH == null) return;
+    const result = fitToBudget(items, pool, budgetH, locked);
+    if (result.steps.length) {
+      setFit({ result, before: items });
+      setItems(result.items);
+    } else setFit({ result, before: items });
+  };
   const statusOf = (id: string): Status | null => {
     const rs = report.results.filter((x) => x.parts.includes(id));
     if (!rs.length) return null;
@@ -206,6 +237,11 @@ export default function Configurator() {
                                   'Momentálně bez nabídky'
                                 )}
                               </p>
+                              <SaveHint a={alts.get(r.item.id)} onUse={(to) => swap(s.key, r.item.id, to.cand.id)} />
+                              <label class="mt-1 inline-flex items-center gap-1.5 text-[12px] text-muted">
+                                <input type="checkbox" checked={locked.has(s.key)} onChange={() => setLocked((l) => { const n = new Set(l); if (n.has(s.key)) n.delete(s.key); else n.add(s.key); return n; })} />
+                                Nechat tento díl, nevyměňovat při úsporách
+                              </label>
                             </div>
                           </div>
                         ) : (
@@ -304,6 +340,49 @@ export default function Configurator() {
           <p class="mt-1 text-[12px] text-muted">
             {price.priced} {price.priced === 1 ? 'komponenta' : price.priced >= 2 && price.priced <= 4 ? 'komponenty' : 'komponent'} · nejnižší ceny v zapojených obchodech, bez dopravy
           </p>
+          <div class="mt-4 border-t border-line pt-3">
+            <label class="text-[13px] font-medium" for="bud">Rozpočet (Kč)</label>
+            <div class="mt-1 flex gap-2">
+              <input id="bud" class="field num w-full" type="number" min={1000} max={1000000} step={500} inputMode="numeric" placeholder="např. 30 000" value={build.budget ?? ''} onChange={(e) => { setFit(null); setBudget((e.target as HTMLInputElement).value ? Number((e.target as HTMLInputElement).value) : null); }} />
+            </div>
+            {budgetH != null && (
+              <>
+                <p class={`mt-2 text-[13px] ${over ? 'font-bold text-bad' : 'text-ink-2'}`}>{over ? `O ${formatCzk(price.total - budgetH)} nad rozpočet` : `Zbývá ${formatCzk(budgetH - price.total)}`}</p>
+                <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-bg-3" role="progressbar" aria-valuenow={Math.min(100, Math.round((price.total / budgetH) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Čerpání rozpočtu">
+                  <div class={`h-full rounded-full ${over ? 'bg-bad' : 'bg-sun'}`} style={{ width: `${Math.min(100, Math.round((price.total / budgetH) * 100))}%` }} />
+                </div>
+                {over && !loading && (
+                  <button type="button" class="btn btn-sm btn-primary mt-3" onClick={runFit}>
+                    <I n="piggy-bank" size={15} />
+                    Vejít se do rozpočtu
+                  </button>
+                )}
+              </>
+            )}
+            {fit && (
+              <div class="mt-3 rounded-xl bg-bg-2 p-3 text-[13px]" role="status">
+                {fit.result.steps.length === 0 ? (
+                  <p>Nenašli jsme bezpečnou úsporu: žádný levnější kompatibilní díl, který bychom směli vyměnit.</p>
+                ) : (
+                  <>
+                    <p class="font-bold">{fit.result.fits ? 'Sestava se vešla do rozpočtu.' : `Ušetřili jsme ${formatCzk(fit.result.steps.reduce((a, x) => a + x.saving, 0))}, ale ${formatCzk(fit.result.total - (budgetH ?? 0))} chybí. Další díly už bez ztráty nejdou.`}</p>
+                    <ul class="mt-2 grid gap-1.5">
+                      {fit.result.steps.map((st) => (
+                        <li>
+                          <span class="font-medium">{SLOT[st.slot].name}:</span> {st.to.n} <span class="text-ok">−{formatCzk(st.saving)}</span>
+                          <span class="block text-[12px] text-muted">{st.kind === 'equivalent' ? 'stejné parametry, nižší cena' : st.diffs.join(', ') || 'nejbližší levnější model'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" class="btn btn-sm mt-2" onClick={() => { setItems(fit.before); setFit(null); }}>
+                      <I n="undo-2" size={14} />
+                      Vrátit původní sestavu
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
           <div class="mt-4 flex items-center gap-2">
             {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="compat-h" /> : <StatusChip status="UNKNOWN" label="Zatím prázdné" />}
             {report.missing.length > 0 && items.length > 0 && <span class="text-[12px] text-muted">Chybí: {report.missing.join(', ').toLowerCase()}</span>}
@@ -428,5 +507,24 @@ function Plan({ label, a }: { label: string; a: { items: number; shops: string[]
       </dt>
       <dd class="num shrink-0 font-medium">{formatCzk(a.total ?? a.items)}</dd>
     </div>
+  );
+}
+
+
+/** Under a part: the same thing for less (verified), or a cheaper twin whose fit we cannot fully verify (said openly). */
+function SaveHint({ a, onUse }: { a: ReturnType<typeof alternativesFor> | undefined; onUse: (alt: Alt) => void }) {
+  if (!a) return null;
+  const alt = a.equivalent ?? a.equivalentUnverified;
+  if (!alt) return null;
+  const verified = !!a.equivalent;
+  return (
+    <p class={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-2 py-1 text-[12.5px] ${verified ? 'bg-accent-soft text-accent-ink' : 'bg-bg-2 text-ink-2'}`}>
+      <span class="font-bold">{verified ? `Stejný díl o ${formatCzk(-alt.delta)} levněji` : `Levnější shoda o ${formatCzk(-alt.delta)}`}</span>
+      <span class="min-w-0 truncate">{alt.cand.n}</span>
+      {!verified && <span class="text-muted">· nelze ověřit: {alt.unverified?.join(', ')}</span>}
+      <button type="button" class="link ml-auto" onClick={() => onUse(alt)}>
+        Použít
+      </button>
+    </p>
   );
 }

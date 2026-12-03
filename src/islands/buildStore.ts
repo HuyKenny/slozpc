@@ -7,6 +7,8 @@ export interface SavedBuild {
   name: string;
   items: ShareItem[];
   updated: string;
+  /** the visitor's budget in Kč (optional, local only) */
+  budget?: number;
 }
 interface Store {
   v: 1;
@@ -24,7 +26,10 @@ function read(): Store {
       const s = JSON.parse(raw) as Store;
       if (s?.v === 1 && s.builds && typeof s.current === 'string') {
         // Re-validate everything read back: localStorage is user-editable.
-        for (const b of Object.values(s.builds)) b.items = decodeBuild(encodeBuild(Array.isArray(b.items) ? b.items : []));
+        for (const b of Object.values(s.builds)) {
+          b.items = decodeBuild(encodeBuild(Array.isArray(b.items) ? b.items : []));
+          if (!(typeof b.budget === 'number' && b.budget >= 1000 && b.budget <= 1_000_000)) delete b.budget;
+        }
         if (s.builds[s.current]) return s;
       }
     }
@@ -65,6 +70,13 @@ export const currentBuild = (): SavedBuild => {
   return s.builds[s.current]!;
 };
 export const setItems = (items: ShareItem[]) => mutate((s) => void (s.builds[s.current]!.items = decodeBuild(encodeBuild(items))));
+/** Budget in Kč; null removes it. */
+export const setBudget = (kc: number | null) =>
+  mutate((s) => {
+    const b = s.builds[s.current]!;
+    if (kc != null && Number.isFinite(kc) && kc >= 1000 && kc <= 1_000_000) b.budget = Math.round(kc);
+    else delete b.budget;
+  });
 export const renameBuild = (name: string) => mutate((s) => void (s.builds[s.current]!.name = name.slice(0, 60) || 'Moje sestava'));
 export const selectBuild = (id: string) => mutate((s) => void (s.builds[id] && (s.current = id)));
 export const deleteBuild = (id: string) =>

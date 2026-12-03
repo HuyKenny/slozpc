@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 — 2026-12-03
+
+- Configurator: optional budget (kept in the browser) with a progress bar, "Stejný díl levněji" under every part (same defining parameters, passes all compatibility checks; unverifiable cheaper twins are shown separately and say what is missing), per-part lock and "Vejít se do rozpočtu" (equivalents first, then the nearest cheaper model where the relative cut is smallest, with undo).
+- Recommender: graphics cards dominated by a cheaper card with at least the same measured FPS (same published test) are no longer proposed.
+- `equivalentFor` logic in `alternativesFor`, `fitToBudget` in `src/lib/recommendation/fit.ts`, tests.
+
 ## 1.7.2 — 2026-12-03
 
 - Audit fixes: hard disks no longer block the M.2 check; M.2 and ATX read from names when stated literally (fewer "cannot verify" results for SSDs and PSUs); price spread limit 2x for cheap candidates; long marketing tails cut from names; workstation GPUs (RTX PRO/A, Quadro, Radeon PRO, Arc Pro) left out; same-name products get the MPN suffix; motherboards for sockets with no processor in the catalogue are hidden.

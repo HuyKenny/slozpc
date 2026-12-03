@@ -6,6 +6,9 @@ import { SLOT } from '@/lib/catalog/categories';
 import { candidateStatus, checkBuild, type Build, type Part } from '@/lib/compatibility';
 import { estimatePower } from '@/lib/compatibility/power';
 import type { Specs } from '@/types/catalog';
+import { FPS, type FpsData } from '@/lib/games/fps';
+import { ranking } from '@/lib/games/value';
+import { chipName } from '@/lib/catalog/gpuChip';
 
 export interface Cand {
   id: string;
@@ -204,6 +207,33 @@ function complete(ctx: Ctx, cpu: Cand | null, gpu: Cand | null): { picks: Pick[]
   return { picks, build };
 }
 
+const RES_IDX: Record<Resolution, number> = { fhd: 0, qhd: 1, '4k': 2 };
+
+/**
+ * Graphics cards that are not worth considering: another card from the SAME published test is cheaper AND has at least the same
+ * measured average FPS at the target resolution. Only measured values are compared (never estimated); a card without
+ * a measurement is never dropped. Key = "chip|vramGb" of the model as in `models()`.
+ */
+export function dominatedGpus(list: Cand[], res: Resolution, d: FpsData = FPS): Set<string> {
+  const out = new Set<string>();
+  const idx = RES_IDX[res];
+  const price = new Map<string, number>();
+  for (const c of list) {
+    const k = `${c.sp.gpuChip}|${c.sp.vramGb}`;
+    price.set(k, Math.min(price.get(k) ?? Infinity, c.p));
+  }
+  for (const t of d.tests) {
+    const r = ranking(t.id, idx, () => null, d);
+    if (!r) continue;
+    const meas = r.rows.flatMap((row) => {
+      const key = [...price.keys()].find((k) => chipName(k.split('|')[0]) === row.gpu.chip && Number(k.split('|')[1]) === row.gpu.vramGb);
+      return key ? [{ key, avg: row.avg, p: price.get(key)! }] : [];
+    });
+    for (const x of meas) if (meas.some((y) => y.key !== x.key && y.p <= x.p && y.avg >= x.avg && (y.p < x.p || y.avg > x.avg))) out.add(x.key);
+  }
+  return out;
+}
+
 /** Cheapest product per model, most expensive models first. */
 function models<T extends Cand>(list: T[], key: (c: T) => string): T[] {
   const m = new Map<string, T>();
@@ -241,7 +271,10 @@ export function recommend(req: Request, pool: Cand[]): Result {
     let list = by('gpu').filter((c) => c.sp.gpuChip && c.sp.vramGb && !/\b(pro|quadro|ada|a\d{3,4})\b/i.test(c.sp.gpuChip ?? ''));
     if (req.gpuVendor) list = list.filter((c) => (c.sp.gpuVendor ?? '').toLowerCase().includes(req.gpuVendor!));
     if (prof.minVram) list = list.filter((c) => (c.sp.vramGb ?? 0) >= prof.minVram!);
-    const all = models(list, (c) => `${c.sp.gpuChip} ${c.sp.vramGb}`).filter((c) => c.p <= req.budget * 0.65);
+    // measured value: drop a card when a cheaper one of the same test is at least as fast at the target resolution
+    const dom = dominatedGpus(list, req.resolution ?? 'fhd');
+    if (dom.size) notes.push(`Grafické karty, které jsou při stejném nebo nižším naměřeném výkonu (${FPS.tests[0]?.source ?? 'test'}, ${(req.resolution ?? 'fhd') === 'fhd' ? '1080p' : (req.resolution ?? 'fhd') === 'qhd' ? '1440p' : '4K'}) dražší než jiná karta, jsme nenavrhli. Pro karty bez měření výkon odhadujeme jen podle ceny.`);
+    const all = models(list, (c) => `${c.sp.gpuChip} ${c.sp.vramGb}`).filter((c) => c.p <= req.budget * 0.65 && !dom.has(`${c.sp.gpuChip}|${c.sp.vramGb}`));
     gpus = [...all.slice(0, 10), ...all.slice(-3)].filter((c, i, a) => a.indexOf(c) === i);
     if (!gpus.length) return { ok: false, picks: [], total: 0, reason: `Za tento rozpočet v katalogu není grafická karta s alespoň ${prof.minVram ?? 8} GB paměti.`, notes };
   }

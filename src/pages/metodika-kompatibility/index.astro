@@ -28,6 +28,13 @@ import { ALLOWANCE, HEADROOM } from '@/lib/compatibility/power';
     Odhad = TDP procesoru + příkon grafického čipu podle výrobce + paušál za ostatní díly (deska {ALLOWANCE.base} W, modul paměti {ALLOWANCE.ramPerModule} W, SSD {ALLOWANCE.ssd} W, HDD {ALLOWANCE.hdd} W, ventilátor {ALLOWANCE.fan} W, čerpadlo vodního chlazení {ALLOWANCE.aioPump} W). Doporučený zdroj = odhad × {HEADROOM} (rezerva {Math.round((HEADROOM - 1) * 100)} %), zaokrouhleno nahoru na 50 W; pokud výrobce grafické karty doporučuje víc, použijeme jeho hodnotu.
   </p>
   <p>Je to orientační odhad, nikoli měření. Skutečná spotřeba závisí na zátěži, nastavení a konkrétních dílech.</p>
+  <h2 id="uspory">Levnější ekvivalent a vejít se do rozpočtu</h2>
+  <p>
+    „Stejný díl levněji“ nabízíme jen tehdy, když se nový díl shoduje ve všech určujících parametrech a v žádném důležitém není horší: u grafiky stejný čip i paměť (jiná značka nebo obchod), u paměti typ, kapacita, počet modulů a rychlost, u disku kapacita a rozhraní, u zdroje výkon a certifikace. Díl musí projít všemi kontrolami kompatibility se zbytkem sestavy. Pokud jde o levnější shodu, u které nějaký údaj chybí, označíme ji zvlášť a napíšeme, co nelze ověřit.
+  </p>
+  <p>
+    Tlačítko „Vejít se do rozpočtu“ nejdřív vymění díly za stejné levnější, teprve potom za nejbližší levnější model tam, kde je ztráta poměrově nejmenší, a vypíše každou změnu. Díly, které si zamkneš, nikdy neměníme. Výkon neodhadujeme: u grafik, které prošly naměřeným testem, vynecháváme karty dražší než jiná karta se stejným nebo vyšším naměřeným výkonem.
+  </p>
   <h2>Hranice kontroly</h2>
   <ul>
     <li>Nekontrolujeme kolize, které parametry nepopisují: chladič a vysoké paměti, umístění konektorů, kabeláž.</li>

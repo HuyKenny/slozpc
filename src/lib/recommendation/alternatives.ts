@@ -7,6 +7,8 @@ import type { Cand } from './index';
 
 export interface Alt {
   cand: Cand;
+  /** Equivalents only: what could not be verified against the build (UNKNOWN checks); empty/undefined = fully verified. */
+  unverified?: string[];
   /** Price difference against the current part, haléře (negative = cheaper). */
   delta: number;
   /** Czech, human-readable differences, e.g. "16 GB místo 8 GB paměti". */
@@ -100,6 +102,38 @@ export function specDiff(cat: CategoryKey, a: Specs, b: Specs): string[] {
   return out.slice(0, 4);
 }
 
+/**
+ * "Same thing, cheaper": b matches a in every defining parameter of the category (never worse in the others that matter).
+ * Brand/shop variants of one GPU chip, the same memory kit from another maker, an SSD with the same capacity and interface …
+ */
+export function equivalent(a: Cand, b: Cand): boolean {
+  if (a.cat !== b.cat || a.id === b.id || !sameKind(a, b) || !notWorse(a, b)) return false;
+  const x = a.sp;
+  const y = b.sp;
+  switch (a.cat) {
+    case 'cpu':
+      return modelKey(a) === modelKey(b) && x.socket === y.socket;
+    case 'gpu':
+      return !!x.gpuChip && x.gpuChip === y.gpuChip && x.vramGb === y.vramGb;
+    case 'motherboard':
+      return !!x.chipset && x.chipset === y.chipset && x.socket === y.socket && x.formFactor === y.formFactor && x.memoryType === y.memoryType;
+    case 'ram':
+      return x.memoryType === y.memoryType && x.ramTotalGb === y.ramTotalGb && x.ramModules === y.ramModules && x.ramSpeedMts != null && y.ramSpeedMts != null && (x.ramCl == null || y.ramCl == null || y.ramCl <= x.ramCl);
+    case 'ssd':
+    case 'hdd':
+      return x.capacityGb === y.capacityGb && x.storageInterface?.replace(/ PCIe .*/, '') === y.storageInterface?.replace(/ PCIe .*/, '') && (x.storageFormat ?? '') === (y.storageFormat ?? '');
+    case 'psu':
+      return x.psuW === y.psuW && (x.psuFormat ?? 'ATX') === (y.psuFormat ?? 'ATX');
+    case 'cooler':
+    case 'aio':
+      return x.coolerType === y.coolerType && (x.radiatorMm ?? 0) === (y.radiatorMm ?? 0);
+    case 'case':
+      return (x.caseFormFactors ?? []).every((f) => y.caseFormFactors?.includes(f));
+    default:
+      return false;
+  }
+}
+
 const WORKSTATION_GPU = /\b(pro|quadro|ada|a\d{3,4})\b/i;
 const nvme = (c: Cand) => /NVMe/i.test(c.sp.storageInterface ?? '');
 
@@ -146,7 +180,7 @@ export function notWorse(a: Cand, b: Cand): boolean {
  * Nearest cheaper and nearest pricier compatible alternative for the part in `slot`.
  * "Compatible" = passes every check against the rest of the build without warnings or unknown values.
  */
-export function alternativesFor(build: Build, slot: SlotKey, current: Cand, pool: Cand[], maxStepUp = 0.6): { cheaper: Alt | null; better: Alt | null } {
+export function alternativesFor(build: Build, slot: SlotKey, current: Cand, pool: Cand[], maxStepUp = 0.6): { cheaper: Alt | null; better: Alt | null; equivalent: Alt | null; equivalentUnverified: Alt | null } {
   const rest: Build = { ...build, [slot]: [] };
   const cats = SLOT[slot].cats;
   const curKey = modelKey(current);
@@ -171,6 +205,24 @@ export function alternativesFor(build: Build, slot: SlotKey, current: Cand, pool
     .filter((c) => c.p >= current.p + minGap && c.p <= current.p * (1 + maxStepUp) && sameKind(current, c) && notWorse(current, c))
     .sort((a, b) => a.p - b.p)
     .find((c) => specDiff(current.cat, current.sp, c.sp).length > 0);
-  const alt = (c: Cand | undefined): Alt | null => (c ? { cand: c, delta: c.p - current.p, diffs: specDiff(CAT[c.cat].key, current.sp, c.sp) } : null);
-  return { cheaper: alt(cheaper), better: alt(better) };
+  const alt = (c: Cand | undefined, unverified?: string[]): Alt | null => (c ? { cand: c, delta: c.p - current.p, diffs: specDiff(CAT[c.cat].key, current.sp, c.sp), ...(unverified?.length ? { unverified } : {}) } : null);
+
+  // Equivalents: every product of the slot that matches in the defining parameters (several brands of one chip are NOT collapsed here).
+  const eq = pool
+    .filter((c) => cats.includes(c.cat) && c.p > 0 && c.p <= current.p - minGap && equivalent(current, c))
+    .sort((a, b) => a.p - b.p);
+  let equivalentVerified: Cand | undefined;
+  let equivalentUnknown: { cand: Cand; why: string[] } | undefined;
+  for (const c of eq) {
+    const r = candidateStatus(rest, slot, toPart(c));
+    if (r.checked === 0) continue;
+    if (r.status === 'COMPATIBLE') {
+      equivalentVerified = c;
+      break;
+    }
+    // cheaper but not fully verifiable (missing data, no conflict): offered, clearly marked, only when nothing verified is cheaper
+    if (r.status === 'UNKNOWN' && !equivalentUnknown) equivalentUnknown = { cand: c, why: r.reasons.filter((x) => x.status === 'UNKNOWN').map((x) => x.message.replace(/^Chybí údaj: /, '').replace(/\. Kompatibilitu proto nelze ověřit\.$/, '')) };
+  }
+  const unk = equivalentUnknown && (!equivalentVerified || equivalentUnknown.cand.p <= equivalentVerified.p - minGap) ? equivalentUnknown : undefined;
+  return { cheaper: alt(cheaper), better: alt(better), equivalent: alt(equivalentVerified), equivalentUnverified: unk ? alt(unk.cand, unk.why.length ? unk.why : ['některý údaj']) : null };
 }
