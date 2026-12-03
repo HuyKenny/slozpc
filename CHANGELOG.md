@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 — 2026-12-03
+
+- Catalog candidates audited by hand and hardened: OEM/server/enterprise parts excluded, desktop-only RAM, required specs per category, promo prefixes and soft hyphens cleaned from names, duplicate names disambiguated with the MPN, models already in Smarty under another EAN skipped (incl. 2.5"/3.5" drive sizes). 463 → 410 products.
+
 ## 1.7.0 — 2026-12-03 — products only offers shops list
 - Offers shops with `catalog: true` (BScom, Comfor, TERA.cz) can now add catalog products that no specs shop (Smarty) lists:
   GPU, SSD, HDD, RAM, PSU, AIO. Their Google feeds have no parameters, so values are read from the product NAME only where it

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyFeedItem } from '@/lib/catalog/classifyFeed';
-import { bestTitle, candidateSpecs, rejectGroup } from '@/lib/catalog/candidates';
+import { bestTitle, candidateSpecs, cleanTitle, modelTokens, rejectGroup, sameModel } from '@/lib/catalog/candidates';
 
 describe('classifyFeedItem', () => {
   it('maps BScom / Comfor / Tera component paths', () => {
@@ -31,7 +31,7 @@ describe('candidateSpecs', () => {
   it('reads only what the name literally states', () => {
     expect(candidateSpecs('gpu', 'GIGABYTE GeForce RTX 5060 Ti WINDFORCE OC 16GB')).toMatchObject({ gpuChip: 'GeForce RTX 5060 Ti', vramGb: 16, gpuVendor: 'NVIDIA' });
     expect(candidateSpecs('gpu', 'GIGABYTE GeForce RTX 5060 Ti WINDFORCE OC').vramGb).toBeUndefined();
-    expect(candidateSpecs('ssd', 'Kingston NV3 1TB M.2 NVMe PCIe 4.0 2280')).toMatchObject({ capacityGb: 1000, storageType: 'SSD', storageInterface: 'NVMe', storageFormat: 'M.2 2280' });
+    expect(candidateSpecs('ssd', 'Kingston NV3 1TB M.2 NVMe PCIe 4.0 2280')).toMatchObject({ capacityGb: 1000, storageType: 'SSD', storageInterface: 'NVMe PCIe 4.0', storageFormat: 'M.2 2280' });
     expect(candidateSpecs('hdd', 'WD Blue 500GB 3.5" SATA')).toMatchObject({ capacityGb: 500, storageFormat: '3.5"' });
     expect(candidateSpecs('ssd', 'Disk 512GB / 1TB kit').capacityGb).toBeUndefined();
     expect(candidateSpecs('psu', 'Endorfy Vero L5 Bronze 700W').psuW).toBe(700);
@@ -59,5 +59,37 @@ describe('server parts', () => {
     expect(classifyFeedItem('E-shop > Počítače a notebooky > PC komponenty > SSD a HDD > 3.5" HDD', 'Dell/2TB/HDD/3.5"/SATA/7200 RPM/1R')).toBeNull();
     expect(classifyFeedItem('E-shop > Počítače a notebooky > PC komponenty > SSD a HDD > 3.5" HDD', 'Seagate Exos/4TB/HDD/3.5"/SAS/7200 RPM')).toBeNull();
     expect(classifyFeedItem('E-shop > Počítače a notebooky > PC komponenty > SSD a HDD > 3.5" HDD', 'Seagate BarraCuda/2TB/HDD/3.5"/SATA/7200 RPM')).toBe('hdd');
+  });
+});
+
+describe('quality gates', () => {
+  const r = (shop: string, title: string, price: number, desktop?: boolean) => ({ shop, title, price, desktop });
+  it('RAM: total GB must agree, so a 1x32GB name never pairs with a 64GB kit', () => {
+    expect(rejectGroup('ram', [r('comfor', 'Kingston FURY Beast/DDR4/32GB/3600MHz/CL18/1x32GB/RGB/Black', 14000_00, false), r('bscom', 'Operační paměť kingston fury 64gb kit ddr4 3600mhz cl18 beast', 26000_00, true)])).toMatch(/odporují/);
+    expect(rejectGroup('ram', [r('comfor', 'Patriot/DDR4/16GB/2666MHz/CL19/2x8GB', 3280_00, false), r('bscom', 'Operační paměť patriot 16gb kit ddr4 2666 mhz cl19 signature', 3431_00, true)])).toBeNull();
+  });
+  it('RAM needs a BScom "Pro PC" row (desktop certainty)', () => {
+    expect(rejectGroup('ram', [r('comfor', 'Kingston/DDR4/8GB/3200MHz/CL22/1x8GB', 3300_00, false), r('tera', 'Kingston 8GB DDR4 3200MHz CL22', 3400_00, false)])).toMatch(/do PC/);
+  });
+  it('GPU needs chip and VRAM; SSD needs capacity and interface', () => {
+    expect(rejectGroup('gpu', [r('comfor', 'HP NVIDIA Quadro Sync II', 24000_00), r('bscom', 'Hp quadro sync ii', 20000_00)])).toMatch(/chybí/);
+    expect(rejectGroup('ssd', [r('comfor', 'GIGABYTE SSD/1TB', 3800_00), r('bscom', 'Gigabyte ssd 1tb', 3600_00)])).toMatch(/chybí storageInterface/);
+  });
+  it('reads GB shorthand of GPU makers and PCIe generation of SSDs', () => {
+    expect(candidateSpecs('gpu', 'GIGABYTE GT 1030 Low Profile D4 2G').vramGb).toBe(2);
+    expect(candidateSpecs('ssd', 'Gigabyte Gen4 4000E/500GB/SSD/M.2 NVMe').storageInterface).toBe('NVMe PCIe 4.0');
+    expect(candidateSpecs('ssd', 'Kingston KC600/1TB/SSD/mSATA/5R')).toMatchObject({ storageFormat: 'mSATA', storageInterface: 'SATA' });
+  });
+  it('cleanTitle drops promo prefixes, soft hyphens, warranty and packaging tokens', () => {
+    expect(cleanTitle('AKCE!!! - ARCTIC Liquid Freezer III Pro 240')).toBe('ARCTIC Liquid Freezer III Pro 240');
+    expect(cleanTitle('GeForce RTX\u00ad 5080 WINDFORCE')).toBe('GeForce RTX 5080 WINDFORCE');
+    expect(cleanTitle('Kingston KC600/256GB/SSD/2.5"/SATA/5R')).toBe('Kingston KC600 256GB SSD 2.5" SATA');
+  });
+  it('same model under another EAN is recognised, other variants are not', () => {
+    const a = modelTokens('Kingston KC600/256GB/SSD/2.5"/SATA/5R');
+    expect(sameModel(a, modelTokens('Kingston KC600 2,5" SATA 256GB'))).toBe(true);
+    expect(sameModel(a, modelTokens('Kingston KC600 2,5" SATA 512GB'))).toBe(false);
+    expect(sameModel(modelTokens('ASUS ROG STRIX LC III 360 ARGB LCD WHT'), modelTokens('ASUS ROG STRIX LC III 360 ARGB LCD černá'))).toBe(false);
+    expect(sameModel(modelTokens('GIGABYTE RTX 3050 WINDFORCE V2/8GB/GDDR6'), modelTokens('GIGABYTE NVIDIA GeForce RTX 3050 WINDFORCE OC V2 8GB GDDR6'))).toBe(false);
   });
 });

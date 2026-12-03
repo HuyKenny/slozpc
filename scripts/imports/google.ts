@@ -8,7 +8,7 @@ import { affiliateLink } from '../../src/lib/affiliate/links';
 import { parseGoogleFeed } from '../../src/lib/affiliate/feeds/google';
 import { parseHeurekaFeed } from '../../src/lib/affiliate/ehub/feed';
 import { matchProduct, normEan } from '../../src/lib/matching';
-import { classifyFeedItem } from '../../src/lib/catalog/classifyFeed';
+import { classifyFeedItem, pathSaysDesktopRam } from '../../src/lib/catalog/classifyFeed';
 import type { MerchantInfo } from '../../src/lib/merchants';
 import { today, type RawProduct, type ReviewItem } from './state';
 
@@ -68,7 +68,7 @@ export async function importGoogleOffers(
       const cat = classifyFeedItem(it.path, it.title);
       const cur = cands.get(ean);
       if (cat && !(cur && cur.price <= it.price)) {
-        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true });
+        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true, desktop: cat === 'ram' ? pathSaysDesktopRam(it.path) : undefined });
       }
       return;
     }

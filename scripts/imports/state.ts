@@ -27,6 +27,8 @@ export interface RawProduct {
   shipping?: number | null;
   /** Candidate from an offers shop: its EAN is not in any specs shop; becomes a product only with ≥ 2 shops (candidates.ts). */
   cand?: boolean;
+  /** candidate RAM: the shop's own category path says desktop memory (BScom "Pro PC"); notebook memory must never become a product */
+  desktop?: boolean;
 }
 
 export interface ImportRun {

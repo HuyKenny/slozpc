@@ -13,11 +13,14 @@ const fold = (s: string) =>
     .replace(/[̀-ͯ]/g, '');
 
 /** OEM server parts (Dell/HPE drives, SAS, 10K/15K rpm) are not desktop components. */
-const OEM_SERVER = /^(dell|hpe|hp|lenovo|fujitsu|supermicro|cisco|ibm|netapp)\b|\bsas\b|\b(10|15)k\b|\bhot-?swap\b|enterprise|\bu\.2\b/;
+const OEM_SERVER = /^(dell|hpe|hp|lenovo|fujitsu|supermicro|cisco|ibm|netapp)\b|\bsas\b|\b(10|15)k\b|\bhot-?swap\b|enterprise|\bu\.2\b|\bexos\b|ultrastar|\bwd(\d+\w*)? gold\b|\bdc ?\d{3,4}m?\b|\bsedc\b|renegade pro|\bcudimm\b|\becc\b|\b[rl]?r?dimm\b|registered|workstation ram|\b1u\b|\bflex\b/;
 
 export type FeedCategory = Extract<CategoryKey, 'gpu' | 'ssd' | 'hdd' | 'ram' | 'psu' | 'aio'>;
 
 const NOT_DESKTOP = /notebook|laptop|so-?dimm|server|serverov|\bnas\b|synology|qnap|raspberry|konzol|\bups\b|\bpoe\b|extern|prenosn|portable|\busb\b|box\b|rámeč|ramec|adapter|redukce|kabel|cable/;
+
+/** Desktop (not notebook) memory is certain only when the shop's own path says so (BScom "Operační paměti > Pro PC"). */
+export const pathSaysDesktopRam = (path: string) => /pro pc/.test(pathParts(path).join(' / '));
 
 export function classifyFeedItem(path: string, title: string): FeedCategory | null {
   const parts = pathParts(path);

@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from '../../src/lib/catalog/categories';
-import { ProductSchema, type Specs, type PrebuiltRow, type CatalogRow, type Offer, type PricePoint, type Product } from '../../src/types/catalog';
+import { ProductSchema, type PrebuiltRow, type CatalogRow, type Offer, type PricePoint, type Product } from '../../src/types/catalog';
 import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
@@ -13,7 +13,7 @@ import { extractSpecs } from '../../src/lib/catalog/params';
 import { MERCHANTS } from '../../src/lib/merchants';
 import { plainText } from '../../src/lib/security/text';
 import { implausible } from '../../src/lib/catalog/plausible';
-import { bestTitle, candidateSpecs, rejectGroup } from '../../src/lib/catalog/candidates';
+import { bestTitle, cleanTitle, mergeSpecs, modelTokens, rejectGroup, sameModel } from '../../src/lib/catalog/candidates';
 import { goLink, learnTemplates, type GoStats } from '../../src/lib/affiliate/go';
 import { isCjClickUrl } from '../../src/lib/affiliate/cj/validation';
 
@@ -89,6 +89,14 @@ function main() {
   const normMpn = (m: string | null | undefined) => (m ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const knownMpns = new Set<string>();
   for (const rows of groups.values()) for (const r of rows) if (specShops.has(r.shop) && normMpn(r.mpn).length >= 4) knownMpns.add(normMpn(r.mpn));
+  // name signatures of the specs-shop products per category: a candidate with the same model under another EAN is a duplicate page
+  const specSigs = new Map<string, Array<Set<string>>>();
+  for (const rows of groups.values()) {
+    const r = rows.find((x) => specShops.has(x.shop));
+    if (r) (specSigs.get(r.cat) ?? specSigs.set(r.cat, []).get(r.cat)!).push(modelTokens(r.title));
+  }
+  const candMpn = new Map<string, string>();
+  let dupOfSpecs = 0;
   for (const [key, rows] of groups) {
     // A product needs a row from a specs shop (parameters for compatibility); offer-only groups are skipped.
     const hasSpecsRow = rows.some((r) => specShops.has(r.shop));
@@ -97,6 +105,11 @@ function main() {
     if (!fixtures && !hasSpecsRow) {
       if (!candidate) continue;
       if (rows.some((r) => normMpn(r.mpn).length >= 4 && knownMpns.has(normMpn(r.mpn)))) continue;
+      const sig = modelTokens(bestTitle(rows).title);
+      if ((specSigs.get(rows[0]!.cat) ?? []).some((x) => sameModel(x, sig))) {
+        dupOfSpecs++;
+        continue;
+      }
       const cats = new Set(rows.map((r) => r.cat));
       const why = cats.size > 1 ? 'obchody ho řadí do různých kategorií' : rejectGroup(rows[0]!.cat, rows);
       if (why) {
@@ -108,11 +121,18 @@ function main() {
     let ids = s.ids[key];
     if (!ids) {
       const id = hashId(key);
-      let slug = slugify(primary.title) || id;
+      let slug = slugify(candidate ? cleanTitle(primary.title) : primary.title) || id;
       if (usedSlugs.has(slug)) slug = `${slug}-${id.slice(0, 4)}`;
       usedSlugs.add(slug);
       ids = { id, slug };
       s.ids[key] = ids;
+    }
+    if (candidate && /^(akce|sleva|novinka|vyprodej|top)-/.test(ids.slug)) {
+      // first build kept the shop's promo prefix in the slug of a fresh candidate: renew it once (the page is a day old)
+      let slug = slugify(cleanTitle(primary.title)) || ids.id;
+      if (usedSlugs.has(slug)) slug = `${slug}-${ids.id.slice(0, 4)}`;
+      usedSlugs.add(slug);
+      ids.slug = slug;
     }
     s.firstSeen[ids.id] ??= today();
     const offers: Offer[] = rows.map((r) => ({ shop: r.shop, price: r.price, url: r.url, dispatchDays: r.dispatchDays, shipping: r.shipping ?? null, seen: s.feeds[r.shop]?.date ?? today(), title: plainText(r.title, 300) }));
@@ -125,13 +145,8 @@ function main() {
     }
     offers.sort((a, b) => a.price - b.price);
     // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
-    let candSpecs: Record<string, unknown> | null = null;
-    if (candidate) {
-      // parameters only from the names; the first shop that states a value wins (agreement of the defining one was checked above)
-      candSpecs = {};
-      for (const r of [primary, ...rows.filter((x) => x !== primary)]) for (const [k, v] of Object.entries(candidateSpecs(r.cat, r.title))) if (candSpecs[k] === undefined) candSpecs[k] = v;
-    }
-    const specs = candSpecs ? ({ ...candSpecs } as Specs) : !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
+    // candidates: parameters only from the names; the first shop that states a value wins (agreement was checked above)
+    const specs = candidate ? mergeSpecs(primary.cat, [primary, ...rows.filter((x) => x !== primary)]) : !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
     const why = implausible(primary.cat, specs, primary.title);
     if (why) {
       (excluded[primary.cat] ??= []).push(`${primary.title} (${why})`);
@@ -149,7 +164,7 @@ function main() {
       id: ids.id,
       slug: ids.slug,
       cat: primary.cat,
-      name: plainText(primary.title, 300),
+      name: plainText(candidate ? cleanTitle(primary.title) : primary.title, 300),
       brand: primary.brand,
       eans: [...new Set(rows.flatMap((r) => (r.ean ? [r.ean] : [])))],
       img: primary.img ?? (candidate ? (rows.find((r) => r.img)?.img ?? null) : null),
@@ -167,7 +182,16 @@ function main() {
       continue;
     }
     products.push(ok.data);
+    if (candidate) candMpn.set(ok.data.id, rows.map((r) => r.mpn).find((m) => m && normMpn(m).length >= 4) ?? '');
   }
+  // two candidates with the same name (shops list one model under several EANs, e.g. Kingston ValueRAM variants): the MPN tells them apart
+  const nameCount = new Map<string, number>();
+  for (const p of products) nameCount.set(`${p.cat}|${p.name}`, (nameCount.get(`${p.cat}|${p.name}`) ?? 0) + 1);
+  for (const p of products) {
+    const m = candMpn.get(p.id);
+    if (m && (nameCount.get(`${p.cat}|${p.name}`) ?? 0) > 1 && !p.name.includes(m)) p.name = `${p.name} (${m})`;
+  }
+  if (dupOfSpecs) log(`candidates: ${dupOfSpecs} skipped (same model already in the catalog under another EAN)`);
 
   // Price history: one point per change of the day's lowest price (step series), bounded retention.
   if (updateHistory && source === 'feed') {
