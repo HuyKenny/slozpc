@@ -106,8 +106,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Publish hreflang index (public release asset, read by the sibling site)
-        if: always()
+      - name: Publish hreflang index (public release asset, read by the sibling site; only after a successful deploy)
+        if: success()
         run: '[ -f dist/data/hreflang-index.json ] && gh release upload state dist/data/hreflang-index.json --clobber || echo "no index to publish"'
         env:
           GH_TOKEN: ${{ github.token }}
