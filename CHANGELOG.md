@@ -2,7 +2,7 @@
 
 ## 1.8.1 — 2026-12-06
 
-- Fix: build failed the SEO audit (5.–6. 12.) on an article link to a product page that was not generated. Links in articles/glossary to a missing `/komponenty/<cat>/<slug>/` now point to the category page (`src/lib/links.ts`, `SafeLink.astro`).
+- Fix: build failed the SEO audit (5.–6. 12.) on an article link to a product page that was not generated. A post-build step (`scripts/validation/fix-links.mjs`, before the audit) points links to a missing `/komponenty/<cat>/<slug>/` at the category page; the audit stays on.
 - Mobile: share-format validation (`validation/share.ts`) no longer uses zod, so the header build badge (every page) stops pulling ~25 kB gzip of zod.
 
 ## 1.8.0 — 2026-12-03

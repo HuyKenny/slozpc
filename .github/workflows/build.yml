@@ -86,6 +86,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Zero-cost guard
         run: npx tsx scripts/check-budget.ts dist
+      - name: Point links to missing product pages at their category
+        run: node scripts/validation/fix-links.mjs dist
       - name: SEO audit
         if: ${{ !inputs.quick }}
         run: node scripts/validation/seo-audit.mjs dist
