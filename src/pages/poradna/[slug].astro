@@ -2,6 +2,7 @@
 import { asset } from '@/lib/asset';
 import Page from '@/layouts/Page.astro';
 import Icon from '@/components/ui/Icon.astro';
+import SafeLink from '@/components/ui/SafeLink.astro';
 import LivePrices from '@/components/builds/LivePrices.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { SITE, czDate } from '@/lib/site';
@@ -45,7 +46,7 @@ const jsonld = [
   </figure>
   <p class="!text-[18px] !leading-relaxed text-ink">{a.data.description}</p>
   {a.data.live === 'prices' && <LivePrices />}
-  <Content />
+  <Content components={{ a: SafeLink }} />
   <h2>Zdroje</h2>
   <ul>
     {

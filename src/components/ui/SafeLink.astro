@@ -1,0 +1,6 @@
+---
+import { safeHref } from '@/lib/links';
+const { href, ...rest } = Astro.props as { href?: string } & Record<string, unknown>;
+---
+
+<a href={safeHref(href)} {...rest}><slot /></a>
