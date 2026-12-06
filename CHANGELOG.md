@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 — 2026-12-06
+
+- Fix: build failed the SEO audit (5.–6. 12.) on an article link to a product page that was not generated. Links in articles/glossary to a missing `/komponenty/<cat>/<slug>/` now point to the category page (`src/lib/links.ts`, `SafeLink.astro`).
+- Mobile: share-format validation (`validation/share.ts`) no longer uses zod, so the header build badge (every page) stops pulling ~25 kB gzip of zod.
+
 ## 1.8.0 — 2026-12-03
 
 - Configurator: optional budget (kept in the browser) with a progress bar, "Stejný díl levněji" under every part (same defining parameters, passes all compatibility checks; unverifiable cheaper twins are shown separately and say what is missing), per-part lock and "Vejít se do rozpočtu" (equivalents first, then the nearest cheaper model where the relative cut is smallest, with undo).
