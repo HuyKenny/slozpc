@@ -42,7 +42,7 @@ Kancelářský počítač nemusí být velký. Menší skříň (Micro-ATX, Mini
 
 ## Wi-Fi a připojení
 
-Pokud nepovedeš kabel, vyber desku s Wi-Fi (v názvu bývá „WIFI“). Spočítej porty USB a výstupy pro monitor (HDMI, DisplayPort) na desce.
+Pokud nepovedeš kabel, vyber desku s Wi-Fi (v názvu bývá „WIFI“). Proč na hraní a videohovory kabel pořád vyhrává, vysvětlujeme v článku [internet na hraní a streamování](/poradna/internet-na-hrani-a-streamovani/). Spočítej porty USB a výstupy pro monitor (HDMI, DisplayPort) na desce.
 
 ## Kolik za něj dát
 

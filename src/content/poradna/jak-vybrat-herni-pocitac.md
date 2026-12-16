@@ -32,7 +32,7 @@ Ve hrách odvádí nejvíc práce grafická karta. Výkon určuje čip, ne znač
 
 ## 3. Procesor: dost, ale ne přehnaně
 
-Na hraní obvykle stačí 6–8 jader. Dražší procesor má smysl, když streamuješ nebo hraješ hry náročné na procesor. Procesor s integrovanou grafikou se hodí jako záloha, kdyby karta odešla.
+Na hraní obvykle stačí 6–8 jader. Dražší procesor má smysl, když streamuješ (kolik uploadu stream potřebuje, rozebírá článek [Jaký internet na hraní a streamování](/poradna/internet-na-hrani-a-streamovani/)) nebo hraješ hry náročné na procesor. Procesor s integrovanou grafikou se hodí jako záloha, kdyby karta odešla.
 
 ## 4. RAM: 32 GB je dnes rozumný standard
 

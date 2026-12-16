@@ -52,7 +52,7 @@ Skříň musí formát desky podporovat. Do skříně pro ATX se vejdou i menš�
 
 - **Sloty M.2** pro rychlé NVMe disky (dnes běžně 2–4). Některé desky při obsazení určitého slotu M.2 vypnou část portů SATA; uvádí to manuál. Rozdíly mezi formáty a generacemi slotů vysvětluje článek [M.2 SSD: formáty, sloty a PCIe](/poradna/m2-ssd-formaty-sloty-a-pcie/).
 - **Porty SATA** pro 2,5" a 3,5" disky.
-- **Wi-Fi a Bluetooth**: deska je buď má (často označení WIFI v názvu), nebo je doplníš kartou.
+- **Wi-Fi a Bluetooth**: deska je buď má (často označení WIFI v názvu), nebo je doplníš kartou. Na hraní je ale lepší kabel, viz [Wi-Fi, nebo kabel při hraní](/poradna/internet-na-hrani-a-streamovani/).
 - Zadní konektory: počet USB, USB-C, výstupy pro integrovanou grafiku procesoru.
 
 ## BIOS
