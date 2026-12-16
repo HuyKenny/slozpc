@@ -41,7 +41,7 @@ Pasta časem vysychá. Když teploty procesoru při stejné zátěži výrazně 
 ## Jak vybrat chladič
 
 - **Patice:** chladič musí podporovat patici procesoru. Montážní sady pro běžné patice bývají v balení. Na AM5 pasuje většina chladičů pro AM4.
-- **Chladicí výkon (TDP):** měl by odpovídat procesoru s rezervou. Větší chladič se stejným výkonem běží tišeji.
+- **Chladicí výkon ([TDP](/slovnik/tdp/)):** měl by odpovídat procesoru s rezervou. Větší chladič se stejným výkonem běží tišeji.
 - **Výška:** porovnej s maximální výškou chladiče, kterou uvádí výrobce skříně. Pozor i na vysoké paměti pod velkým chladičem.
 - **Vodní chlazení (AIO):** radiátor 240 mm zvládne většinu procesorů, 360 mm nejvýkonnější. Skříň musí mít pro radiátor místo.
 

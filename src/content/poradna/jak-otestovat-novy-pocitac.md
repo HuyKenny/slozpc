@@ -26,7 +26,7 @@ Složil jsi počítač a naběhl Windows. Super, ale než začneš hrát, dej mu
 
 ## 1. Zkontroluj, že BIOS vidí všechno
 
-V BIOSu ověř procesor, celkovou kapacitu RAM a disky. Zapni profil **XMP/EXPO**, jinak paměti poběží na základní rychlost. Ve Windows pak zkontroluj ve Správci úloh (Výkon), že RAM běží na deklarované rychlosti.
+V BIOSu ověř procesor, celkovou kapacitu RAM a disky. Zapni profil **XMP/EXPO** ([co ty profily dělají](/slovnik/xmp-expo/)), jinak paměti poběží na základní rychlost. Ve Windows pak zkontroluj ve Správci úloh (Výkon), že RAM běží na deklarované rychlosti.
 
 ## 2. Test paměti RAM
 

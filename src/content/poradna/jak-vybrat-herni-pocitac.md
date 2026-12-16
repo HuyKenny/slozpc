@@ -24,7 +24,7 @@ Herní počítač má jediný úkol: aby hra běžela plynule v rozlišení tvé
 
 ## 1. Začni monitorem
 
-Rozlišení a obnovovací frekvence monitoru určují, kolik výkonu potřebuješ. **Full HD (1080p)** zvládne střední třída grafik, **QHD (1440p)** chce výkonnější čip a 12–16 GB grafické paměti, **4K** to nejsilnější, co rozpočet dovolí.
+Rozlišení a obnovovací frekvence monitoru určují, kolik výkonu potřebuješ. **Full HD (1080p)** zvládne střední třída grafik, **QHD (1440p)** chce výkonnější čip a 12–16 GB grafické paměti, **4K** to nejsilnější, co rozpočet dovolí. Ve vyšším rozlišení pomůže upscaling, viz [DLSS, FSR a generování snímků](/poradna/dlss-fsr-a-generovani-snimku/).
 
 ## 2. Grafika je nejdůležitější
 

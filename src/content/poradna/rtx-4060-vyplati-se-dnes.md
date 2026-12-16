@@ -76,4 +76,4 @@ V našem [žebříčku grafik podle ceny za FPS](/nejlepsi-graficke-karty/) vid�
 
 1. RTX 4060 je dobrá Full HD karta, pokud je výrazně levnější než RTX 5060.
 2. U RTX 4060 Ti vždy hlídej, jestli kupuješ verzi s 8, nebo 16 GB.
-3. Zkontroluj zdroj a místo ve skříni, než kartu objednáš ([Jak vybrat zdroj](/poradna/jak-vybrat-zdroj/)). Kompatibilitu s ostatními díly ověří [konfigurátor](/konfigurator/).
+3. Zkontroluj zdroj a místo ve skříni, než kartu objednáš ([Jak vybrat zdroj](/poradna/jak-vybrat-zdroj/)). Kompatibilitu s ostatními díly ověří [konfigurátor](/konfigurator/), hotové sestavy s naměřenými FPS najdeš v přehledu [herní počítač podle rozpočtu](/herni-pc/).

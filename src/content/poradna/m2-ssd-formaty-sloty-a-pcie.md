@@ -49,7 +49,7 @@ Pozor: SATA disk a NVMe disk vypadají skoro stejně a oba mají označení M.2.
 
 ## PCIe 3.0, 4.0 a 5.0
 
-NVMe disk běží na sběrnici PCI Express a její **generace** určuje strop rychlosti. Každá generace přibližně zdvojnásobuje rychlost jedné linky: PCIe 3.0 dává asi 985 MB/s na linku, PCIe 4.0 zhruba dvojnásobek a PCIe 5.0 opět dvojnásobek (32 GT/s). Disk používá obvykle čtyři linky.
+NVMe disk běží na sběrnici [PCI Express](/slovnik/pcie/) a její **generace** určuje strop rychlosti. Každá generace přibližně zdvojnásobuje rychlost jedné linky: PCIe 3.0 dává asi 985 MB/s na linku, PCIe 4.0 zhruba dvojnásobek a PCIe 5.0 opět dvojnásobek (32 GT/s). Disk používá obvykle čtyři linky.
 
 Co z toho plyne pro nákup:
 

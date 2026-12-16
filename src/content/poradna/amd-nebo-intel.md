@@ -43,6 +43,8 @@ Střih videa, 3D nebo kompilace ocení víc jader. Oba výrobci nabízejí model
 
 ## Integrovaná grafika
 
+Kdy stačí grafika v procesoru a kdy potřebuješ samostatnou kartu, rozebírá článek [integrovaná vs. dedikovaná grafika](/poradna/integrovana-vs-dedikovana-grafika/).
+
 - **AMD:** Ryzen 7000 a 9000 mají základní grafiku (kromě modelů s F), Ryzen 8000G výkonnější. Ryzen 5000 bez G grafiku nemá.
 - **Intel:** modely s písmenem F grafiku nemají, ostatní ano.
 

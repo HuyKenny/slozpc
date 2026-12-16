@@ -23,7 +23,7 @@ Na otázku „kolik stojí počítač“ neexistuje jedno číslo. Záleží, k 
 
 ## Co cenu počítače ovlivňuje nejvíc
 
-- **Grafická karta.** U herního PC je to největší položka, často třetina až polovina ceny. Na kancelář ji nepotřebuješ vůbec, když má procesor integrovanou grafiku.
+- **Grafická karta.** U [herního PC](/herni-pc/) je to největší položka, často třetina až polovina ceny. Na kancelář ji nepotřebuješ vůbec, když má procesor integrovanou grafiku.
 - **Procesor a platforma.** Novější platforma (AM5, LGA1851) znamená i dražší desku a paměti DDR5. Starší AM4 s DDR4 vyjde levněji.
 - **Paměť a disk.** 16 GB RAM a 500 GB SSD stačí do kanceláře, herní a pracovní sestavy chtějí 32 GB a 1–2 TB.
 - **Zdroj a skříň.** Zdroj musí utáhnout grafiku; dobrá skříň s ventilátory je tišší. Tady se nevyplatí šetřit nejvíc.
@@ -34,7 +34,7 @@ Na otázku „kolik stojí počítač“ neexistuje jedno číslo. Záleží, k 
 2. **Neplať za výkon, který nevyužiješ.** Na hraní stačí 6–8 jader, ušetřené peníze dej do grafiky.
 3. **Starší platforma** (AM4 s DDR4) je pořád dobrá volba do kanceláře a na lehčí hraní.
 4. **Windows** si započítej zvlášť, u vlastní sestavy v ceně není.
-5. **Akce ber s rezervou.** Přeškrtnutá „původní cena“ ještě neznamená skutečnou slevu. Jak poznat skutečnou slevu o Black Friday a kdy se vyplatí slevový kód, rozebírá [průvodce černým pátkem na Kuponmat.cz](https://kuponmat.cz/cerny-patek-2026-jak-poznat-skutecnou-slevu/).
+5. **Akce ber s rezervou.** Přeškrtnutá „původní cena“ ještě neznamená skutečnou slevu. Jak poznat skutečnou slevu o Black Friday a kdy se vyplatí slevový kód, rozebírá <a href="https://kuponmat.cz/cerny-patek-2026-jak-poznat-skutecnou-slevu/" rel="nofollow">průvodce černým pátkem na Kuponmat.cz</a>.
 
 ## Složit, nebo koupit hotové?
 

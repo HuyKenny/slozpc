@@ -26,7 +26,7 @@ Na dokumenty, prohlížeč, videohovory a filmy stačí grafika v procesoru, sam
 
 ## Kolik jader
 
-Na kancelář stačí 4–6 jader. Když děláš s velkými tabulkami, fotkami nebo programuješ, sáhni po 6–8 jádrech.
+Na kancelář stačí 4–6 jader. Když děláš s velkými tabulkami, fotkami nebo programuješ, sáhni po 6–8 jádrech. Na střih videa, 3D a výpočty se víc hodí [hotové pracovní stanice](/hotove-pc/pracovni-stanice/).
 
 ## RAM: 16 GB
 

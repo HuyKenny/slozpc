@@ -26,7 +26,7 @@ Zdroj napájí všechny díly počítače. Slabý nebo nevhodně vybavený zdroj
 
 Výrobci grafických čipů uvádějí **doporučený výkon zdroje** pro celý počítač — například 650 W pro GeForce RTX 5070 a 750 W pro Radeon RX 9070 XT. Toto číslo počítá s typickým procesorem a rezervou.
 
-Náš [kalkulátor zdroje](/nastroje/kalkulacka-zdroje/) sečte TDP procesoru, příkon grafického čipu podle výrobce a paušál za ostatní díly a přidá 35% rezervu. Výsledek porovná s doporučením výrobce karty a použije vyšší hodnotu. Je to orientační odhad, ne měření.
+Náš [kalkulátor zdroje](/nastroje/kalkulacka-zdroje/) sečte [TDP](/slovnik/tdp/) procesoru, příkon grafického čipu podle výrobce a paušál za ostatní díly a přidá 35% rezervu. Výsledek porovná s doporučením výrobce karty a použije vyšší hodnotu. Je to orientační odhad, ne měření.
 
 ## Konektory pro grafickou kartu
 

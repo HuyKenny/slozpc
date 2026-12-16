@@ -20,7 +20,7 @@ sources:
 related: [jak-vybrat-grafickou-kartu, dlss-fsr-a-generovani-snimku, jak-vybrat-herni-pocitac, integrovana-vs-dedikovana-grafika]
 ---
 
-Grafická paměť (VRAM) je rychlé úložiště přímo na grafické kartě. Drží v sobě textury, modely a další data, která se právě vykreslují. Když paměti nestačí, hra musí data dotahovat z běžné paměti RAM nebo disku a snímky se začnou sekat, nebo hra spadne.
+Grafická paměť ([VRAM](/slovnik/vram/)) je rychlé úložiště přímo na grafické kartě. Drží v sobě textury, modely a další data, která se právě vykreslují. Když paměti nestačí, hra musí data dotahovat z běžné paměti RAM nebo disku a snímky se začnou sekat, nebo hra spadne.
 
 Často se hledá „kolik VRAM stačí“. Jednoduchou odpověď ale žádný výrobce ani test neslibuje, protože záleží na hře, nastavení textur a rozlišení. Tady je, co z toho víme jistě a co jsme viděli v testech, ze kterých čerpáme.
 
@@ -31,7 +31,7 @@ Grafická paměť (VRAM) je rychlé úložiště přímo na grafické kartě. Dr
 - **Ray tracing.** Počítání odrazů a světla si žádá další datové struktury.
 - **Upscaling.** Hra se vykresluje v nižším rozlišení, což zátěž snižuje. Víc o funkcích v článku [DLSS, FSR a generování snímků](/poradna/dlss-fsr-a-generovani-snimku/).
 
-Co paměť zvyšuje málo: samotná šířka sběrnice nebo rychlost chodu karty. Víc paměti také **nezrychlí** kartu, která má dostatek VRAM. Přínos nastane jen tam, kde by jinak došlo místo.
+Co paměť zvyšuje málo: samotná šířka sběrnice nebo rychlost chodu karty. Víc paměti také **nezrychlí** kartu, která má dostatek VRAM. Přínos nastane jen tam, kde by jinak došlo místo. Jak to vypadá v praxi u karet s 16 a 12 GB, ukazuje [RTX 5060 Ti vs. RTX 5070](/komponenty/graficke-karty/srovnani/rtx-5060-ti-vs-rtx-5070/).
 
 ## Co jsme viděli v testech
 

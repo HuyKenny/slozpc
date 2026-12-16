@@ -46,7 +46,7 @@ U platformy LGA1700 rozhoduje konkrétní deska: existují desky pro DDR4 i pro 
 
 ## XMP a EXPO
 
-Paměti se po instalaci spouštějí na základní rychlosti podle JEDEC. Vyšší deklarovanou rychlost zapneš v BIOSu profilem: **XMP** (Intel) nebo **EXPO** (AMD). Mnoho modulů nese oba profily. U desek AMD bývá podporováno i načtení profilu XMP, záleží však na výrobci desky.
+Paměti se po instalaci spouštějí na základní rychlosti podle JEDEC. Vyšší deklarovanou rychlost zapneš v BIOSu profilem: **XMP** (Intel) nebo **EXPO** (AMD), podrobněji v hesle [XMP a EXPO](/slovnik/xmp-expo/). Mnoho modulů nese oba profily. U desek AMD bývá podporováno i načtení profilu XMP, záleží však na výrobci desky.
 
 ## Kolik modulů
 

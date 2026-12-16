@@ -37,7 +37,7 @@ Princip: při hře sleduješ, jak jsou vytížené grafika a procesor.
 3. Podívej se na čísla.
 
 **Co z čísel plyne:**
-- **GPU je trvale blízko 100 %**, procesor má rezervu: hru brzdí grafika. To je typicky v pořádku, kartu využíváš naplno.
+- **[GPU](/slovnik/gpu/) je trvale blízko 100 %**, procesor má rezervu: hru brzdí grafika. To je typicky v pořádku, kartu využíváš naplno.
 - **GPU je zjevně pod plným vytížením** (například kolem poloviny) a FPS přitom nejsou tak vysoké, jak očekáváš: grafika čeká na něco jiného, nejčastěji na procesor.
 - Pozor, celkové vytížení procesoru může ukazovat třeba 30 %, a přesto brzdit. Hra totiž často hodně zatěžuje **jedno vlákno**. V záložce Výkon si zobraz **jednotlivá jádra** a hledej to, které je na hranici.
 

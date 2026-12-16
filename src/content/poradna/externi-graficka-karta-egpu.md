@@ -36,7 +36,7 @@ Pokud chceš jen víc monitorů, stačí adaptér nebo dokovací stanice. Pokud 
 Karta v počítači komunikuje přes sběrnici **PCI Express**. U eGPU se tato sběrnice vede ven z notebooku kabelem. Jako takový kabel slouží:
 
 - **Thunderbolt 3, 4 a 5 a USB4 s podporou Thunderbolt.** Thunderbolt 3 přenáší PCIe po čtyřech linkách a nabízí až 40 Gbit/s (zhruba 5 GB/s). Thunderbolt 4 zaručuje pro PCIe alespoň 32 Gbit/s a Thunderbolt 5 nabízí na PCIe dvojnásobek, tedy 64 Gbit/s (PCIe 4.0 ×4).
-- **OCuLink.** Jde o kabelové vedení PCI Express. První verze podporuje až čtyři linky PCIe 3.0 (asi 3,9 GB/s), novější OCuLink-2 pak 8 nebo 16 GB/s. Najdeš ho jen u omezeného počtu notebooků a mini PC.
+- **OCuLink.** Jde o kabelové vedení [sběrnice PCIe](/slovnik/pcie/). První verze podporuje až čtyři linky PCIe 3.0 (asi 3,9 GB/s), novější OCuLink-2 pak 8 nebo 16 GB/s. Najdeš ho jen u omezeného počtu notebooků a mini PC.
 - **Starší ExpressCard nebo mPCIe.** Mají mnohem nižší propustnost a dnes se pro eGPU téměř nepoužívají.
 
 Pouzdro (dok) s kartou má vlastní napájecí zdroj, protože výkonná grafika může odebírat stovky wattů a notebook by ji neutáhl.

@@ -34,7 +34,7 @@ Kde to „drhne“, poznáš podle toho, co ti vadí, a podle vytížení ve Spr
 
 - **Pomalé spuštění a vypínání, dlouhé načítání programů:** systém běží na klasickém pevném disku. Pomůže SSD, viz [SSD vs. HDD](/poradna/ssd-vs-hdd/).
 - **Počítač zpomalí nebo se seká při více otevřených programech:** v záložce Výkon ve Správci úloh je paměť skoro plná. Víc RAM pomůže, kolik jí potřebuješ, najdeš v článku [Kolik RAM potřebuji](/poradna/kolik-ram-potrebuji/).
-- **Hra se seká a grafika jede na plný výkon, procesor ne:** brzdí grafická karta. Postup výměny je v článku [Jak vyměnit grafickou kartu](/poradna/jak-vymenit-grafickou-kartu/).
+- **Hra se seká a grafika jede na plný výkon, procesor ne:** brzdí grafická karta. Postup výměny je v článku [Jak vyměnit grafickou kartu](/poradna/jak-vymenit-grafickou-kartu/), u notebooku přichází v úvahu jen [eGPU přes Thunderbolt nebo OCuLink](/poradna/externi-graficka-karta-egpu/).
 - **Procesor je při hraní nebo práci stále na hranici vytížení, grafika ne:** brzdí procesor. Tohle je nejnáročnější upgrade, protože se často mění i deska a paměti.
 
 Pravidlo je prosté: kupuj to, co je při tvé práci nejvíc vytížené. Žádné univerzální pořadí neexistuje.

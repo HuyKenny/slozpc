@@ -24,7 +24,7 @@ related: [ssd-nvme-nebo-sata, jak-vybrat-stolni-pocitac]
 
 ## Rychlost
 
-SSD je výrazně rychlejší, hlavně při náhodném čtení malých souborů, které dělá start systému a programů. I nejlevnější SATA SSD je proti HDD obrovský skok; SSD M.2 NVMe jsou ještě rychlejší.
+SSD je výrazně rychlejší, hlavně při náhodném čtení malých souborů, které dělá start systému a programů. I nejlevnější SATA SSD je proti HDD obrovský skok; SSD M.2 NVMe jsou ještě rychlejší ([formáty a sloty M.2](/poradna/m2-ssd-formaty-sloty-a-pcie/)).
 
 ## Hluk, odolnost a spotřeba
 

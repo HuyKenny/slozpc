@@ -22,14 +22,14 @@ const prebuiltCount = (id: string) => pb.filter((x) => x.s === id).length;
             <td class="num">{m.role === 'prebuilt' ? `${prebuiltCount(m.id)} PC` : all.filter((p) => p.offers.some((o) => o.shop === m.id)).length}</td>
             <td>{m.id === 'allegro' ? 'průběžně, max. 7 dní' : czDate(feeds[m.id]?.date)}</td>
             <td>{m.note ?? ''}</td>
-            <td>{m.coupons && <a href={`https://kuponmat.cz/shop/${m.coupons}/`}>kódy {m.name}</a>}</td>
+            <td>{m.coupons && <a href={`https://kuponmat.cz/shop/${m.coupons}/`} rel="nofollow">kódy {m.name}</a>}</td>
           </tr>
         ))
       }
     </tbody>
   </table>
   <p>
-    Slevové kódy a akce těchto obchodů sleduje náš sesterský web <a href="https://kuponmat.cz/">Kuponmat.cz</a>. Kód uplatníte v košíku obchodu, ceny u nás jsou vždy bez slevového kódu.
+    Slevové kódy a akce těchto obchodů sleduje náš sesterský web <a href="https://kuponmat.cz/" rel="nofollow">Kuponmat.cz</a>. Kód uplatníte v košíku obchodu, ceny u nás jsou vždy bez slevového kódu.
   </p>
   <p>Další obchody přidáme, jakmile získáme přístup k jejich produktovým datům. Pořadí obchodů ve výsledcích určuje cena.</p>
 </Page>

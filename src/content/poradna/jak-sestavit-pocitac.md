@@ -20,7 +20,7 @@ sources:
 related: [ddr4-vs-ddr5, jak-vybrat-zdroj, kolik-ram-potrebuji]
 ---
 
-Počítač se skládá z dílů, které na sebe navazují. Nejvíc práce ušetříš, když postupuješ od procesoru a desky, protože ty určují, jaké paměti, chladiče a skříně můžeš použít. V [konfigurátoru](/konfigurator/) můžeš začít libovolnou komponentou — kontrola kompatibility běží průběžně.
+Počítač se skládá z dílů, které na sebe navazují. Nejvíc práce ušetříš, když postupuješ od procesoru a desky, protože ty určují, jaké paměti, chladiče a skříně můžeš použít. V [konfigurátoru](/konfigurator/) můžeš začít libovolnou komponentou — kontrola kompatibility běží průběžně. Postup krok za krokem popisuje [návod k sestavení PC v konfigurátoru](/poradna/jak-sestavit-pc-v-konfiguratoru/).
 
 ## 1. Procesor a patice
 
