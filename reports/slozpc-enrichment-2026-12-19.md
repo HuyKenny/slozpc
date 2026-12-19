@@ -24,5 +24,9 @@ Unchanged (not stated unambiguously in feed text): GPU length 52 %, PSU length 4
 ## Remaining gaps by brand (candidates for phase B, manufacturer data)
 GPU length: Gigabyte 34, ASUS 17, Gainward 9, Sapphire 9, Palit 8. PSU length: FSP 38, Evolveo 14, ASRock 14, Seasonic 11. Cooler height: Akasa 13, Xilence 12, Cooler Master 8, Arctic 7. Board M.2: ASRock 56, ASUS 33, Gigabyte 26. Case max PSU: Montech 29, Cooler Master 20, Hyte 17.
 
-## Not done
-Phase B (manufacturer pages) not started: each brand needs its own adapter, robots.txt/terms review and, for several sites, a browser-class fetch. Only ASUS publishes a robots.txt with a generic rule; MSI and Gigabyte returned none to a plain request.
+## Phase B (manufacturers): investigated 20. 12., not implemented
+- Blocked for robots (HTTP 403 / bot challenge, not bypassed): Gigabyte, MSI, ASRock (Incapsula), Alza product pages, Noctua (429).
+- Reachable with a plain fetch: ASUS (CZ sitemap, `/techspec/` pages with dimensions, power connector, slots), FSP (sitemap, spec table with D×W×H), Seasonic, Gainward.
+- But no exact key links our products to those pages: Smarty has no MPN, Alza's MPN are order codes (`90YV…`, `PPA…`) that appear neither in the page URL nor in the page text. Matching by name is a guess; a strict test (series + wattage equals FSP page slug) matched only 9 of 38 FSP PSUs, ASUS slugs (`dual-rtx5070-o12g`) do not follow the shop titles at all.
+- A chipset → CPU-generation table would fill board generations, but shop lists for the same chipset already differ (B650 listed with 7000 only or 7000/8000/9000; one Z890 with „12. generace“), and the rule's wording is „obchod uvádí“, so a platform table would change its meaning. Not done.
+- Result: the remaining gaps (GPU/PSU length, cooler height, board M.2/SATA, generations) stay `Údaj není k dispozici`. Reliable ways forward: a source with EAN-keyed specs (a data feed/API from a shop or distributor that publishes dimensions), or manual sourced tables for the few high-volume models. Both need a decision from Kenny.
