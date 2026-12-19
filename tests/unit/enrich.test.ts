@@ -40,7 +40,8 @@ describe('fillSpecs: the primary source wins, only gaps are filled', () => {
     const st = stats();
     const out = fillSpecs({ gpuChip: 'RTX 5070', gpuPower: '1x 8pin' }, [{ specs: { gpuPcie: 'PCI Express 5.0', gpuPower: '2x 8pin' } }], st);
     expect(out).toMatchObject({ gpuChip: 'RTX 5070', gpuPower: '1x 8pin', gpuPcie: 'PCI Express 5.0' });
-    expect(st).toEqual({ filled: 1, conflicts: 0, kept: 1 });
+    expect(st).toMatchObject({ filled: 1, conflicts: 0, kept: 1 });
+    expect(st.diff?.gpuPower?.n).toBe(1);
   });
   it('rows that disagree on a missing key leave it unknown', () => {
     const st = stats();
