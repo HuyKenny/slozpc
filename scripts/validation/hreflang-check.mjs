@@ -65,7 +65,9 @@ for (const [url, links] of sitemap) {
 // reciprocity within this site's data: every pair of the shared map must exist here (cs side) and point to its sk counterpart
 const map = JSON.parse(readFileSync('src/data/hreflang-map.json', 'utf8'));
 let pairsHere = 0;
-for (const [cs, sk] of map.pages) {
+// the test-fixture catalogue is tiny and noindex: the shared map (real pages, sitemaps) can only be verified on a real-data build
+const FIXTURES = process.env.SP_DATA === 'fixtures';
+for (const [cs, sk] of FIXTURES ? [] : map.pages) {
   const h = head.get(cs);
   if (!h) {
     // facet pages come and go with the catalog (indexable from 10 products): a renamed-facet pair missing here is a warning, not a failure
