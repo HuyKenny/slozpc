@@ -10,19 +10,20 @@ import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
 import { extractSpecs } from '../../src/lib/catalog/params';
-import { MERCHANTS } from '../../src/lib/merchants';
+import { MERCHANT, MERCHANTS } from '../../src/lib/merchants';
 import { plainText } from '../../src/lib/security/text';
 import { implausible } from '../../src/lib/catalog/plausible';
 import { bestTitle, cleanTitle, mergeSpecs, modelTokens, rejectGroup, sameModel } from '../../src/lib/catalog/candidates';
 import { goLink, learnTemplates, type GoStats } from '../../src/lib/affiliate/go';
 import { isCjClickUrl } from '../../src/lib/affiliate/cj/validation';
+import { isAlzaLink } from '../../src/lib/affiliate/alza/links';
 
 /** Outbound links must be official network click links (fail-closed: anything else is dropped before publishing). */
 const NETWORK_HOSTS = new Set(['tracking.affiliateport.eu', 'ehub.cz', 'go.dognet.com']);
 const trustedLink = (u: string) => {
   try {
     const x = new URL(u);
-    return x.protocol === 'https:' && (NETWORK_HOSTS.has(x.hostname) || isCjClickUrl(u));
+    return x.protocol === 'https:' && (NETWORK_HOSTS.has(x.hostname) || isCjClickUrl(u) || isAlzaLink(u, MERCHANT.alza?.networkId ?? '', MERCHANT.alza?.bannerId ?? ''));
   } catch {
     return false;
   }
@@ -113,7 +114,7 @@ function main() {
       const cats = new Set(rows.map((r) => r.cat));
       const why = cats.size > 1 ? 'obchody ho řadí do různých kategorií' : rejectGroup(rows[0]!.cat, rows);
       if (why) {
-        if (new Set(rows.map((r) => r.shop)).size >= 2) (excluded[rows[0]!.cat] ??= []).push(`${rows[0]!.title} (kandidát: ${why})`);
+        if (new Set(rows.map((r) => r.shop)).size >= 2 || rows.some((r) => MERCHANT[r.shop]?.solo)) (excluded[rows[0]!.cat] ??= []).push(`${rows[0]!.title} (kandidát: ${why})`);
         continue;
       }
     }

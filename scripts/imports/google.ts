@@ -8,7 +8,7 @@ import { affiliateLink } from '../../src/lib/affiliate/links';
 import { parseGoogleFeed } from '../../src/lib/affiliate/feeds/google';
 import { parseHeurekaFeed } from '../../src/lib/affiliate/ehub/feed';
 import { matchProduct, normEan } from '../../src/lib/matching';
-import { classifyFeedItem, pathSaysDesktopRam } from '../../src/lib/catalog/classifyFeed';
+import { alzaPathSaysDesktopRam, classifyFeedItem, pathSaysDesktopRam } from '../../src/lib/catalog/classifyFeed';
 import type { MerchantInfo } from '../../src/lib/merchants';
 import { today, type RawProduct, type ReviewItem } from './state';
 
@@ -25,7 +25,7 @@ export async function openFeed(m: MerchantInfo, feedUrl: string, log: (s: string
 }
 
 /** Image hosts of candidate shops; must match the CSP img-src in astro.config.mjs (anything else is dropped, the page shows no photo). */
-const CAND_IMG_HOSTS = new Set(['www.bscom.cz', 'comfor.b-cdn.net', 'www.tera.cz']);
+const CAND_IMG_HOSTS = new Set(['www.bscom.cz', 'comfor.b-cdn.net', 'www.tera.cz', 'image.alza.cz']);
 const candImg = (u: string | null | undefined) => {
   try {
     return u && CAND_IMG_HOSTS.has(new URL(u).hostname) ? u : null;
@@ -68,7 +68,7 @@ export async function importGoogleOffers(
       const cat = classifyFeedItem(it.path, it.title);
       const cur = cands.get(ean);
       if (cat && !(cur && cur.price <= it.price)) {
-        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true, desktop: cat === 'ram' ? pathSaysDesktopRam(it.path) : undefined });
+        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true, desktop: cat === 'ram' ? pathSaysDesktopRam(it.path) || (!!m.solo && alzaPathSaysDesktopRam(it.path)) : undefined });
       }
       return;
     }

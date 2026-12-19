@@ -22,6 +22,13 @@ const NOT_DESKTOP = /notebook|laptop|so-?dimm|server|serverov|\bnas\b|synology|q
 /** Desktop (not notebook) memory is certain only when the shop's own path says so (BScom "Operační paměti > Pro PC"). */
 export const pathSaysDesktopRam = (path: string) => /pro pc/.test(pathParts(path).join(' / '));
 
+/** Alza files desktop memory straight under "Komponenty | Paměti | DDR4/DDR5" (notebook and server memory sit in "Pro notebooky/servery"). */
+export function alzaPathSaysDesktopRam(path: string): boolean {
+  const parts = pathParts(path);
+  const at = parts.indexOf('komponenty');
+  return at > 0 && parts[at - 1] === 'pocitace a notebooky' && parts[at + 1] === 'pameti' && /^ddr[45]$/.test(parts[at + 2] ?? '') && parts.length === at + 3;
+}
+
 export function classifyFeedItem(path: string, title: string): FeedCategory | null {
   const parts = pathParts(path);
   const leaf = parts[parts.length - 1] ?? '';
@@ -32,7 +39,7 @@ export function classifyFeedItem(path: string, title: string): FeedCategory | nu
   const all = parts.slice(at + 1).join(' / '); // below the components node: "notebooky" in the shop's top path must not matter
   if (/prislusenstvi|servery|\bups\b|zalozni zdroje|notebook/.test(all)) return null;
 
-  if (parts.includes('graficke karty')) return /drzak|holder|bracket|kabel|cable|podpera|support|riser|chladic|vodnik|waterblock/.test(t) ? null : 'gpu';
+  if (parts.includes('graficke karty')) return /drzak|holder|bracket|kabel|cable|podpera|support|riser|chladic|vodnik|waterblock|\bai box\b|egpu/.test(t) || /externi/.test(all) ? null : 'gpu';
 
   if (OEM_SERVER.test(t) && !parts.includes('graficke karty') && !/chlazeni|chladice/.test(all)) return null;
 
@@ -44,13 +51,15 @@ export function classifyFeedItem(path: string, title: string): FeedCategory | nu
   }
 
   // Storage: BScom splits "SSD" / `3.5" HDD`; Comfor and Tera mix both under one disks node, so the name decides.
-  if (/ssd a hdd|pevne disky|pevny disk|disky a ssd/.test(all) || /ssd|hdd/.test(leaf)) {
+  if (!/chlazeni/.test(all) && (/ssd a hdd|pevne disky|pevny disk|disky a ssd/.test(all) || /ssd|hdd/.test(leaf))) {
     if (NOT_DESKTOP.test(t) || /pevne disky externi|externi/.test(all)) return null;
     const ssd = /\bssd\b|\bnvme\b|\bm\.?2\b/.test(t);
     const hdd = /\bhdd\b|\b(5400|7200) ?(rpm|ot)|barracuda|ironwolf|skyhawk|wd (blue|red|purple|black|gold)|toshiba (p300|n300|x300)|\b3[.,]5"?\b/.test(t);
     if (ssd && !hdd) return 'ssd';
     if (hdd && !ssd) return 'hdd';
     if (leaf === 'ssd') return 'ssd';
+    // Alza: SSDs sit directly under "Disky a SSD" (HDDs under "Interní | HDD", external drives under "Externí"), names often carry only brand, model and capacity
+    if (leaf === 'disky a ssd' && parts[at - 1] === 'pocitace a notebooky' && /(?<![\d.,])\d{1,4}(?:[.,]\d)?\s?(tb|gb)\b/.test(t) && !/enterprise|\bdc\d/.test(t)) return 'ssd';
     return null;
   }
 

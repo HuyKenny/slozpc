@@ -157,6 +157,26 @@
       "logo_src": 23106,
       "coupons": "tera-cz",
       "catalog": true
+    },
+    {
+      "id": "alza",
+      "name": "Alza.cz",
+      "domain": "alza.cz",
+      "imgDomain": "image.alza.cz",
+      "network": "alza",
+      "networkId": "9648",
+      "bannerId": "145718",
+      "feedKey": "alza",
+      "feedFormat": "google",
+      "role": "offers",
+      "marketplace": false,
+      "note": "Nabídky spárované s produkty v katalogu podle EAN, partnerský odkaz přímo do programu Alzy.",
+      "catalog": true,
+      "solo": true,
+      "logo": "/images/shops/alza.webp",
+      "lw": 337,
+      "lh": 120,
+      "logo_src": 22536
     }
   ]
 }

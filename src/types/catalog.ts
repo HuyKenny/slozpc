@@ -135,9 +135,13 @@ export interface Merchant {
   id: string;
   name: string;
   domain: string;
-  network: 'cj' | 'ehub' | 'affiliateport' | 'dognet';
+  network: 'cj' | 'ehub' | 'affiliateport' | 'dognet' | 'alza';
   /** offers shop whose feed may also supply catalog candidates (items no specs shop lists), see src/lib/catalog/candidates.ts */
   catalog?: boolean;
+  /** Shop big enough to publish a catalog product on its own (no second shop needed), e.g. Alza. Defining parameters are still required. */
+  solo?: boolean;
+  /** Public affiliate banner id (Alza: appears in every link next to idp). */
+  bannerId?: string;
   /** Public network id (CJ advertiser id / eHub a_bid / AffiliatePort offer id) — appears in every public affiliate link, not a secret. */
   networkId: string;
   feedKey?: string;

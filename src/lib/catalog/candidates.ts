@@ -6,6 +6,7 @@ import type { CategoryKey } from './categories';
 import { chipName } from './gpuChip';
 import { extractSpecs } from './params';
 import type { Specs } from '@/types/catalog';
+import { MERCHANT } from '@/lib/merchants';
 
 const fold = (s: string) =>
   s
@@ -108,7 +109,8 @@ export function mergeSpecs(cat: CategoryKey, rows: Array<{ title: string }>): Sp
 
 /** Why a candidate group must NOT become a product, or null when it may. */
 export function rejectGroup(cat: CategoryKey, rows: CandRow[]): string | null {
-  if (new Set(rows.map((r) => r.shop)).size < 2) return 'jen jeden obchod';
+  // one shop is enough only for a shop flagged `solo` (Alza); every defining parameter is still required below
+  if (new Set(rows.map((r) => r.shop)).size < 2 && !rows.some((r) => MERCHANT[r.shop]?.solo)) return 'jen jeden obchod';
   const prices = rows.map((r) => r.price);
   if (Math.max(...prices) / Math.min(...prices) > (Math.min(...prices) < 200_000 ? 2 : 2.5)) return 'ceny se příliš liší';
   if (cat === 'ram' && !rows.some((r) => r.desktop)) return 'není jisté, že jde o paměť do PC';

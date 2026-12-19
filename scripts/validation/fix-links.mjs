@@ -20,7 +20,7 @@ const examples = new Set();
 for (const f of pages) {
   const html = readFileSync(f, 'utf8');
   if (!html.includes('/komponenty/')) continue;
-  const out = html.replace(re, (all, path, cat, _slug, hash) => {
+  const out = html.replace(re, (all, path, cat) => {
     if (existsSync(join(dist, path.slice(1), 'index.html')) || !existsSync(join(dist, 'komponenty', cat, 'index.html'))) return all;
     fixed++;
     examples.add(`${path} -> /komponenty/${cat}/`);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 — 2026-12-19
+
+- New shop Alza.cz (direct affiliate programme, own partner parameters `idp`/`banner_id` replace the ones in the feed; `src/lib/affiliate/alza/links.ts`, fail-closed check in `catalog.ts`; /go/ uses the whole-link form). Its Google feed adds EAN-matched offers to every catalog product it carries and, as a `solo` shop, may publish GPU/SSD/HDD/RAM/PSU/AIO products on its own when the name carries every defining parameter.
+- Alza category paths understood (`classifyFeed.ts`): SSDs directly under "Disky a SSD", desktop memory only from "Paměti | DDR4/DDR5", external GPUs and drive/SSD heatsinks excluded.
+- CSP `img-src` allows `image.alza.cz`; logo added.
+
 ## 1.8.1 — 2026-12-06
 
 - Fix: build failed the SEO audit (5.–6. 12.) on an article link to a product page that was not generated. A post-build step (`scripts/validation/fix-links.mjs`, before the audit) points links to a missing `/komponenty/<cat>/<slug>/` at the category page; the audit stays on.

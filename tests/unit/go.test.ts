@@ -15,6 +15,17 @@ const links = [
 const tpl = learnTemplates(links);
 const q = (path: string) => new URL(path, 'https://slozpc.cz').searchParams;
 
+describe('/go/ links: direct Alza links', () => {
+  const alza = [{ shop: 'alza', url: 'https://www.alza.cz/amd-ryzen-5-9600x-d12482042.htm?idp=9648&banner_id=145718' }];
+  it('uses the whole-link form and redirects only to www.alza.cz', () => {
+    const t = learnTemplates(alza);
+    const go = goLink('alza', alza[0]!.url, t);
+    expect(go.startsWith('/go/alza/?g=')).toBe(true);
+    expect(resolveGo(q(go), t['alza']!)).toBe(alza[0]!.url);
+    expect(resolveGo(q('/go/alza/?g=' + encodeURIComponent('https://evil.example/?idp=9648')), t['alza']!)).toBeNull();
+  });
+});
+
 describe('/go/ links', () => {
   it('rewrites every network link to a short local path that rebuilds the same link', () => {
     const st: GoStats = { u: 0, g: 0, kept: 0 };

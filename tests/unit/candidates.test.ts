@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyFeedItem } from '@/lib/catalog/classifyFeed';
+import { alzaPathSaysDesktopRam, classifyFeedItem } from '@/lib/catalog/classifyFeed';
 import { bestTitle, candidateSpecs, cleanTitle, modelTokens, rejectGroup, sameModel } from '@/lib/catalog/candidates';
 
 describe('classifyFeedItem', () => {
@@ -38,6 +38,31 @@ describe('candidateSpecs', () => {
     expect(candidateSpecs('psu', 'Zdroj 80 PLUS 500W / 600W').psuW).toBeUndefined();
     expect(candidateSpecs('ram', 'Kingston Fury 32GB (2x16GB) DDR5 6000MT/s CL36')).toMatchObject({ memoryType: 'DDR5', ramSpeedMts: 6000, ramCl: 36 });
     expect(candidateSpecs('aio', 'Arctic Liquid Freezer III 360 A-RGB').radiatorMm).toBe(360);
+  });
+});
+
+describe('Alza paths and solo shop', () => {
+  const P = 'Počítače a notebooky|Komponenty|';
+  it('classifies Alza component paths', () => {
+    expect(classifyFeedItem(P + 'Grafické karty|NVIDIA|GeForce RTX|GF RTX 50xx|RTX 5070', 'GIGABYTE GeForce RTX 5070 GAMING OC 12G')).toBe('gpu');
+    expect(classifyFeedItem(P + 'Grafické karty|Externí', 'GIGABYTE AORUS RTX 5090 AI BOX')).toBeNull();
+    expect(classifyFeedItem(P + 'Skříně a zdroje|Zdroje', 'Be quiet! POWER ZONE 2 1000W')).toBe('psu');
+    expect(classifyFeedItem(P + 'Paměti|DDR5', 'Kingston FURY 32GB DDR5 6000MHz CL36')).toBe('ram');
+    expect(classifyFeedItem(P + 'Paměti|Pro notebooky|DDR4', 'Corsair SO-DIMM 32GB DDR4 2666MHz')).toBeNull();
+    expect(classifyFeedItem(P + 'Disky a SSD', 'Samsung 990 PRO 2TB')).toBe('ssd');
+    expect(classifyFeedItem(P + 'Disky a SSD|Externí', 'ADATA HD330 HDD 1TB modrý')).toBeNull();
+    expect(classifyFeedItem(P + 'Disky a SSD|Interní|HDD', 'WD Red Plus 4TB')).toBe('hdd');
+    expect(classifyFeedItem(P + 'Chlazení|Na disk|Na SSD', 'AXAGON CLR-M2L10 M.2 ALU Heatsink')).toBeNull();
+  });
+  it('desktop memory only from the Alza DDR path', () => {
+    expect(alzaPathSaysDesktopRam(P + 'Paměti|DDR5')).toBe(true);
+    expect(alzaPathSaysDesktopRam(P + 'Paměti|Pro notebooky|DDR4')).toBe(false);
+    expect(alzaPathSaysDesktopRam(P + 'Paměti')).toBe(false);
+  });
+  it('a solo shop may publish a product on its own, but still needs the defining parameters', () => {
+    expect(rejectGroup('psu', [{ shop: 'alza', title: 'Be quiet! POWER ZONE 2 1000W', price: 3000_00 }])).toBeNull();
+    expect(rejectGroup('psu', [{ shop: 'alza', title: 'Be quiet! POWER ZONE', price: 3000_00 }])).toBe('chybí psuW');
+    expect(rejectGroup('psu', [{ shop: 'bscom', title: 'Be quiet! POWER ZONE 2 1000W', price: 3000_00 }])).toBe('jen jeden obchod');
   });
 });
 
