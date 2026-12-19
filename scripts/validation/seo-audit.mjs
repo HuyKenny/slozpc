@@ -26,6 +26,8 @@ const existing = new Set(pages.map(urlOf));
 if (existsSync(join(dist, 'go'))) for (const shop of readdirSync(join(dist, 'go'))) existing.add(`/go/${shop}/`);
 // staging/fixture builds are noindex everywhere; the noindex-vs-sitemap assertion only makes sense on a production build
 const PROD = existsSync(join(dist, 'index.html')) && !/<meta name="robots" content="noindex/.test(readFileSync(join(dist, 'index.html'), 'utf8'));
+// the test-fixture catalogue is tiny on purpose: articles and the glossary link to catalogue pages (products, facets, prebuilt PCs) it does not have
+const FIXTURES = process.env.SP_DATA === 'fixtures';
 const titles = new Map();
 let indexable = 0;
 for (const p of pages) {
@@ -42,7 +44,8 @@ for (const p of pages) {
   for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
     const href = m[1];
     if (/\.(svg|png|ico|webp|woff2|xml|json|txt|webmanifest|css|js)$/.test(href) || href.startsWith('/_astro/') || href.startsWith('/data/')) continue;
-    if (!existing.has(href.endsWith('/') ? href : `${href}/`)) hard.push(`${url}: broken internal link ${href}`);
+    if (existing.has(href.endsWith('/') ? href : `${href}/`)) continue;
+    (FIXTURES && /^\/(komponenty|hotove-pc)\//.test(href) && !/^\/komponenty\/[a-z0-9-]+\/$/.test(href) ? soft : hard).push(`${url}: broken internal link ${href}`);
   }
   if (noindex) continue;
   indexable++;
