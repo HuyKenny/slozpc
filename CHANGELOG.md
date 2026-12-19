@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2 (2026-12-19)
+- CI: the fixture build failed at the SEO audit since 16 Dec, so E2E never ran. Broken links to catalogue pages are soft in fixture builds only; hreflang map pairs are checked only on real-data builds. E2E 28/28 green.
+- UX check on production, report in `reports/slozpc-ux-2026-12-19.md`.
+
 ## 1.9.1 — 2026-12-19
 
 - Alza (`solo` shop) can now also publish processors, motherboards, cases, air coolers and case fans on its own: socket/chipset from its category path, board format, memory type, cores/TDP, case limits and cooler sockets read literally from the labelled block of its descriptions (`alzaSpecs.ts`); descriptions are never stored. Also rescues SSDs, drives and power supplies whose parameters are not in the name. Missing values stay unknown.
