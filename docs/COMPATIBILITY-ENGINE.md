@@ -21,3 +21,11 @@ CPU TDP (shop parameter) + GPU board power (official manufacturer value from `da
 
 ## Data
 Specs are parsed from Heureka PARAM values in the Smarty feed (`src/lib/catalog/params.ts`); missing values stay undefined. Tests: `tests/unit/compatibility.test.ts`, `params.test.ts`.
+
+## Parameters read from the Alza feed (v1.9.1)
+Alza's feed has no parameter fields. `src/lib/catalog/alzaSpecs.ts` reads, literally and only when stated, (a) the socket/chipset from the category path
+(`Základní desky | AMD | Socket AM5 | B850`, CPU series nodes that exist on one socket only) and (b) the labelled block at the end of the description
+(`ATX Formát`, `DDR5 Typ paměti`, `6 / 12 Počet jader`, `65 W Tepelný výkon`, `NVMe Rozhraní`, case limits) plus socket and board-format sentences.
+Descriptions are never stored or shown. Missing values stay unknown (UNKNOWN in the checks). Not read: cooler height (the dimension order is not stated),
+anything the text only implies. Platform fact used for the memory type of a board/CPU: AM4 = DDR4 only, AM5 and LGA1851 = DDR5 only (AMD/Intel platform
+specifications); LGA1700 supports both, so it comes only from the text.

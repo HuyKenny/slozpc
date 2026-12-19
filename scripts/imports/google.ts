@@ -8,6 +8,7 @@ import { affiliateLink } from '../../src/lib/affiliate/links';
 import { parseGoogleFeed } from '../../src/lib/affiliate/feeds/google';
 import { parseHeurekaFeed } from '../../src/lib/affiliate/ehub/feed';
 import { matchProduct, normEan } from '../../src/lib/matching';
+import { alzaSpecs } from '../../src/lib/catalog/alzaSpecs';
 import { alzaPathSaysDesktopRam, classifyFeedItem, pathSaysDesktopRam } from '../../src/lib/catalog/classifyFeed';
 import type { MerchantInfo } from '../../src/lib/merchants';
 import { today, type RawProduct, type ReviewItem } from './state';
@@ -47,6 +48,8 @@ interface OfferItem {
   /** feed category path (Google feeds only) and image, used for catalog candidates */
   path?: string;
   img?: string | null;
+  /** description text, only read for `solo` shops to extract literal parameters; never stored */
+  description?: string;
 }
 
 export async function importGoogleOffers(
@@ -68,7 +71,7 @@ export async function importGoogleOffers(
       const cat = classifyFeedItem(it.path, it.title);
       const cur = cands.get(ean);
       if (cat && !(cur && cur.price <= it.price)) {
-        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true, desktop: cat === 'ram' ? pathSaysDesktopRam(it.path) || (!!m.solo && alzaPathSaysDesktopRam(it.path)) : undefined });
+        cands.set(ean, { shop: m.id, itemId: it.id, title: it.title, url: affiliateLink(m, it.url), img: candImg(it.img), price: it.price, ean, mpn: it.mpn, brand: it.brand, cat, params: [], specs: m.solo ? alzaSpecs(cat, it.path, it.title, it.description ?? '') : {}, dispatchDays: it.inStock ? 0 : null, shipping: it.shipping, cand: true, desktop: cat === 'ram' ? pathSaysDesktopRam(it.path) || (!!m.solo && alzaPathSaysDesktopRam(it.path)) : undefined });
       }
       return;
     }
@@ -114,9 +117,10 @@ export async function importGoogleOffers(
         })
       : await parseGoogleFeed(stream, {
           shopDomain: m.domain,
+          keepDescription: !!m.solo,
           onItem: (it) => {
             if (it.condition !== 'new' || it.availability === 'out_of_stock') return;
-            take({ id: it.id, title: it.title, url: it.url, price: it.price, gtin: it.gtin, mpn: it.mpn, brand: it.brand, inStock: it.availability === 'in_stock', shipping: it.shipping, path: it.productType, img: it.img });
+            take({ id: it.id, title: it.title, url: it.url, price: it.price, gtin: it.gtin, mpn: it.mpn, brand: it.brand, inStock: it.availability === 'in_stock', shipping: it.shipping, path: it.productType, img: it.img, description: it.description });
           },
         });
   const kept = [...best.values(), ...cands.values()];

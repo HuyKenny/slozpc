@@ -15,7 +15,7 @@ const fold = (s: string) =>
 /** OEM server parts (Dell/HPE drives, SAS, 10K/15K rpm) are not desktop components. */
 const OEM_SERVER = /^(dell|hpe|hp|lenovo|fujitsu|supermicro|cisco|ibm|netapp)\b|\bsas\b|\b(10|15)k\b|\bhot-?swap\b|enterprise|\bu\.2\b|\bexos\b|ultrastar|\bwd(\d+\w*)? gold\b|\bdc ?\d{3,4}m?\b|\bsedc\b|renegade pro|\bcudimm\b|\becc\b|\b[rl]?r?dimm\b|registered|workstation ram|\b1u\b|\bflex\b/;
 
-export type FeedCategory = Extract<CategoryKey, 'gpu' | 'ssd' | 'hdd' | 'ram' | 'psu' | 'aio'>;
+export type FeedCategory = Extract<CategoryKey, 'gpu' | 'ssd' | 'hdd' | 'ram' | 'psu' | 'aio' | 'cpu' | 'motherboard' | 'case' | 'cooler' | 'fan'>;
 
 const NOT_DESKTOP = /notebook|laptop|so-?dimm|server|serverov|\bnas\b|synology|qnap|raspberry|konzol|\bups\b|\bpoe\b|extern|prenosn|portable|\busb\b|box\b|rámeč|ramec|adapter|redukce|kabel|cable/;
 
@@ -36,12 +36,26 @@ export function classifyFeedItem(path: string, title: string): FeedCategory | nu
   // Only the computer-components branch of a shop; UPS batteries, laptop parts, flash drives, memory cards stay out.
   const at = parts.findIndex((x) => /^(pc komponenty|pocitacove komponenty|komponenty)$/.test(x));
   if (at < 0) return null;
+  const isAlza = parts[at] === 'komponenty' && parts[at - 1] === 'pocitace a notebooky'; // BScom has "PC komponenty" under the same parent
   const all = parts.slice(at + 1).join(' / '); // below the components node: "notebooky" in the shop's top path must not matter
   if (/prislusenstvi|servery|\bups\b|zalozni zdroje|notebook/.test(all)) return null;
 
   if (parts.includes('graficke karty')) return /drzak|holder|bracket|kabel|cable|podpera|support|riser|chladic|vodnik|waterblock|\bai box\b|egpu/.test(t) || /externi/.test(all) ? null : 'gpu';
 
   if (OEM_SERVER.test(t) && !parts.includes('graficke karty') && !/chlazeni|chladice/.test(all)) return null;
+
+  // Alza ("Počítače a notebooky | Komponenty | …"): its paths are exact, so CPUs, boards, cases, air coolers and case fans can be told apart.
+  // Their parameters are read by alzaSpecs() from the path and the labelled block of the description; accessories sit in "Příslušenství" nodes.
+  if (isAlza) {
+    const top = parts[at + 1];
+    const sub = parts[at + 2];
+    const depth = parts.length - at;
+    if (top === 'procesory') return /ryzen|core|athlon|pentium|celeron/.test(t) && !/threadripper|epyc|xeon|chlad|cooler|nalepk|sticker/.test(t) ? 'cpu' : null;
+    if (top === 'zakladni desky') return /\btpm\b|kabel|cable|adapter|redukce|riser/.test(t) ? null : 'motherboard';
+    if (top === 'skrine a zdroje' && sub === 'skrine' && depth === 3) return /rack|\b[1-6]u\b|server|\bnas\b|hot-?swap|zaslepk|kit\b/.test(t) ? null : 'case';
+    if (top === 'chlazeni' && sub === 'na procesory' && depth === 3) return /pasta|paste|podlozk|pad\b|drzak|bracket|montaz|mounting|backplate|vodni|\baio\b/.test(t) ? null : 'cooler';
+    if (top === 'chlazeni' && sub === 'do pc skrini' && depth === 3) return /\b(80|92|120|140|200) ?mm\b/.test(t) && !/controller|hub\b|kabel|cable|adapter|filtr|filter|mrizk|grill|prodluz/.test(t) ? 'fan' : null;
+  }
 
   if (leaf === 'pc zdroje' || leaf === 'zdroje' || leaf === 'napajeci zdroje') return /\bups\b|kabel|cable|adapter|injector|prodluz|redukce|server|redundant|hot-?swap|\bpoe\b|nabijec|notebook|laptop/.test(t) ? null : 'psu';
 
@@ -59,7 +73,7 @@ export function classifyFeedItem(path: string, title: string): FeedCategory | nu
     if (hdd && !ssd) return 'hdd';
     if (leaf === 'ssd') return 'ssd';
     // Alza: SSDs sit directly under "Disky a SSD" (HDDs under "Interní | HDD", external drives under "Externí"), names often carry only brand, model and capacity
-    if (leaf === 'disky a ssd' && parts[at - 1] === 'pocitace a notebooky' && /(?<![\d.,])\d{1,4}(?:[.,]\d)?\s?(tb|gb)\b/.test(t) && !/enterprise|\bdc\d/.test(t)) return 'ssd';
+    if (leaf === 'disky a ssd' && isAlza && /(?<![\d.,])\d{1,4}(?:[.,]\d)?\s?(tb|gb)\b/.test(t) && !/enterprise|\bdc\d/.test(t)) return 'ssd';
     return null;
   }
 

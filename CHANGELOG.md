@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1 — 2026-12-19
+
+- Alza (`solo` shop) can now also publish processors, motherboards, cases, air coolers and case fans on its own: socket/chipset from its category path, board format, memory type, cores/TDP, case limits and cooler sockets read literally from the labelled block of its descriptions (`alzaSpecs.ts`); descriptions are never stored. Also rescues SSDs, drives and power supplies whose parameters are not in the name. Missing values stay unknown.
+
 ## 1.9.0 — 2026-12-19
 
 - New shop Alza.cz (direct affiliate programme, own partner parameters `idp`/`banner_id` replace the ones in the feed; `src/lib/affiliate/alza/links.ts`, fail-closed check in `catalog.ts`; /go/ uses the whole-link form). Its Google feed adds EAN-matched offers to every catalog product it carries and, as a `solo` shop, may publish GPU/SSD/HDD/RAM/PSU/AIO products on its own when the name carries every defining parameter.

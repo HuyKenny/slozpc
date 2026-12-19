@@ -84,12 +84,14 @@ export function candidateSpecs(cat: CategoryKey, rawTitle: string): Specs {
 export interface CandRow {
   shop: string;
   title: string;
+  /** parameters the importer read from the shop's feed (Alza path/description) */
+  specs?: Specs;
   price: number;
   desktop?: boolean;
 }
 
-const NUM_KEYS: Array<keyof Specs> = ['vramGb', 'capacityGb', 'psuW', 'ramTotalGb', 'ramModules', 'ramSpeedMts', 'ramCl', 'radiatorMm'];
-const STR_KEYS: Array<keyof Specs> = ['gpuChip', 'memoryType', 'storageInterface', 'storageFormat', 'psuFormat'];
+const NUM_KEYS: Array<keyof Specs> = ['tdpW', 'cores', 'vramGb', 'capacityGb', 'psuW', 'ramTotalGb', 'ramModules', 'ramSpeedMts', 'ramCl', 'radiatorMm'];
+const STR_KEYS: Array<keyof Specs> = ['socket', 'formFactor', 'memoryType', 'gpuChip', 'memoryType', 'storageInterface', 'storageFormat', 'psuFormat'];
 /** Specs every category must state for a candidate to be a useful page (parameters the configurator and the filters work with). */
 const REQUIRED: Partial<Record<CategoryKey, Array<keyof Specs>>> = {
   gpu: ['gpuChip', 'vramGb'],
@@ -98,12 +100,18 @@ const REQUIRED: Partial<Record<CategoryKey, Array<keyof Specs>>> = {
   psu: ['psuW'],
   ram: ['memoryType', 'ramTotalGb'],
   aio: ['radiatorMm'],
+  cpu: ['socket'],
+  motherboard: ['socket'],
+  case: ['caseFormFactors'],
+  cooler: [],
+  fan: ['fanMm'],
 };
 
 /** Merged specs of a group: the first shop that states a value wins (agreement was checked in rejectGroup). */
-export function mergeSpecs(cat: CategoryKey, rows: Array<{ title: string }>): Specs {
+export function mergeSpecs(cat: CategoryKey, rows: Array<{ title: string; specs?: Specs }>): Specs {
   const out: Record<string, unknown> = {};
-  for (const r of rows) for (const [k, v] of Object.entries(candidateSpecs(cat, r.title))) if (out[k] === undefined) out[k] = v;
+  // values read from the shop's own parameters/description (alzaSpecs) come with the row; name-derived ones fill the gaps
+  for (const r of rows) for (const [k, v] of Object.entries({ ...candidateSpecs(cat, r.title), ...r.specs })) if (out[k] === undefined) out[k] = v;
   return out as Specs;
 }
 
@@ -114,7 +122,7 @@ export function rejectGroup(cat: CategoryKey, rows: CandRow[]): string | null {
   const prices = rows.map((r) => r.price);
   if (Math.max(...prices) / Math.min(...prices) > (Math.min(...prices) < 200_000 ? 2 : 2.5)) return 'ceny se příliš liší';
   if (cat === 'ram' && !rows.some((r) => r.desktop)) return 'není jisté, že jde o paměť do PC';
-  const per = rows.map((r) => candidateSpecs(cat, r.title));
+  const per = rows.map((r) => ({ ...candidateSpecs(cat, r.title), ...r.specs }) as Specs);
   for (const k of NUM_KEYS) {
     const v = per.map((p) => p[k] as number | undefined).filter((x): x is number => x !== undefined);
     if (v.length > 1 && Math.max(...v) / Math.min(...v) > 1.06) return `názvy si odporují (${k})`;
@@ -127,6 +135,8 @@ export function rejectGroup(cat: CategoryKey, rows: CandRow[]): string | null {
   }
   const merged = mergeSpecs(cat, rows);
   for (const k of REQUIRED[cat] ?? []) if (merged[k] === undefined) return `chybí ${String(k)}`;
+  // an air cooler needs its sockets or its stated cooling capacity
+  if (cat === 'cooler' && !merged.coolerSockets?.length && !merged.coolerTdpW) return 'chybí patice nebo chladicí výkon';
   return null;
 }
 
