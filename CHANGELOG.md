@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0 (2026-12-19)
+- Missing parameters are filled from the literal Alza text of the same EAN (GPU PCIe/power connector, PSU efficiency/modularity, case fans, SSD read speed, cooler height/TDP, AIO sockets, CPU TDP/iGPU, board max memory); primary source wins, disagreements are logged, nothing estimated.
+- `spec-coverage.ts` reports how many products carry each parameter.
+
 ## 1.9.2 (2026-12-19)
 - CI: the fixture build failed at the SEO audit since 16 Dec, so E2E never ran. Broken links to catalogue pages are soft in fixture builds only; hreflang map pairs are checked only on real-data builds. E2E 28/28 green.
 - UX check on production, report in `reports/slozpc-ux-2026-12-19.md`.

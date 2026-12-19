@@ -98,7 +98,8 @@ export async function importGoogleOffers(
       brand: it.brand,
       cat: p.cat,
       params: [],
-      specs: {},
+      // a solo shop's literal text also fills gaps in the specs of products another shop defines (src/lib/catalog/enrich.ts)
+      specs: m.solo ? alzaSpecs(p.cat, it.path ?? '', it.title, it.description ?? '') : {},
       dispatchDays: it.inStock ? 0 : null,
       shipping: it.shipping,
     });

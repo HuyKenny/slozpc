@@ -10,6 +10,7 @@ import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
 import { extractSpecs } from '../../src/lib/catalog/params';
+import { fillSpecs, type EnrichStats } from '../../src/lib/catalog/enrich';
 import { MERCHANT, MERCHANTS } from '../../src/lib/merchants';
 import { plainText } from '../../src/lib/security/text';
 import { implausible } from '../../src/lib/catalog/plausible';
@@ -84,6 +85,7 @@ function main() {
   const products: Product[] = [];
   let invalid = 0;
   let dropped = 0;
+  const enrichStats: EnrichStats = { filled: 0, conflicts: 0, kept: 0 };
   const excluded: Record<string, string[]> = {};
   const specShops = new Set(MERCHANTS.filter((m) => m.role === 'specs').map((m) => m.id));
   // MPNs of products a specs shop already lists: a candidate with the same MPN but another EAN would be a duplicate page.
@@ -147,7 +149,8 @@ function main() {
     offers.sort((a, b) => a.price - b.price);
     // Specs are re-derived from the stored shop parameters on every build, so parser fixes apply without a new import.
     // candidates: parameters only from the names; the first shop that states a value wins (agreement was checked above)
-    const specs = candidate ? mergeSpecs(primary.cat, [primary, ...rows.filter((x) => x !== primary)]) : !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
+    const base = candidate ? mergeSpecs(primary.cat, [primary, ...rows.filter((x) => x !== primary)]) : !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
+    const specs = candidate || fixtures ? base : fillSpecs(base, rows.filter((x) => x !== primary), enrichStats);
     const why = implausible(primary.cat, specs, primary.title);
     if (why) {
       (excluded[primary.cat] ??= []).push(`${primary.title} (${why})`);
@@ -202,6 +205,7 @@ function main() {
     }
   }
   if (dupOfSpecs) log(`candidates: ${dupOfSpecs} skipped (same model already in the catalog under another EAN)`);
+  if (enrichStats.filled || enrichStats.conflicts || enrichStats.kept) log(`enrich: ${enrichStats.filled} spec values filled from other shops, ${enrichStats.conflicts} left unknown (shops disagree), ${enrichStats.kept} differ from the primary source (primary kept)`);
 
   // Price history: one point per change of the day's lowest price (step series), bounded retention.
   if (updateHistory && source === 'feed') {

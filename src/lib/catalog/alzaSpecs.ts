@@ -9,6 +9,9 @@ import type { Specs } from '@/types/catalog';
 const sp = (s: string) => s.replace(/ | /g, ' ').replace(/\s+/g, ' ');
 const nz = (n: string) => Number(n.replace(/\s/g, '').replace(',', '.'));
 const first = (re: RegExp, s: string) => re.exec(s)?.slice(1);
+/** a number is kept only inside a physically sensible range: a mis-parsed value is dropped, never stored */
+const within = (n: number, lo: number, hi: number) => (Number.isFinite(n) && n >= lo && n <= hi ? n : undefined);
+const uniq = <T>(a: T[]) => [...new Set(a)];
 
 /** CPU socket from a series node of the Alza path. Only series that exist on exactly one socket. */
 const SERIES_SOCKET: Array<[RegExp, string]> = [
@@ -80,6 +83,20 @@ export function alzaSpecs(cat: CategoryKey, path: string, title: string, rawDesc
       else if (s.socket && PLATFORM_MEMORY[s.socket]) set('memoryType', PLATFORM_MEMORY[s.socket]);
       const slots = first(/\b(\d)\s?[×x]\s+Počet slotů RAM\b/i, d)?.[0];
       set('memorySlots', slots ? Number(slots) : undefined);
+      const mx = first(/\bkapacit\w+\s+(?:paměti\s+)?(?:až|do)\s+(\d{2,3})\s?GB/i, d)?.[0];
+      if (mx && [32, 48, 64, 96, 128, 192, 256, 384, 512].includes(Number(mx))) set('maxMemoryGb', Number(mx));
+      break;
+    }
+    case 'gpu': {
+      const pcie = first(/\bPCIe\s?([2-5])\.0\s?x\d+\s+Rozhraní sběrnice(?!\w)/i, d)?.[0];
+      set('gpuPcie', pcie ? `PCI Express ${pcie}.0` : undefined);
+      // power connector label ("3x 8-pin Přídavné napájení"): only a single connector type is read, mixed sets stay unknown
+      const pw = first(/(?:^|\s)((?:\d\s?[x×]\s?)?(?:6\+2|6|8|16)[- ]?pin(?:\s?\+\s?(?:\d\s?[x×]\s?)?(?:6\+2|6|8|16)[- ]?pin)*|Není)\s+Přídavné napájení(?!\w)/i, d)?.[0];
+      if (pw && /^není$/i.test(pw)) set('gpuPower', 'none');
+      else if (pw && !/\+\s?(?:\d\s?[x×]\s?)?\d/.test(pw.replace(/6\+2/g, '62'))) {
+        const m = pw.match(/^(?:(\d)\s?[x×]\s?)?(6\+2|6|8|16)/);
+        if (m) set('gpuPower', `${m[1] ?? 1}x ${m[2] === '6+2' ? '8' : m[2]}pin`);
+      }
       break;
     }
     case 'cpu': {
@@ -94,8 +111,10 @@ export function alzaSpecs(cat: CategoryKey, path: string, title: string, rawDesc
         set('cores', Number(cv[0]));
         set('threads', Number(cv[1]));
       }
-      const tdp = first(/\b(\d{2,3})\s?W\s+(?:Tepelný výkon|TDP)\b/i, d)?.[0] ?? first(/\bTDP\s+(\d{2,3})\s?W\b/i, d)?.[0];
-      set('tdpW', tdp ? Number(tdp) : undefined);
+      const tdp = first(/\b(\d{2,3})\s?W\s+(?:Tepelný výkon|TDP)\b/i, d)?.[0] ?? first(/\bTDP\s+(?:je\s+|činí\s+|dělá\s+)?(\d{2,3})\s?W\b/i, d)?.[0] ?? first(/\bTepelný výkon procesoru činí (?:pouze\s+)?(\d{2,3})\s?W\b/i, d)?.[0];
+      set('tdpW', tdp ? within(Number(tdp), 15, 400) : undefined);
+      // integrated graphics only when the text says the processor has them; absence of the sentence proves nothing
+      if (/integrovan\w+\s+grafick/i.test(d) && !/(bez|nemá|neobsahuje)\s+(?:\w+\s+)?integrovan\w+\s+grafik/i.test(d)) set('igpu', true);
       if (s.socket && PLATFORM_MEMORY[s.socket]) set('memoryTypes', [PLATFORM_MEMORY[s.socket]!]);
       break;
     }
@@ -105,14 +124,23 @@ export function alzaSpecs(cat: CategoryKey, path: string, title: string, rawDesc
       set('caseMaxGpuMm', g ? Number(g) : undefined);
       const c = first(/\b(\d{2,3})\s?mm\s+Max\. výška chladiče CPU\b/i, d)?.[0];
       set('caseMaxCoolerMm', c ? Number(c) : undefined);
+      const fans = first(/\b(\d{1,2})\s?[×x]\s+Počet osazených ventilátorů(?!\w)/i, d)?.[0];
+      set('caseFansIncluded', fans ? within(Number(fans), 0, 12) : undefined);
       break;
     }
     case 'cooler': {
       set('coolerType', 'air');
       set('coolerSockets', socketsFrom(d));
       // cooling capacity stated as "230 W TDP" (the cooler's own figure, not a processor)
-      const tdp = first(/\b(\d{2,3})\s?W\s+TDP\b/i, d)?.[0];
-      set('coolerTdpW', tdp ? Number(tdp) : undefined);
+      const tdp = first(/\b(\d{2,3})\s?W\s+TDP\b/i, d)?.[0] ?? first(/\bTDP\s+(?:až\s+)?(?:do\s+)?(\d{2,3})\s?W\b/i, d)?.[0];
+      set('coolerTdpW', tdp ? within(Number(tdp), 30, 500) : undefined);
+      // height only from a sentence that says it is the cooler's height ("výška chladiče činí 133 mm"); "A × B × C mm" dimensions are ambiguous
+      const h = first(/\bvýšk\w*\s+chladiče[^.\d]{0,25}(\d{2,3})\s?mm/i, d)?.[0];
+      set('coolerHeightMm', h ? within(Number(h), 40, 200) : undefined);
+      break;
+    }
+    case 'aio': {
+      set('coolerSockets', socketsFrom(d));
       break;
     }
     case 'psu': {
@@ -120,6 +148,15 @@ export function alzaSpecs(cat: CategoryKey, path: string, title: string, rawDesc
       set('psuW', w ? Number(w) : undefined);
       const f = first(/\b(ATX|SFX-?L|SFX|TFX|Flex ATX)\s+Formát\b/i, d)?.[0];
       set('psuFormat', f ? f.toUpperCase().replace(/\s+/g, '-') : undefined);
+      // efficiency tier and modularity as the product text states them (exactly one tier / one class mentioned, otherwise unknown)
+      const tiers = uniq([...d.matchAll(/80\s?PLUS\s(Bronze|Silver|Gold|Platinum|Titanium)/gi)].map((m) => m[1]!.toLowerCase()));
+      if (tiers.length === 1) set('psuEfficiency', `80 PLUS ${tiers[0]![0]!.toUpperCase()}${tiers[0]!.slice(1)}`);
+      const mod = uniq([
+        ...(/\bPlně\s+modul/i.test(d) ? ['Plně (Full-modular)'] : []),
+        ...(/\b(?:Semi|Částečně)[- ]?modul/i.test(d) ? ['Částečně (Semi-modular)'] : []),
+        ...(/\bnemodul/i.test(d) ? ['Ne'] : []),
+      ]);
+      if (mod.length === 1) set('psuModular', mod[0]);
       break;
     }
     case 'ssd':
@@ -133,6 +170,14 @@ export function alzaSpecs(cat: CategoryKey, path: string, title: string, rawDesc
       }
       const fmt = first(/\b(2[.,]5"|3[.,]5"|M\.2(?:\s?2280|\s?2230|\s?2242)?|mSATA)\s+Formát\b/i, d)?.[0];
       if (fmt) set('storageFormat', /^m\.2/i.test(fmt) ? fmt.replace(/\s/g, ' ').replace(/^m\.2$/i, 'M.2').replace(/^M\.2\s?/i, 'M.2 ') : /msata/i.test(fmt) ? 'mSATA' : fmt.startsWith('2') ? '2.5"' : '3.5"');
+      if (cat === 'ssd') {
+        const num = (x: string | undefined) => (x ? within(Number(x.replace(/\s/g, '')), 100, 15000) : undefined);
+        const lab = num(first(/\b(\d[\d ]{2,5}?)\s?(?:\/\s?\d[\d ]{2,5}\s?)?MB\/s\s+Rychlost čtení(?!\w)/i, d)?.[0]);
+        const pro = num(first(/(?<!\w)čtení\s+(?:až\s+)?(\d[\d ]{2,5}?)\s?MB\/s/i, d)?.[0]);
+        // two statements that disagree = unknown
+        if (lab !== undefined && (pro === undefined || pro === lab)) set('readMbs', lab);
+        else if (lab === undefined && pro !== undefined) set('readMbs', pro);
+      }
       break;
     }
     case 'fan': {

@@ -29,3 +29,9 @@ Alza's feed has no parameter fields. `src/lib/catalog/alzaSpecs.ts` reads, liter
 Descriptions are never stored or shown. Missing values stay unknown (UNKNOWN in the checks). Not read: cooler height (the dimension order is not stated),
 anything the text only implies. Platform fact used for the memory type of a board/CPU: AM4 = DDR4 only, AM5 and LGA1851 = DDR5 only (AMD/Intel platform
 specifications); LGA1700 supports both, so it comes only from the text.
+
+
+## Gap filling from other shops (v1.10.0)
+A product's specs come from its specs shop (Smarty parameters). Where a parameter is missing, the literal statements in the Alza feed text (same EAN) may fill it (`src/lib/catalog/enrich.ts`, extractors in `alzaSpecs.ts`):
+GPU PCIe generation and power connector (label „Rozhraní sběrnice“, „Přídavné napájení“), PSU efficiency tier and modularity, case preinstalled fans, SSD sequential read, cooler height (only from a „výška chladiče“ sentence) and TDP, AIO sockets, CPU TDP / iGPU, board maximum memory.
+Rules: the primary source always wins; a key is filled only when every enriching row agrees; a difference from the primary value is counted in the build log (`[catalog] enrich: …`), never merged; values outside a physical range are dropped; nothing is estimated. Lengths of GPUs/PSUs are not read from prose (ambiguous) and wait for a sourced manufacturer table. Measure with `npx tsx scripts/validation/spec-coverage.ts [dir|https://slozpc.cz]`.
