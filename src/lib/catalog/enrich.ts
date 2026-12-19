@@ -8,6 +8,8 @@ export interface EnrichStats {
   conflicts: number;
   /** keys that disagreed with the primary source (primary kept) */
   kept: number;
+  /** per key: how often the enriching text differed from the primary value, with the first example pair */
+  diff?: Record<string, { n: number; ex: string }>;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -25,7 +27,12 @@ export function fillSpecs(specs: Specs, rows: Array<{ specs?: Specs }>, stats?: 
   }
   for (const [k, vals] of seen) {
     if (out[k] !== undefined) {
-      if (stats && vals.some((v) => !same(v, out[k]))) stats.kept++;
+      const other = vals.find((v) => !same(v, out[k]));
+      if (stats && other !== undefined) {
+        stats.kept++;
+        const d = ((stats.diff ??= {})[k] ??= { n: 0, ex: `${JSON.stringify(out[k])} vs ${JSON.stringify(other)}` });
+        d.n++;
+      }
       continue;
     }
     if (vals.every((v) => same(v, vals[0]))) {

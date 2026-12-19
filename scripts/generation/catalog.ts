@@ -206,6 +206,7 @@ function main() {
   }
   if (dupOfSpecs) log(`candidates: ${dupOfSpecs} skipped (same model already in the catalog under another EAN)`);
   if (enrichStats.filled || enrichStats.conflicts || enrichStats.kept) log(`enrich: ${enrichStats.filled} spec values filled from other shops, ${enrichStats.conflicts} left unknown (shops disagree), ${enrichStats.kept} differ from the primary source (primary kept)`);
+  for (const [k, d] of Object.entries(enrichStats.diff ?? {}).sort((a, b) => b[1].n - a[1].n)) log(`enrich diff ${k}: ${d.n}× e.g. ${d.ex}`);
 
   // Price history: one point per change of the day's lowest price (step series), bounded retention.
   if (updateHistory && source === 'feed') {
