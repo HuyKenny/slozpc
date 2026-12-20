@@ -50,7 +50,11 @@ const writeWhy = (w: Record<string, string>) => {
 };
 
 export default function Guide({ compact = false }: { compact?: boolean }) {
-  const store = useStore($store);
+  // The header can initialize the shared store before this island hydrates.
+  // Match server markup on the first render, then enable the form.
+  const [ready,setReady] = useState(false);
+  const localStore = useStore($store);
+  const store = ready ? localStore : null;
   const [rows, setRows] = useState<Map<string, { row: CatalogRow; cat: CategoryKey }> | null>(null);
   const [phase, setPhase] = useState<Phase>('start');
   const [stepIdx, setStepIdx] = useState(0);
@@ -102,6 +106,7 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
   // Init: build store, ?ucel= preset from the homepage, #krok-<slot> deep link, data.
   useEffect(() => {
     initStore();
+    setReady(true);
     setWhy(readWhy());
     const u = new URL(location.href);
     const p = u.searchParams.get('ucel');
@@ -278,7 +283,7 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
       {loadError && <p class="card mb-4 p-4 text-warn" role="alert">Ceny se nepodařilo načíst. <button class="link" onClick={()=>location.reload()}>Načíst znovu</button></p>}
       {phase !== 'start' && !rows && !loadError && <p role="status">Načítám sestavu…</p>}
       {phase === 'start' && (
-        <fieldset disabled={busy || pending} class="min-w-0">
+        <fieldset disabled={!ready || busy || pending} class="min-w-0">
         <StartScreen
           {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet, game, setGame, fps, setFps, upgrade, setUpgrade, compact }}
           busy={busy || pending || (!compact && !rows) || !store}

@@ -15,17 +15,18 @@ import { loadCategory, rowOffers, toPart } from '../data';
 export type Rows = Map<string, { row: CatalogRow; cat: CategoryKey }>;
 
 export function useRows(cats: CategoryKey[]): Rows | null {
-  const [rows, setRows] = useState<Rows | null>(null);
+  const key = cats.join(',');
+  const [loadedRows, setRows] = useState<{key:string; rows:Rows} | null>(null);
   useEffect(() => {
     let active = true;
     Promise.all(cats.map(async (c) => [c, await loadCategory(c)] as const)).then((loaded) => {
       const map: Rows = new Map();
       for (const [cat, list] of loaded) for (const r of list) map.set(r.id, { row: r, cat });
-      if (active) setRows(map);
+      if (active) setRows({key, rows:map});
     });
     return () => {active = false;};
-  }, [cats.join(',')]);
-  return rows;
+  }, [key]);
+  return loadedRows?.key === key ? loadedRows.rows : null;
 }
 
 export function deriveBuild(items: ShareItem[], rows: Rows | null) {

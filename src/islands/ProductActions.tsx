@@ -1,11 +1,10 @@
 // "Přidat do sestavy" + "Porovnat" on a product page.
 import { useEffect, useState } from 'preact/hooks';
 import { CAT, SLOT, type CategoryKey } from '@/lib/catalog/categories';
-import { addToCurrent, currentBuild } from './buildStore';
+import { $store, initStore, addToCurrent, currentBuild } from './buildStore';
 import { addCompare, MAX_COMPARE } from './compareStore';
 import { candidateStatus } from '@/lib/compatibility';
 import { useStore } from '@nanostores/preact';
-import { $store, initStore } from './buildStore';
 import { deriveBuild, useRows } from './build/useBuild';
 import { toPart } from './data';
 import { I, StatusChip } from './ui';
@@ -13,8 +12,13 @@ import { I, StatusChip } from './ui';
 export default function ProductActions({ id, cat }: { id: string; cat: CategoryKey }) {
   const [msg, setMsg] = useState('');
   const slot = CAT[cat].slot;
-  const store = useStore($store);
-  useEffect(() => void initStore(), []);
+  const localStore = useStore($store);
+  const [ready, setReady] = useState(false);
+  const store = ready ? localStore : null;
+  useEffect(() => {
+    initStore();
+    setReady(true);
+  }, []);
   const current = store?.builds[store.current];
   const items = current?.items ?? [];
   const previous = items.find((it) => it.slot === slot && (it.id === id || !SLOT[slot].multi));
