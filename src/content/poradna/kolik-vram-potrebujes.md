@@ -2,7 +2,7 @@
 title: "Kolik VRAM potřebuješ: 8, 12, nebo 16 GB u grafiky"
 description: "Kolik grafické paměti (VRAM) potřebuje grafická karta na hry v 1080p, 1440p a 4K. Co jsme zjistili z naměřených FPS a proč 8 GB může být u nových her málo."
 published: "2026-11-30"
-updated: "2026-11-30"
+updated: "2026-12-20"
 image:
   src: /images/poradna/kolik-vram-potrebujes-1200.webp
   alt: "Paměťové čipy DRAM na zelené desce s plošnými spoji"
@@ -32,6 +32,8 @@ Grafická paměť ([VRAM](/slovnik/vram/)) je rychlé úložiště přímo na gr
 - **Upscaling.** Hra se vykresluje v nižším rozlišení, což zátěž snižuje. Víc o funkcích v článku [DLSS, FSR a generování snímků](/poradna/dlss-fsr-a-generovani-snimku/).
 
 Co paměť zvyšuje málo: samotná šířka sběrnice nebo rychlost chodu karty. Víc paměti také **nezrychlí** kartu, která má dostatek VRAM. Přínos nastane jen tam, kde by jinak došlo místo. Jak to vypadá v praxi u karet s 16 a 12 GB, ukazuje [RTX 5060 Ti vs. RTX 5070](/komponenty/graficke-karty/srovnani/rtx-5060-ti-vs-rtx-5070/).
+
+Pokud na kartě také tvoříš 3D grafiku, změř využití paměti v nejnáročnějším záběru svého projektu. Jak nastavit výpočet přes GPU a vyhodnotit testovací scénu, ukazuje [výběr počítače pro Blender](/poradna/pc-na-blender/).
 
 ## Co jsme viděli v testech
 

@@ -2,7 +2,7 @@
 title: "Jak vybrat herní počítač: 7 věcí, na kterých záleží"
 description: "Jak vybrat herní počítač, aby hry běžely plynule: grafika podle monitoru, procesor, RAM, disk, zdroj a chlazení. Co hlídat u hotového i složeného herního PC."
 published: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 image:
   src: /images/poradna/jak-vybrat-herni-pocitac-1200.webp
   alt: "Herní stůl s počítačem, monitorem a podsvícením"
@@ -25,6 +25,8 @@ Herní počítač má jediný úkol: aby hra běžela plynule v rozlišení tvé
 ## 1. Začni monitorem
 
 Rozlišení a obnovovací frekvence monitoru určují, kolik výkonu potřebuješ. **Full HD (1080p)** zvládne střední třída grafik, **QHD (1440p)** chce výkonnější čip a 12–16 GB grafické paměti, **4K** to nejsilnější, co rozpočet dovolí. Ve vyšším rozlišení pomůže upscaling, viz [DLSS, FSR a generování snímků](/poradna/dlss-fsr-a-generovani-snimku/).
+
+Rozhoduje i konkrétní hra. Ve [Fortnite](/poradna/pc-na-fortnite/) si vyzkoušej režim Výkon, v [CS2](/poradna/pc-na-cs2/) sleduj stabilitu snímků při souboji. Pro [Minecraft s mody](/poradna/pc-na-minecraft/) ověř požadavky svého modpacku a u [World of Warcraft](/poradna/pc-na-world-of-warcraft/) porovnej hraní v krajině a v raidu.
 
 ## 2. Grafika je nejdůležitější
 

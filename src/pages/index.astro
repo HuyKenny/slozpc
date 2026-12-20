@@ -33,7 +33,12 @@ const drops = all
   .filter((x): x is NonNullable<typeof x> => !!x && x.pct >= 3)
   .sort((a, b) => b.pct - a.pct)
   .slice(0, 6);
-const articles = (await getCollection('poradna')).sort((a, b) => b.data.updated.localeCompare(a.data.updated)).slice(0, 3);
+// Use a stable editorial order when several guides are published together.
+const featured = ['jak-vybrat-monitor', 'pc-na-fortnite', 'klonovani-disku-na-ssd'];
+const priority = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
+const articles = (await getCollection('poradna'))
+  .sort((a, b) => b.data.updated.localeCompare(a.data.updated) || priority(a.id) - priority(b.id) || a.id.localeCompare(b.id))
+  .slice(0, 3);
 const presetImg = (slug: string) => (slug.startsWith('herni') || slug.includes('mini-itx') || slug.includes('tiche') ? 'gaming' : slug.includes('kancel') ? 'office' : slug.includes('student') ? 'study' : slug.includes('strih') ? 'video' : slug.includes('program') ? 'dev' : '3d');
 const minPrice = (k: (typeof cats)[number]['c']['key']) => Math.min(...byCat(k).map((p) => p.offers[0]?.price ?? Infinity));
 const priced = all.filter((p) => p.offers.length);
