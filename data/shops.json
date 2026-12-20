@@ -28,6 +28,7 @@
       "network": "ehub",
       "networkId": "f4a2088a",
       "feedKey": "eh_bscom",
+      "textSpecs": true,
       "feedFormat": "google",
       "role": "offers",
       "marketplace": false,

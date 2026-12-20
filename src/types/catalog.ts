@@ -140,6 +140,8 @@ export interface Merchant {
   catalog?: boolean;
   /** Shop big enough to publish a catalog product on its own (no second shop needed), e.g. Alza. Defining parameters are still required. */
   solo?: boolean;
+  /** the feed description is a one-line technical sentence we read literally to fill spec gaps (src/lib/catalog/textSpecs.ts) */
+  textSpecs?: boolean;
   /** Public affiliate banner id (Alza: appears in every link next to idp). */
   bannerId?: string;
   /** Public network id (CJ advertiser id / eHub a_bid / AffiliatePort offer id) — appears in every public affiliate link, not a secret. */

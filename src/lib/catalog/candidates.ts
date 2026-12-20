@@ -111,7 +111,13 @@ const REQUIRED: Partial<Record<CategoryKey, Array<keyof Specs>>> = {
 export function mergeSpecs(cat: CategoryKey, rows: Array<{ title: string; specs?: Specs }>): Specs {
   const out: Record<string, unknown> = {};
   // values read from the shop's own parameters/description (alzaSpecs) come with the row; name-derived ones fill the gaps
-  for (const r of rows) for (const [k, v] of Object.entries({ ...candidateSpecs(cat, r.title), ...r.specs })) if (out[k] === undefined) out[k] = v;
+  const defining = new Set<string>([...NUM_KEYS, ...STR_KEYS]);
+  const seen: Record<string, unknown[]> = {};
+  for (const r of rows) for (const [k, v] of Object.entries({ ...candidateSpecs(cat, r.title), ...r.specs })) (seen[k] ??= []).push(v);
+  for (const [k, vals] of Object.entries(seen)) {
+    // defining parameters were checked for agreement in rejectGroup (first wins); any other value is kept only when every shop that states it agrees
+    if (defining.has(k) || vals.every((v) => JSON.stringify(v) === JSON.stringify(vals[0]))) out[k] = vals[0];
+  }
   return out as Specs;
 }
 
