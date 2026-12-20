@@ -21,6 +21,10 @@ const content = html.replace(
     return available ? anchor : label;
   },
 );
+// Keep wide Markdown tables readable without scrolling the whole page on small screens.
+const responsive = content.replace(/<table>[\s\S]*?<\/table>/g, (table) =>
+  `<div class="overflow-x-auto" role="region" aria-label="Tabulka v článku" tabindex="0">${table}</div>`,
+);
 ---
 
-<Fragment set:html={content} />
+<Fragment set:html={responsive} />

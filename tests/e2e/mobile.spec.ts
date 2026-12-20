@@ -38,3 +38,14 @@ test('mobile result and shopping groups fit a 320px screen',async({page})=>{
   await expect(page.getByRole('button',{name:'Hlídat zlevnění'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('wide guide tables scroll independently of the page', async ({ page }) => {
+  await page.goto('/poradna/je-ryzen-5-5600-stale-dobra-volba/');
+  const region = page.getByRole('region', { name: 'Tabulka v článku' });
+  await expect(region.getByRole('table')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await region.focus();
+  await region.press('ArrowRight');
+  await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+});
