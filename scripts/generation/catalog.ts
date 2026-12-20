@@ -294,3 +294,15 @@ function main() {
 }
 
 main();
+// One immutable snapshot for all static pages and sitemaps. Never use a previous snapshot on failure.
+let community: unknown[]=[];
+if(!fixtures && process.env.SP_ENV==='production'){
+  try {
+    const response=await fetch('https://slozpc.cz/api/komunita/vyber/',{signal:AbortSignal.timeout(6000),redirect:'error'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('Invalid community response');
+    community=rows.slice(0,24);
+  }catch(e){console.warn('[community] Skipping optional public picks:',String(e));}
+}
+writeFileSync(OUT_GEN+'/community.json',JSON.stringify(community));

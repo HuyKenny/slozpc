@@ -1,0 +1,116 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { fpsGoals, fpsHref, gamePages } from '@/lib/games/guides';
+import { byGoal, guideLink, tables } from '@/lib/games/selections';
+import { formatCzk } from '@/lib/pricing';
+import { czDate } from '@/lib/site';
+import { catalog } from '@/lib/data';
+const goal = Number(Astro.props.goal);
+const name = goal ? goal + ' FPS' : 'hraní ve 4K';
+const rows = byGoal(goal || 60).filter((row) => goal || row.res === '4k');
+const path = goal ? fpsHref(goal) : '/herni-pc/4k/';
+const groups = tables(gamePages[0]!.slug).filter((t) => goal || t.res === '4k');
+const notes: Record<number, string> = {
+  0: 'Pro UHD porovnej výsledky ve 3840 × 2160. Zde vybíráme karty s alespoň 60 FPS při nastavení uvedeném pod tabulkou. U monitoru si před nákupem ověř podporované rozlišení i frekvenci konkrétního vstupu.',
+  60: 'Pro monitor s frekvencí 60 Hz začni výběrem rozlišení. Pokud hraješ více her, zkontroluj kartu také v nejnáročnější z nich. Výsledek těsně nad 60 FPS nechává malou rezervu pro náročnější scény.',
+  90: 'Na přechodu mezi 60 a 120 FPS se vyplatí podívat na obě sousední tabulky. Pokud stejná karta stačí i na 120 FPS, za vyšší cíl u dané hry nemusíš připlácet.',
+  120: 'U 120Hz monitoru nebo televize zkontroluj, zda daný vstup podporuje 120 Hz i ve vybraném rozlišení. U grafiky porovnej také rozdíl v ceně proti cíli 90 FPS.',
+  144: 'Pro 144Hz monitor si vyber, jestli hraješ ve Full HD nebo QHD. Vysoká snímková frekvence může klást větší nároky na procesor. Samotný výsledek grafiky proto není zárukou plynulosti.',
+  165: 'Pokud vybíráš PC k 165Hz monitoru, srovnej i výsledek pro 144 FPS. U her, které v tabulce chybí, se podívej na podrobné měření a nastavení detailů.',
+};
+---
+
+<Base
+  title={'Herní PC pro ' + name + ' | Grafiky a ceny podle her'}
+  description={'Které grafiky zvládají ' +
+    name +
+    '? Porovnej výsledky v konkrétních hrách, aktuální ceny a vyber sestavu podle rozlišení monitoru a rozpočtu.'}
+>
+  <article class="wrap pt-5">
+    <Breadcrumbs
+      items={[
+        { name: 'Herní PC', href: '/herni-pc/' },
+        { name, href: path },
+      ]}
+    />
+    <header class="panel mt-3 p-5 sm:p-7">
+      <h1 class="text-[29px] sm:text-[36px]">{goal ? 'Herní PC na ' + name : 'Herní PC pro 4K'}</h1>
+      <p class="mt-2 max-w-[80ch]">{notes[goal]}</p>
+      <nav class="mt-4 flex flex-wrap gap-2">
+        {
+          fpsGoals
+            .filter((g) => g !== goal)
+            .map((g) => (
+              <a class="chip" href={fpsHref(g)}>
+                {g} FPS
+              </a>
+            ))
+        }{
+          goal > 0 && (
+            <a class="chip" href="/herni-pc/4k/">
+              4K
+            </a>
+          )
+        }
+      </nav>
+      <a class="link mt-3 inline-block text-sm" href="/poradna/monitor-144-hz-kolik-fps/">Jak sladit FPS a frekvenci monitoru</a>
+    </header>
+    <p class="mt-6 max-w-[85ch]">
+      Pro každou hru vybíráme nejlevnější dostupnou grafiku, která dosáhla cíle v daném testu. Pokud žádná nemá cenu, ukážeme měření
+      nejblíže nad cílem. Hry bez vyhovujícího měření vynecháváme. Ceny k {czDate(catalog().lastImport)}.
+    </p>
+    {
+      groups.map((t) => {
+        const list = rows.filter((r) => r.res === t.res);
+        return (
+          list.length > 0 && (
+            <section class="mt-7">
+              <h2 class="text-2xl">
+                {t.label} při alespoň {goal || 60} FPS
+              </h2>
+              <>
+                <ul class="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {list.map((r) => (
+                    <li class="card grid gap-2 p-4">
+                      <h3 class="text-lg">
+                        <a class="link" href={r.game.href + '#' + t.res}>
+                          {r.game.name}
+                        </a>
+                      </h3>
+                      <p>
+                        {r.card.href ? (
+                          <a class="link" href={r.card.href}>
+                            {r.card.gpu.label}
+                          </a>
+                        ) : (
+                          r.card.gpu.label
+                        )}
+                      </p>
+                      <p class="num font-bold">
+                        {r.card.value.toLocaleString('cs-CZ')} FPS ·{' '}
+                        {r.card.price ? 'grafika od ' + formatCzk(r.card.price) : 'bez aktuální ceny'}
+                      </p>
+                      <a class="btn btn-sm mt-1 self-end" href={guideLink(r.game.slug, t.res, goal || 60)}>
+                        Nastavit konfigurátor
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p class="mt-3 text-sm text-muted">
+                  <a class="link" href={t.test.url}>
+                    {t.test.source}, {t.test.date}
+                  </a>{' '}
+                  · {t.test.cpu}. {t.test.settings}
+                </p>
+              </>
+            </section>
+          )
+        );
+      })
+    }
+    <p class="mt-7">
+      <a class="link" href="/metodika-fps/">Jak pracujeme s měřeními FPS</a> · <a class="link" href="/herni-pc/">Všechny herní sestavy</a>
+    </p>
+  </article>
+</Base>

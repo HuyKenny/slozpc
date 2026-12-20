@@ -1,14 +1,50 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { cpuPairs } from '@/lib/catalog/compare';
+import { PAIRS, pairSlug } from '@/lib/games/pairs';
 import CompareView from '@/islands/CompareView';
 ---
 
-<Base title="Porovnání komponent" description="Porovnej až čtyři komponenty stejné kategorie: ceny, dostupnost a technické parametry vedle sebe se zvýrazněnými rozdíly.">
+<Base
+  title="Porovnání PC komponent | Grafické karty a procesory"
+  description="Porovnej až čtyři komponenty stejné kategorie: ceny, dostupnost a technické parametry vedle sebe se zvýrazněnými rozdíly."
+>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Porovnání', href: '/porovnani/' }]} />
     <h1 class="mt-4 text-[28px] font-semibold">Porovnání komponent</h1>
     <p class="mt-1 mb-6 text-ink-2">Až čtyři produkty stejné kategorie vedle sebe. Výběr se ukládá jen ve tvém prohlížeči.</p>
-    <div class="min-h-[60svh]"><CompareView client:load /></div>
+    <div class="mb-6"><CompareView client:load /></div>
+    <section class="panel p-5">
+      <h2 class="text-xl">Grafické karty podle výkonu ve hrách</h2>
+      <p class="my-3">V každé dvojici najdeš naměřené FPS ze společného testu. Pro porovnání cen ověř i velikost paměti dané varianty.</p>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {
+          PAIRS.map((p) => (
+            <li>
+              <a class="link" href={'/komponenty/graficke-karty/srovnani/' + pairSlug(p) + '/'}>
+                {p.a.chip} vs {p.b.chip}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    {
+      cpuPairs().length > 0 && (
+        <section class="panel mt-5 p-5">
+          <h2 class="text-xl">Procesory podle parametrů a ceny</h2>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {cpuPairs().map((p) => (
+              <li>
+                <a class="link" href={p.href}>
+                  {p.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </Base>

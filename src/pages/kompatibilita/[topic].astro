@@ -1,0 +1,85 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { topics, examples } from '@/lib/compatibility/topics';
+import { CAT } from '@/lib/catalog/categories';
+import { catalog, productUrl } from '@/lib/data';
+import { czDate, clip } from '@/lib/site';
+import { formatCzk } from '@/lib/pricing';
+export function getStaticPaths() {
+  return topics.map((t) => ({ params: { topic: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: (typeof topics)[number] };
+const pairs = examples(t);
+---
+
+<Base
+  title={t.title}
+  description={clip(t.question + ' ' + t.steps[0] + ' Projdi tři praktické kontroly a vyzkoušej si vlastní kombinaci v konfigurátoru.')}
+>
+  <article class="wrap pt-5">
+    <Breadcrumbs
+      items={[
+        { name: 'Kompatibilita', href: '/kompatibilita/' },
+        { name: t.title, href: t.href },
+      ]}
+    />
+    <header class="panel my-5 p-5 sm:p-7">
+      <h1 class="text-3xl">{t.title}</h1>
+      <h2 class="my-3 text-xl">{t.question}</h2><ol class="grid max-w-[80ch] list-decimal gap-3 pl-5">
+        {t.steps.map((step) => <li>{step}</li>)}
+      </ol>
+      <nav class="mt-5 flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="/konfigurator/volny/">Ověřit vlastní díly</a>{
+          [t.a, t.b].map((k) => (
+            <a href={'/komponenty/' + CAT[k].slug + '/'} class="btn">
+              {CAT[k].name}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    {
+      pairs.length > 0 && (
+        <section>
+          <h2 class="text-2xl">Příklady z katalogu</h2>
+          <p class="my-3 max-w-[86ch]">
+            U dvojic níže prošly dostupné kontroly bez výhrad. Výběr nezahrnuje ostatní díly ani ruční kontroly výše. Cena obou dílů bez
+            dopravy k {czDate(catalog().lastImport)}.
+          </p>
+          <ul class="grid gap-3 md:grid-cols-2">
+            {pairs.map(({ a, b, key, checks }) => (
+              <li class="card grid gap-2 p-4">
+                {[a, b].map((p) => (
+                  <a class="link break-words" href={productUrl(p)}>
+                    {p.name}
+                  </a>
+                ))}
+                <p>
+                  Počet kontrol {checks} · <strong>{formatCzk(a.offers[0]!.price + b.offers[0]!.price)}</strong>
+                </p>
+                <a class="btn btn-sm justify-self-start" href={'/konfigurator/?b=' + key}>
+                  Doplnit sestavu
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <div class="my-6 flex flex-wrap gap-3">
+      <a class="link" href={t.guide}>Podrobný průvodce výběrem</a><a class="link" href="/metodika-kompatibility/">Metodika kontrol</a>
+    </div>
+    <nav class="flex flex-wrap gap-2">
+      {
+        topics
+          .filter((k) => k !== t && k.slug !== t.slug && [k.a, k.b].some((c) => c === t.a || c === t.b))
+          .map((k) => (
+            <a class="chip" href={k.href}>
+              {k.title}
+            </a>
+          ))
+      }
+    </nav>
+  </article>
+</Base>

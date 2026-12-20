@@ -1,6 +1,7 @@
 ---
 // /herni-pc/ — hub for "herní pc" (4 300 searches/month, KD 1 in Ahrefs 29. 11. 2026): today's gaming builds by budget, each
 // with measured FPS of its graphics card (one published review, never estimated), plus build-vs-buy and links to guides.
+import GameLinks from '@/components/builds/GameLinks.astro';
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import BuildCollage from '@/components/builds/BuildCollage.astro';
@@ -69,6 +70,7 @@ const jsonld = [
       </div>
     </div>
 
+    <GameLinks all />
     <ul class="reveal-grid mt-4 grid gap-4 md:grid-cols-2">
       {
         rows.map((r) => (

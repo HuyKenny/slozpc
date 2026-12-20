@@ -1,4 +1,5 @@
 ---
+import ArticleContent from '@/components/products/ArticleContent.astro';
 import { asset } from '@/lib/asset';
 import Page from '@/layouts/Page.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -12,6 +13,11 @@ export async function getStaticPaths() {
 }
 const { a, all } = Astro.props as { a: CollectionEntry<'poradna'>; all: CollectionEntry<'poradna'>[] };
 const { Content, headings } = await render(a);
+const nextLinks = /grafick|vram|rtx|dlss|bottleneck|herni|fps/.test(a.id)
+  ? [['/porovnani/','Srovnání výkonu grafik'],['/herni-pc/144-fps/','Herní PC na 144 FPS'],['/kompatibilita/grafika-a-zdroj/','Výběr zdroje ke grafice']]
+  : /ssd|hdd/.test(a.id)?[['/kompatibilita/ssd-a-deska/','Jaký disk pasuje do desky']]
+  : /procesor|amd|ryzen|desku|ram|ddr|chladic|chlazeni/.test(a.id)?[['/kompatibilita/procesor-a-deska/','Kontrola procesoru a desky'],['/kompatibilita/ram-a-deska/','Výběr pamětí pro desku'],['/porovnani/','Porovnání procesorů']]
+  : [['/sestavy/','Dnešní ceny sestav'],['/kompatibilita/','Ověření dílů před nákupem'],['/herni-pc/','PC podle hry a rozpočtu']];
 const toc = headings.filter((h) => h.depth === 2);
 const related = all.filter((x) => a.data.related.includes(x.id));
 const more = [...related, ...all.filter((x) => x.id !== a.id && !a.data.related.includes(x.id)).sort((x, y) => y.data.updated.localeCompare(x.data.updated))].slice(0, 3);
@@ -45,7 +51,7 @@ const jsonld = [
   </figure>
   <p class="!text-[18px] !leading-relaxed text-ink">{a.data.description}</p>
   {a.data.live === 'prices' && <LivePrices />}
-  <Content />
+  <ArticleContent><Content /></ArticleContent>
   <h2>Zdroje</h2>
   <ul>
     {
@@ -93,6 +99,10 @@ const jsonld = [
         </nav>
       )
     }
+    <nav class="panel grid gap-2 p-5 text-sm" aria-label="Praktický výběr">
+      <p class="eyebrow">Vyzkoušej v praxi</p>
+      {nextLinks.map(([href,label])=><a class="link" href={href}>{label}</a>)}
+    </nav>
     <div class="card bg-accent-soft p-5">
       <img src={asset('/images/purposes/gaming.webp')} alt="" width="64" height="64" class="h-14 w-14" loading="lazy" />
       <p class="font-display mt-2 text-[19px] font-extrabold leading-tight">Teorii máš. Teď to poskládej.</p>

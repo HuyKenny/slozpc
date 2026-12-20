@@ -9,7 +9,10 @@ import Icon from '@/components/ui/Icon.astro';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
 import { notWorse, sameKind, specDiff } from '@/lib/recommendation/alternatives';
 import ProductActions from '@/islands/ProductActions';
-import CategoryBrowser from '@/islands/CategoryBrowser';
+import Connections from '@/components/products/Connections.astro';
+import { productDescription } from '@/lib/catalog/productSeo';
+import Listing from '@/components/products/Listing.astro';
+import {pageItems} from '@/lib/catalog/pagination';
 import ChipHub from '@/components/products/ChipHub.astro';
 import CpuHub from '@/components/products/CpuHub.astro';
 import { cpuHub, type CpuHub as CpuHubData } from '@/lib/catalog/cpuHub';
@@ -20,7 +23,7 @@ import { NA, specRows } from '@/lib/catalog/specLabels';
 import { describe } from '@/lib/catalog/describe';
 import { imgAt } from '@/lib/catalog/images';
 import { alternatives, compatibleWith } from '@/lib/catalog/related';
-import { allFacets, facetsByCat, catalog, facetsOf, historyOf, productUrl, products, shopCount } from '@/lib/data';
+import { allFacets, facetsByCat, catalog, facetsOf, historyOf, productUrl, products, seoTitle, shopCount } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { MERCHANT, merchantName } from '@/lib/merchants';
 import { AFFILIATE_NOTE, SITE, clip, czDate } from '@/lib/site';
@@ -55,7 +58,7 @@ let boardHref = '';
 let ramHref = '';
 if (props.kind === 'product') {
   const p = (product = props.product);
-  const low = p.offers[0]?.price;
+
   rows = specRows(p.cat, p.specs);
   about = describe(p, { all: products() });
   hist = historyOf(p.id);
@@ -70,8 +73,7 @@ if (props.kind === 'product') {
     .filter((x) => x.diffs.length > 0 && Math.abs(x.delta) >= Math.max(10000, low0 * 0.03) && Math.abs(x.delta) <= low0 * 0.6);
   altDown = near.filter((x) => x.delta < 0).sort((a, b) => b.delta - a.delta)[0] ?? null;
   altUp = near.filter((x) => x.delta > 0 && x.up).sort((a, b) => a.delta - b.delta)[0] ?? null;
-  const base = `${p.name}${low ? `: cena od ${formatCzk(low)}` : ''}`;
-  title = base.length <= 46 ? `${base}, parametry` : base;
+  title = seoTitle(p);
   if (p.cat === 'cpu') {
     const builds = presetResults()
       .filter((x) => x.result.ok)
@@ -84,20 +86,8 @@ if (props.kind === 'product') {
     const mem = p.specs.memoryTypes?.at(-1);
     const memF = mem ? fac.find((f) => f.cat === 'ram' && f.key === 'memoryType' && f.value === mem && f.index) : undefined;
     ramHref = memF ? `/komponenty/operacni-pameti/${memF.slug}/` : '/komponenty/operacni-pameti/';
-    // "ryzen 7 9800x3d" is searched without the brand: keep it in the title, add what the page answers
-    const t = `${p.name}${low ? `: cena od ${formatCzk(low)}` : ''}, parametry a deska`;
-    if (t.length <= 70) title = t;
   }
-  const lead = about[0]?.split(/(?<=\.)\s/)[0];
-  description = lead
-    ? clip(`${lead} ${low ? `Od ${formatCzk(low)}, ${shopCount(p) > 1 ? `ceny v ${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`)
-    : clip(
-    `${p.name}: ${rows
-      .filter(([, v]) => v !== NA)
-      .slice(0, 4)
-      .map(([l, v]) => `${l.toLowerCase()} ${v}`)
-      .join(', ')}. ${low ? `Nejnižší cena ${formatCzk(low)} v ${shopCount(p) > 1 ? `${shopCount(p)} obchodech` : merchantName(p.offers[0]!.shop)}.` : ''} Kontrola kompatibility a historie cen.`,
-  );
+  description = productDescription(p);
   const mpn = p.params.find(([k]) => /^(kód výrobce|part number|mpn|označení výrobce)$/i.test(k))?.[1];
   const offers = p.offers.map((o) => ({
     '@type': 'Offer',
@@ -120,7 +110,7 @@ if (props.kind === 'product') {
       ...(about.length ? { description: about.join(' ') } : {}),
       ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
       ...(p.img ? { image: [p.img] } : {}),
-      ...(p.eans[0] ? { gtin13: p.eans[0] } : {}),
+      ...(p.eans[0] && /^(?:\d{8}|\d{12,14})$/.test(p.eans[0]) ? { ['gtin' + p.eans[0].length]: p.eans[0] } : {}),
       category: CAT[p.cat].one,
       ...(offers.length === 1
         ? { offers: offers[0] }
@@ -149,7 +139,7 @@ if (facet) {
       '@type': 'ItemList',
       name: facet.h1,
       numberOfItems: facet.products.length,
-      itemListElement: facet.products.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(productUrl(p), SITE.url).href, name: p.name })),
+      itemListElement: pageItems(facet.products).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(productUrl(p), SITE.url).href, name: p.name })),
     },
   ];
 }
@@ -226,7 +216,8 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
             <a href="#parametry" class="link mt-3 inline-block text-[13.5px]">
               Všechny parametry
             </a>
-            {ownFacets.length > 0 && (
+            <Connections cat={product.cat} product={product} />
+        {ownFacets.length > 0 && (
               <ul class="mt-3 flex flex-wrap gap-1.5">
                 {ownFacets.slice(0, 6).map((f) => (
                   <li>
@@ -513,10 +504,10 @@ const ownFacets = product ? allFacets().filter((f) => f.cat === product!.cat && 
           {facet.lead} {facet.products.length} produktů s aktuální nabídkou. <a class="link" href={`/komponenty/${cat.slug}/`}>Všechny {cat.name.toLowerCase()}</a>
         </p>
         <div class="mt-6">
-          <CategoryBrowser client:idle cat={facet.cat} preset={facet.preset ?? { [facet.key]: facet.value }} />
-          <ProductList id="ssr-list" rows items={facet.products.slice(0, 30)} />
+          <Listing cat={facet.cat} base={`/komponenty/${cat.slug}/${facet.slug}/`} preset={facet.preset ?? { [facet.key]: facet.value }} count={facet.products.length} items={pageItems(facet.products)} />
         </div>
         {facet.key === 'gpuChip' && <ChipHub chip={facet.value} products={facet.products} date={catalog().lastImport ?? null} others={chipOthers} />}
+        <Connections cat={facet.cat} chip={facet.key === 'gpuChip' ? facet.value : undefined} />
         {siblingFacets.length > 0 && (
           <nav class="mt-10" aria-label="Další výběry">
             <h2 class="text-[16px] font-semibold">Další výběry: {cat.name.toLowerCase()}</h2>

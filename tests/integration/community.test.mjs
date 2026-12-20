@@ -41,7 +41,7 @@ function service() {
     const body = JSON.stringify(data);
     return worker.fetch(
       new Request(
-        root + (action ? action + '/' : ''),
+        (action.startsWith('/') ? origin : root) + (action ? action + '/' : ''),
         body
           ? {
               method: 'POST',
@@ -83,4 +83,25 @@ test('community deduplication, editable votes, author-only removal and cascading
   expect((await call('remove', { id, token })).status).toBe(404);
   expect((await call('remove', { id, token: author })).status).toBe(200);
   expect(await (await call()).json()).toEqual([]);
+});
+
+test('community search requires explicit permission, three voters, 4/5 and a live post', async () => {
+  const call = service();
+  const token = crypto.randomUUID();
+  const { id } = await (await call('publish', { parts, token })).json();
+  const path = '/komunita/sestavy/' + id;
+  const voters = Array.from({ length: 3 }, () => crypto.randomUUID());
+  for (const key of voters) await call('vote', { id, token: key, stars: 4 });
+  expect(await (await call('vyber')).json()).toEqual([]);
+  expect((await call('publish', { parts, token: voters[0], indexable: 1 })).status).toBe(409);
+  expect((await call(path)).status).toBe(410);
+  await call('publish', { parts, token, indexable: 1 });
+  expect(await (await call('vyber')).json()).toMatchObject([{ id, rating: 4, count: 3 }]);
+  expect((await call(path)).status).toBe(200);
+  await call('vote', { id, token: voters[0], stars: 3 });
+  expect((await call(path)).status).toBe(410);
+  await call('vote', { id, token: voters[0], stars: 5 });
+  await call('remove', { id, token });
+  expect((await call(path)).status).toBe(410);
+  expect(await (await call('vyber')).json()).toEqual([]);
 });

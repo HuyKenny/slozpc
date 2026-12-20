@@ -35,7 +35,7 @@ function cpu(p: Product, s: Specs, c: DescribeCtx): string[] {
     s.coolerIncluded === true ? sentence('Chladič je součástí balení') : s.coolerIncluded === false ? sentence('Chladič v balení není, je potřeba ho dokoupit') : '',
   ];
   const mb = count(c.all, (x) => x.cat === 'motherboard' && !!s.socket && x.specs.socket === s.socket);
-  if (mb) out.push(sentence(`Pasuje do základních desek s paticí ${s.socket}: porovnáváme ceny ${pl(mb, 'takové desky', 'takových desek', 'takových desek')}`));
+  if (mb) out.push(sentence(`V katalogu najdeš ${pl(mb, 'desku', 'desky', 'desek')} s paticí ${s.socket}. Před nákupem ověř přesný model procesoru a požadovanou verzi BIOSu v seznamu podporovaných CPU výrobce desky`));
   return out;
 }
 

@@ -26,7 +26,7 @@ import { PriceWatch } from '../build/PriceWatch';
 import { GameFields, type Goal } from './GameFields';
 import { proposeBuild } from './propose';
 import { defaultResolution, defaultsFor, PRESETS } from '@/lib/recommendation/presets';
-import { measurement } from '@/lib/recommendation/targets';
+import { targets, measuredGames, measurement } from '@/lib/recommendation/targets';
 import { BuildExtras } from '../build/BuildExtras';
 
 type Phase = 'start' | 'step' | 'summary';
@@ -113,6 +113,15 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
     if (p && Object.hasOwn(PURPOSES,p)) choosePurpose(p as Purpose);
     const b = Number(u.searchParams.get('rozpocet'));
     if (b >= 10000 && b <= 200000) setBudget(Math.round(b / 1000) * 1000);
+    if (!compact && (p === 'gaming' || p === 'streaming')) {
+      const mode = u.searchParams.get('rozliseni');
+      const slug = u.searchParams.get('hra');
+      const limit = Number(u.searchParams.get('fps'));
+      const resolution = mode === '4k' || mode === 'fhd' || mode === 'qhd' ? mode : defaultResolution(b || 30000);
+      setCustomRes(resolution);
+      if (slug && measuredGames(resolution).some(g=>g.slug===slug)) setGame(slug);
+      if (targets.includes(limit)) setFps(limit);
+    }
     // A shared build (?b=) opens as a new build directly in the summary.
     const shared = compact ? [] : decodeBuild(u.searchParams.get('b'));
     const preset = PRESETS.find(x => x.slug === u.searchParams.get('preset'));

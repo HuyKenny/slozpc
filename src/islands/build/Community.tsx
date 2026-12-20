@@ -44,15 +44,17 @@ export function Publish({ items }: { items: ShareItem[] }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(false);
+  const [indexable, setIndexable] = useState(false);
   const parts = encodeBuild(items);
   useEffect(() => {
     setMsg('');
     setPublished(false);
+    setIndexable(false);
   }, [parts]);
   async function publish() {
     setBusy(true);
     try {
-      const { id } = await send('publish', { parts });
+      const { id } = await send('publish', { parts, ...(indexable ? { indexable: 1 } : {}) });
       localStorage.setItem(ownerKey + id, '1');
       setPublished(true);
       setMsg('Sestava je teď veřejná. Odebrat ji můžeš v přehledu komunity.');
@@ -70,6 +72,15 @@ export function Publish({ items }: { items: ShareItem[] }) {
         prohlížeče zrušit.
       </p>
       {!published && (
+        <label class="flex items-start gap-2 text-sm">
+          <input type="checkbox" class="mt-1" checked={indexable} disabled={busy} onChange={(e) => setIndexable(e.currentTarget.checked)} />
+          <span>
+            Povoluji samostatnou stránku sestavy ve vyhledávačích. Vybrat ji lze po kontrole dílů a nejméně třech hlasech s průměrem alespoň
+            4 z 5. Stránka může být dostupná až 30 dní od zveřejnění.
+          </span>
+        </label>
+      )}
+      {!published && (
         <button class="btn" type="button" disabled={busy} onClick={() => void publish()}>
           {busy ? 'Zveřejňuji…' : 'Zveřejnit sestavu'}
         </button>
@@ -83,6 +94,40 @@ export function Publish({ items }: { items: ShareItem[] }) {
         Poslední sestavy a hodnocení
       </a>
     </section>
+  );
+}
+
+export function RemovePage({ id }: { id: string }) {
+  const [owner, setOwner] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    try {
+      setOwner(!!localStorage.getItem(ownerKey + id));
+    } catch {
+      /* storage blocked */
+    }
+  }, [id]);
+  if (!owner) return null;
+  return (
+    <div class="mt-4">
+      <button
+        class="btn"
+        type="button"
+        onClick={async () => {
+          if (!confirm('Odebrat veřejnou sestavu i její stránku?')) return;
+          try {
+            await send('remove', { id });
+            localStorage.removeItem(ownerKey + id);
+            location.replace('/komunita/');
+          } catch (e) {
+            setMsg(message(e));
+          }
+        }}
+      >
+        Odebrat veřejnou sestavu
+      </button>
+      <p role="status">{msg}</p>
+    </div>
   );
 }
 

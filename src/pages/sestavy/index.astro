@@ -2,6 +2,7 @@
 // /sestavy/ — "pc sestavy" (600/měs., geekboy #1 with a static article): today's compatible builds by purpose, rebuilt
 // every day from current prices, gaming ones with measured FPS.
 import { asset } from '@/lib/asset';
+import CommunityLinks from '@/components/builds/CommunityLinks.astro';
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import BuildCollage from '@/components/builds/BuildCollage.astro';
@@ -111,5 +112,6 @@ const jsonld = [
         <a class="btn btn-primary" href="/konfigurator/">Spustit průvodce</a>
       </div>
     </section>
+    <CommunityLinks />
   </div>
 </Base>

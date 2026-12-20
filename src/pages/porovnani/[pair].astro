@@ -1,0 +1,94 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { cpuPairs } from '@/lib/catalog/compare';
+import { productUrl, catalog } from '@/lib/data';
+import { czDate } from '@/lib/site';
+import { specRows, NA } from '@/lib/catalog/specLabels';
+import { formatCzk } from '@/lib/pricing';
+export function getStaticPaths() {
+  return cpuPairs().map((p) => ({ params: { pair: p.slug }, props: p }));
+}
+const { a, b, name, href } = Astro.props as ReturnType<typeof cpuPairs>[number];
+const [low, high] = a.offers[0]!.price <= b.offers[0]!.price ? [a, b] : [b, a];
+const diff = high.offers[0]!.price - low.offers[0]!.price;
+const fields = specRows(a.cat, a.specs)
+  .map(([k, v], i) => [k, v, specRows(b.cat, b.specs)[i]![1]])
+  .filter(([, x, y]) => x !== NA || y !== NA);
+---
+
+<Base
+  title={name + ' | Ceny a rozdíly'}
+  description={name + '. Porovnej počet jader a vláken, patici, chlazení i ceny obou procesorů. Zjisti, co budeš při výměně potřebovat.'}
+>
+  <article class="wrap pt-5">
+    <Breadcrumbs
+      items={[
+        { name: 'Porovnání komponent', href: '/porovnani/' },
+        { name, href },
+      ]}
+    />
+    <header class="panel my-5 p-5">
+      <h1 class="text-3xl">{name}</h1>
+      <p class="mt-2">
+        {
+          diff ? (
+            <>
+              Za <strong>{low.name}</strong> dnes zaplatíš o {formatCzk(diff)} méně.
+            </>
+          ) : (
+            'Nejnižší ceny obou procesorů jsou stejné.'
+          )
+        } Ceny k {czDate(catalog().lastImport)} bez dopravy.
+      </p>
+    </header>
+    <div class="grid gap-3 sm:grid-cols-2">
+      {
+        [a, b].map((p) => (
+          <section class="card p-5">
+            <>
+              <h2 class="text-lg">{p.name}</h2>
+              <p class="num my-2 text-xl font-bold">{formatCzk(p.offers[0]!.price)}</p>
+              <a class="link" href={productUrl(p)}>
+                Nabídky a vhodné desky
+              </a>
+            </>
+          </section>
+        ))
+      }
+    </div>
+    <h2 class="mb-3 mt-6 text-2xl">V čem se liší</h2>
+    <div class="card overflow-x-auto p-4">
+      <table class="w-full text-left text-sm">
+        <thead><tr><th>Parametr</th><th>{a.name}</th><th>{b.name}</th></tr></thead>
+        <tbody
+          >{
+            fields.map(([key, x, y]) => (
+              <tr class:list={['border-t border-line', x !== y && 'bg-accent-soft']}>
+                <>
+                  <th scope="row" class="p-2">
+                    {key}
+                  </th>
+                  <td class="p-2">{x}</td>
+                  <td class="p-2">{y}</td>
+                </>
+              </tr>
+            ))
+          }</tbody>
+      </table>
+    </div>
+    <div class="prose-sp mt-5">
+      <h2>Jak vybrat při upgradu</h2>
+      <p>
+        {
+          a.specs.socket === b.specs.socket
+            ? 'Oba procesory používají patici ' +
+              a.specs.socket +
+              '. V seznamu podporovaných procesorů své desky ověř přesný model a verzi BIOSu.'
+            : 'Procesory potřebují různé patice. Do ceny přechodu připočti i základní desku a ověř typ operační paměti.'
+        } Zvaž i chladič a přítomnost integrované grafiky. Samotný počet jader neříká, o kolik se změní FPS ve hrách.
+      </p>
+      <a href="/kompatibilita/procesor-a-deska/">Kompatibilita procesoru a desky</a> · <a href="/porovnani/">Další srovnání</a>
+    </div>
+  </article>
+</Base>

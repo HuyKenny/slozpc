@@ -1,0 +1,44 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { topics } from '@/lib/compatibility/topics';
+import { CAT } from '@/lib/catalog/categories';
+import { asset } from '@/lib/asset';
+---
+
+<Base
+  title="Kompatibilita PC komponent | Jak ověřit, že díly pasují"
+  description="Vyber dvojici komponent a projdi kontroly před nákupem. Porovnej procesor s deskou, grafiku se zdrojem, paměti, disky i rozměry ve skříni."
+>
+  <article class="wrap pt-5">
+    <Breadcrumbs items={[{ name: 'Kompatibilita', href: '/kompatibilita/' }]} />
+    <header class="panel my-5 p-6">
+      <h1 class="text-3xl">Kompatibilita PC komponent</h1>
+      <p class="my-3 max-w-[74ch]">
+        Začni dvojicí dílů, u které si nejsi jistý. Pokud už vybíráš celý počítač, otevři volný konfigurátor a postupně přidej své modely.
+        Uvidíš, kde nastává konflikt nebo chybí údaj pro kontrolu.
+      </p>
+      <a href="/konfigurator/volny/" class="btn btn-primary">Zkontrolovat svou sestavu</a>
+    </header>
+    <ul class="grid gap-4 md:grid-cols-2">
+      {
+        topics.map((t) => (
+          <li>
+            <a href={t.href} class="card card-hover flex h-full items-center gap-4 p-5 no-underline">
+              <img src={asset('/images/categories/' + t.b + '.webp')} alt="" width="68" height="68" loading="lazy" />
+              <span>
+                <>
+                  <span class="eyebrow">
+                    {CAT[t.a].one} + {CAT[t.b].one}
+                  </span>
+                  <strong class="mt-1 block text-lg">{t.title}</strong>
+                </>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-5"><a href="/metodika-kompatibility/" class="link">Podle jakých pravidel díly kontrolujeme</a></p>
+  </article>
+</Base>

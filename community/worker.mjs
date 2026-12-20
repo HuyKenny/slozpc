@@ -1,4 +1,4 @@
-// The only dynamic route on the site. No free text, prices, tracking links or names from clients.
+// Only community endpoints and the publication check for community pages. No free text, prices, tracking links or names from clients.
 import { decodeBuild, encodeBuild } from '../src/lib/validation/share';
 import { CAT, SLOTS } from '../src/lib/catalog/categories';
 
@@ -22,9 +22,31 @@ const latest = `WITH recent AS (
   FROM recent r LEFT JOIN votes v ON v.build=r.id
   GROUP BY r.id ORDER BY r.created DESC,r.id DESC`;
 
+const selected = (single) => `SELECT b.id,b.parts,b.created,COUNT(v.stars) AS count,AVG(v.stars) AS rating
+  FROM search_optin s JOIN builds b ON b.id=s.build JOIN votes v ON v.build=b.id
+  WHERE b.created >= unixepoch()-2592000 ${single ? 'AND b.id=?' : ''}
+  GROUP BY b.id HAVING COUNT(v.stars)>=3 AND AVG(v.stars)>=4
+  ORDER BY rating DESC,count DESC,b.created DESC,b.id DESC LIMIT 24`;
+const detail = '/komunita/sestavy/';
+
 async function handle(request, env) {
   const { pathname } = new URL(request.url);
   const db = env.DB;
+  if (pathname === root + 'vyber/' && request.method === 'GET') {
+    const data = await db.prepare(selected(false)).all();
+    return reply(data.results);
+  }
+  // Serve static HTML only while author consent and vote thresholds still hold.
+  if (pathname.startsWith(detail)) {
+    const id = pathname.slice(detail.length).replace(/\/$/, '');
+    if (!['GET', 'HEAD'].includes(request.method) || !idPattern.test(id)) return fail(404);
+    const current = await db.prepare(selected(true)).bind(id).first();
+    if (!current) return fail(410);
+    const page = await env.SITE.fetch(request);
+    const response = new Response(page.body, page);
+    response.headers.set('Cache-Control', 'private, no-store');
+    return response;
+  }
   if (pathname === root && request.method === 'GET') {
     const data = await db.prepare(latest).all();
     return reply(data.results);
@@ -64,6 +86,8 @@ async function handle(request, env) {
     ]);
     const result = await db.prepare('SELECT id,author FROM builds WHERE parts=?').bind(parts).first();
     if (!result || result.author !== visitor) return fail(409);
+    if (data.indexable === 1) await db.prepare('INSERT OR IGNORE INTO search_optin(build) VALUES(?)').bind(result.id).run();
+    else await db.prepare('DELETE FROM search_optin WHERE build=?').bind(result.id).run();
     return reply({ id: result.id });
   }
   if (typeof data.id !== 'string' || !idPattern.test(data.id)) return fail(400);

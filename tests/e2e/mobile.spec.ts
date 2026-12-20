@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const path of ['/', '/nakup/', '/hlidani/', '/komunita/', '/konfigurator/', '/konfigurator/expert/', '/konfigurator/volny/', '/metodika-fps/', '/komponenty/procesory/', '/sestavy/', '/navod/jak-slozit-pc/', '/metodika-kompatibility/']) {
+for (const path of ['/', '/herni-pc/144-fps/', '/herni-pc/kingdom-come-deliverance-2/', '/kompatibilita/ram-a-deska/', '/sestavy/herni-pc-do-25000/', '/nakup/', '/hlidani/', '/komunita/', '/konfigurator/', '/konfigurator/expert/', '/konfigurator/volny/', '/metodika-fps/', '/komponenty/procesory/', '/sestavy/', '/navod/jak-slozit-pc/', '/metodika-kompatibility/']) {
   test(`no horizontal scroll at 320 px: ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState('networkidle');

@@ -1,0 +1,26 @@
+---
+// An editorial reference can outlive a product, category facet or stock-based landing page.
+// Keep its original wording when the destination is missing from this build.
+import { products, productUrl, allFacets } from '@/lib/data';
+import { CAT } from '@/lib/catalog/categories';
+import { legacyChips } from '@/lib/games/legacy';
+import { prebuiltRows } from '@/lib/recommendation/budget';
+import { MIN_PREBUILT_PAGE, PREBUILT_PAGES } from '@/lib/prebuilt/pages';
+const html = await Astro.slots.render('default');
+const content = html.replace(
+  /<a href="(\/(?:komponenty\/[a-z0-9-]+|hotove-pc)\/[a-z0-9-]+\/)">([\s\S]*?)<\/a>/g,
+  (anchor, href: string, label: string) => {
+    if (href.startsWith('/hotove-pc/')) {
+      const page = PREBUILT_PAGES.find((p) => '/hotove-pc/' + p.slug + '/' === href);
+      return page && prebuiltRows().filter(page.match).length >= MIN_PREBUILT_PAGE ? anchor : label;
+    }
+    const available =
+      products().some((p) => p.offers.length && productUrl(p) === href) ||
+      allFacets().some((f) => f.index && '/komponenty/' + CAT[f.cat].slug + '/' + f.slug + '/' === href) ||
+      legacyChips().some((g) => '/komponenty/graficke-karty/' + g.slug + '/' === href);
+    return available ? anchor : label;
+  },
+);
+---
+
+<Fragment set:html={content} />

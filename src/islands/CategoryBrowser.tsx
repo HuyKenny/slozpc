@@ -20,9 +20,10 @@ import { loadCategory } from './data';
 import { I, ShopLogo, StatusChip } from './ui';
 import { spread } from '@/lib/catalog/priceFacts';
 
-const PER = 24;
+import { PAGE_SIZE as PER } from '@/lib/catalog/pagination';
+import Pager from './Pager';
 
-export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; preset?: Record<string, string> }) {
+export default function CategoryBrowser({ cat, preset, basePath,initialPage }: { cat: CategoryKey; preset?: Record<string, string>; basePath:string; initialPage:number }) {
   const [rows, setRows] = useState<CatalogRow[] | null>(null);
   const defs = useMemo(() => facetsFor(cat), [cat]);
   const sorts = useMemo(() => sortsFor(cat), [cat]);
@@ -53,17 +54,22 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
   };
 
   useEffect(() => {
-    setSt(parseHash(location.hash, defs));
+    const filter=parseHash(location.hash, defs);
+    if(!toHash(filter))filter.page=initialPage;
+    setSt(filter);
     loadCategory(cat).then((r) => {
+      if(!r.length) return;
       setRows(r);
       const ssr = document.getElementById('ssr-list');
       if (ssr) ssr.hidden = true;
     });
   }, [cat]);
   const set = (next: FilterState) => {
-    setSt(next);
     const h = toHash(next);
-    history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search);
+    if (!h && initialPage > 1) next = { ...next, page: initialPage };
+    setSt(next);
+    // Keep the canonical path and heading of the loaded document while filtering.
+    history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
   };
   const clear = () => set({ ...emptyFilter(), sort: st.sort });
 
@@ -301,7 +307,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
           {!shown.length && <li class="col-span-full p-8 text-center text-muted">Filtrům neodpovídá žádný produkt.</li>}
         </ul>
         )}
-        {pages > 1 && (
+        {pages > 1 && (!toHash({...st,page:1}) ? <Pager page={page} pages={pages} base={basePath}/> : (
           <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Stránkování">
             <button type="button" class="btn btn-sm" disabled={page <= 1} onClick={() => (set({ ...st, page: page - 1 }), scrollTo({ top: 0 }))}>
               Předchozí
@@ -313,7 +319,7 @@ export default function CategoryBrowser({ cat, preset }: { cat: CategoryKey; pre
               Další
             </button>
           </nav>
-        )}
+        ))}
       </div>
       <dialog
         ref={dlg}
