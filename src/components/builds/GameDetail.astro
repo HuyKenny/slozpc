@@ -1,0 +1,207 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import GameLinks from '@/components/builds/GameLinks.astro';
+import BuildTable from '@/components/products/BuildTable.astro';
+import { gamePages } from '@/lib/games/guides';
+import { guideLink, tables, selected } from '@/lib/games/selections';
+import { asset } from '@/lib/asset';
+import { catalog } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { czDate, SITE } from '@/lib/site';
+const { g } = Astro.props as { g: (typeof gamePages)[number] };
+const groups = tables(g.slug);
+const plans = groups.flatMap((t) => selected(g.slug, t.res) ?? []);
+const { req } = g;
+const title = 'PC na ' + g.name + ' | Požadavky a FPS';
+const cheapest = plans.slice().sort((a, b) => a.r.total - b.r.total)[0];
+const description =
+  'Jaký počítač na ' + g.name + '? Porovnej nároky na procesor a grafiku, měření FPS ve Full HD, QHD a 4K i ceny dílů v českých obchodech.';
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: SITE.url + g.href,
+    about: { '@type': 'VideoGame', name: g.name, url: g.source },
+  },
+];
+---
+
+<Base title={title} description={description} jsonld={jsonld} ogImage={g.img} ogImageAlt={g.name}>
+  <article class="wrap pt-5">
+    <Breadcrumbs
+      items={[
+        { name: 'Herní PC', href: '/herni-pc/' },
+        { name: g.name, href: g.href },
+      ]}
+    />
+    <header class="panel mt-3 grid items-center gap-6 p-5 md:grid-cols-[1.65fr_1fr] md:p-7">
+      <div>
+        <p class="eyebrow">Herní PC · ceny k {czDate(catalog().lastImport)}</p>
+        <h1 class="my-3 text-[29px] leading-tight sm:text-[38px]">Jaké PC na {g.name}?</h1>
+        <p>{req.note}</p>
+        {
+          cheapest && (
+            <p class="mt-3 font-bold">
+              Nejlevnější z uvedených návrhů vychází na {formatCzk(cheapest.r.total)} bez dopravy ({cheapest.title}).
+            </p>
+          )
+        }
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a class="btn btn-primary" href={cheapest ? '#' + cheapest.resolution : guideLink(g.slug, 'qhd', 60)}
+            >{cheapest ? 'Zobrazit návrh PC' : 'Sestavit PC na 60 FPS'}</a
+          ><a class="btn" href="#naroky">Požadavky hry</a>
+        </div>
+      </div>
+      {
+        g.img && (
+          <img
+            src={asset(g.img)}
+            alt={g.name}
+            width="460"
+            height="215"
+            fetchpriority="high"
+            class="w-full rounded-xl border-2 border-frame"
+          />
+        )
+      }
+    </header>
+    <section class="mt-7 scroll-mt-40" id="naroky">
+      <h2 class="text-2xl">Hardwarové požadavky pro Windows</h2>
+      <p class="mt-1 text-[15px]">
+        Vybrané příklady procesoru a grafiky uvádí vydavatel. Všechny varianty a požadavky na systém najdeš <a
+          class="link"
+          href={g.source}
+          rel="noopener">na Steamu</a
+        >.
+      </p>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        {
+          ['Minimální požadavky', 'Doporučená konfigurace'].map((name, i) => (
+            <div class="card p-4">
+              <h3 class="font-bold">{name}</h3>
+              <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
+                <>
+                  <dt>Procesor</dt>
+                  <dd>AMD {req.cpu[i]}</dd>
+                  <dt>Grafika</dt>
+                  <dd>GeForce {req.gpu[i]}</dd>
+                  <dt>Paměť</dt>
+                  <dd>{req.ram[i]} GB RAM</dd>
+                </>
+              </dl>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+    <section class="mt-7">
+      <h2 class="text-2xl">Kolik FPS zvládnou grafiky ve hře {g.name}?</h2>
+      <p class="mt-2 max-w-[86ch]">
+        Čísla patří konkrétní grafice s uvedenou velikostí paměti. Testovací procesor a nastavení se mohou lišit od tvého PC. Porovnávej
+        karty vždy v jedné tabulce. <a class="link" href="/metodika-fps/">Jak číst měření</a>
+      </p>
+      <nav class="mt-4 flex flex-wrap gap-2">
+        {
+          groups.map((t) => (
+            <a class="chip" href={'#' + t.res}>
+              {t.label}
+            </a>
+          ))
+        }
+      </nav>
+      {
+        groups.map((t) => {
+          const plan = plans.find((p) => p.resolution === t.res);
+          return (
+            <section id={t.res} class="mt-5 grid scroll-mt-40 items-start gap-5 lg:grid-cols-2">
+              <div class="card min-w-0 p-4">
+                <h3 class="mb-3 text-xl">{t.label}</h3>
+                <table class="w-full text-left text-[13px] sm:text-[15px]">
+                  <thead>
+                    <tr>
+                      <>
+                        <th scope="col">Grafika</th>
+                        <th scope="col" class="text-right">
+                          FPS
+                        </th>
+                        <th scope="col" class="text-right">
+                          Cena od
+                        </th>
+                      </>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.rows.map((x) => (
+                      <tr class="border-t border-line">
+                        <td class="py-2 pr-1">
+                          {x.href ? (
+                            <a class="link" href={x.href}>
+                              {x.gpu.label}
+                            </a>
+                          ) : (
+                            x.gpu.label
+                          )}
+                        </td>
+                        <td class="num text-right font-bold">{x.value.toLocaleString('cs-CZ')}</td>
+                        <td class="whitespace-nowrap pl-2 text-right">{x.price ? formatCzk(x.price) : 'Bez ceny'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p class="mt-3 text-[13px] text-muted">
+                  <a class="link" href={t.source} rel="noopener">
+                    {t.test.source}, {t.test.date}
+                  </a>{' '}
+                  · {t.test.cpu}. {t.test.settings}
+                </p>
+              </div>
+              <div class="min-w-0">
+                {plan ? (
+                  <>
+                    <p class="eyebrow">Návrh pro {t.label}</p>
+                    <h3 class="my-2 text-xl">PC za {formatCzk(plan.r.total)} bez dopravy</h3>
+                    <p class="mb-3 text-[15px]">
+                      Grafika v tomto návrhu dosáhla v{' '}
+                      <a href={plan.metric.url} class="link">
+                        testu
+                      </a>{' '}
+                      {plan.metric.value.toLocaleString('cs-CZ')} FPS. Ověřili jsme kompatibilitu dílů. Výkon celého PC závisí i na
+                      procesoru a nastavení.
+                    </p>
+                    <BuildTable picks={plan.r.picks} explain={false} />
+                    <div class="mt-4 flex flex-wrap gap-2">
+                      <a
+                        class="btn btn-primary"
+                        href={'/konfigurator/?b=' + plan.parts + '&hra=' + g.slug + '&ucel=gaming&rozliseni=' + t.res + '&fps=60'}
+                      >
+                        Upravit sestavu
+                      </a>
+                      <a class="btn" href={'/nakup/?b=' + plan.parts}>
+                        Nákup podle obchodů
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p>Pro tento režim teď nemáme kompletní návrh s měřením alespoň 60 FPS.</p>
+                    <a class="link" href={guideLink(g.slug, t.res, 60)}>
+                      Změnit rozpočet nebo FPS
+                    </a>
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })
+      }
+    </section>
+    <p class="mt-7">
+      <a class="link" href="/poradna/jak-cist-testy-grafickych-karet/">Jak porovnávat grafiky</a> · <a class="link" href="/herni-pc/"
+        >PC podle rozpočtu</a>
+    </p>
+    <GameLinks skip={g.slug} />
+  </article>
+</Base>

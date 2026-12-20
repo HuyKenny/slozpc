@@ -1,0 +1,80 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BuildFps from '@/components/builds/BuildFps.astro';
+import { publicBuilds } from '@/lib/community';
+import { formatCzk } from '@/lib/pricing';
+import { productUrl, catalog } from '@/lib/data';
+import { SITE, czDate, clip } from '@/lib/site';
+import { RemovePage } from '@/islands/build/Community';
+export function getStaticPaths() {
+  return publicBuilds().map((row) => ({ params: { id: row.id }, props: { row } }));
+}
+const { row } = Astro.props as { row: ReturnType<typeof publicBuilds>[number] };
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: row.title,
+    itemListElement: row.lines.map(({ p }, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: SITE.url + productUrl(p) })),
+  },
+];
+---
+
+<Base
+  title={'PC s ' + row.title}
+  description={clip(
+    row.title +
+      ' za ' +
+      formatCzk(row.total) +
+      '. Komunitní PC sestava, výsledek kontrol kompatibility, aktuální ceny dílů a možnost upravit výběr.',
+  )}
+  jsonld={jsonld}
+>
+  <article class="wrap pt-5">
+    <Breadcrumbs
+      items={[
+        { name: 'Komunita', href: '/komunita/' },
+        { name: row.title, href: row.href },
+      ]}
+    />
+    <header class="panel my-5 p-5">
+      <h1 class="text-2xl">PC sestava s {row.title}</h1>
+      <p class="mt-3">
+        Zveřejněno {czDate(new Date(row.created * 1000).toISOString().slice(0, 10))} · hodnocení {row.rating} z 5 · počet hlasů {row.count}
+      </p>
+      <p class="my-2">Cena dílů k {czDate(catalog().lastImport)} bez dopravy <strong>{formatCzk(row.total)}</strong></p>
+      <a class="btn btn-primary" href={'/konfigurator/?b=' + row.parts}>Upravit a porovnat nákup</a>
+      <RemovePage id={row.id} client:load />
+    </header>
+    <h2 class="mb-3 text-xl">Seznam komponent</h2>
+    <ul class="card divide-y divide-line">
+      {
+        row.lines.map(({ p, qty, price }) => (
+          <li class="flex flex-wrap justify-between gap-2 p-4">
+            <>
+              <a class="link" href={productUrl(p)}>
+                {qty}× {p.name}
+              </a>
+              <strong>{formatCzk(price)}</strong>
+            </>
+          </li>
+        ))
+      }
+    </ul>
+    <section class="panel my-5 p-5">
+      <h2 class="text-xl">Co jsme ověřili</h2>
+      <ul class="my-3 grid gap-2">
+        {
+          row.checks.map((test) => (
+            <li>
+              <strong>{test.title}</strong> {test.message}
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/metodika-kompatibility/" class="link">Co kontrola nedokáže ověřit</a>
+    </section>
+    <BuildFps picks={row.picks} />
+  </article>
+</Base>

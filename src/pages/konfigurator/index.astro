@@ -28,7 +28,7 @@ const faq: [string, string][] = [
   ['Je PC konfigurátor zdarma?', 'Ano. Nemusíš se registrovat ani nic kupovat. Sestavu si uložíš v prohlížeči nebo ji pošleš odkazem.'],
   ['Musím nakoupit v jednom obchodě?', 'Ne. U každého dílu vidíš nabídky obchodů a konfigurátor spočítá i nejlevnější nákup, třeba rozdělený do dvou obchodů. Kupuješ přímo v obchodě, my zboží neprodáváme.'],
   ['Co když díl s ostatními nefunguje?', `Konfigurátor sestavu prověří ${RULES.length} pravidly (patice, paměti, rozměry, chlazení, zdroj, konektory). Nekompatibilní díl označí a nabídne takové, které pasují. Když výrobce nějaký údaj neuvádí, napíšeme „Nelze ověřit“ místo hádání.`],
-  ['Funguje to i pro herní PC?', 'Ano. U herní sestavy zvolíš rozlišení monitoru a u grafik ukážeme naměřená FPS ve hrách z citovaného testu. Hotové návrhy najdeš i na stránce <a href="/herni-pc/">herní PC podle rozpočtu</a>.'],
+  ['Funguje to i pro herní PC?', 'Ano. Vyber konkrétní hru, rozlišení a cílové FPS. Grafiky vybíráme podle naměřených výsledků v citovaných testech. Hotové návrhy najdeš i na stránce <a href="/herni-pc/">herní PC podle rozpočtu</a>.'],
 ];
 const plain = (h: string) => h.replace(/<[^>]+>/g, '');
 const url = `${SITE.url}/konfigurator/`;
@@ -51,7 +51,7 @@ const jsonld = [
 
 <Base
   title="PC konfigurátor zdarma s kontrolou kompatibility"
-  description="PC konfigurátor zdarma: řekni, na co počítač potřebuješ a kolik chceš utratit. Konfigurátor PC navrhne kompatibilní sestavu z cen českých obchodů a provede tě sestavením PC krok po kroku."
+  description="PC konfigurátor zdarma zkontroluje patici, RAM, napájení i rozměry. Nastav rozpočet, hru a cílové FPS. Získáš kompletní sestavu s cenami a alternativami."
   jsonld={jsonld}
 >
   <div class="wrap pt-5">
@@ -59,7 +59,7 @@ const jsonld = [
     <div class="mb-6 mt-3 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-[32px] sm:text-[40px]">PC konfigurátor: sestav si počítač online</h1>
-        <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Zadej účel a rozpočet. Rovnou uvidíš sestavu, kontrolu kompatibility i nákup podle obchodů. Jednotlivé díly můžeš vyměnit.</p>
+        <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Vyber využití a rozpočet, u her i cílové FPS. Rovnou uvidíš sestavu, kontrolu kompatibility i nákup podle obchodů. Jednotlivé díly můžeš vyměnit.</p>
       </div>
       <div class="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
         <ModeSwitch active="guide" />
@@ -69,5 +69,6 @@ const jsonld = [
     <div class="min-h-[100svh]"><Guide client:load /></div>
     <noscript><p class="card mt-4 p-4">Průvodce potřebuje zapnutý JavaScript. Komponenty můžeš procházet i bez něj v <a class="link" href="/komponenty/">katalogu</a>.</p></noscript>
     <KonfiguratorContent faq={faq} />
+    <p class="panel mt-5 p-4">Už máš část počítače doma? Projdi si <a class="link" href="/kompatibilita/">kontroly kompatibility podle dvojice dílů</a> nebo <a class="link" href="/porovnani/">porovnej parametry a ceny</a>.</p>
   </div>
 </Base>

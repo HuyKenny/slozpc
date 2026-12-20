@@ -1,5 +1,6 @@
 ---
 import { asset } from '@/lib/asset';
+import GameLinks from '@/components/builds/GameLinks.astro';
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
@@ -83,13 +84,13 @@ const jsonld = [
 ];
 ---
 
-<Base title="PC konfigurátor a srovnání cen komponent | SložPC" description={SITE.description} jsonld={jsonld}>
+<Base title="SložPC.cz | Sestav si PC a porovnej ceny komponent" description={SITE.description} jsonld={jsonld}>
   <section class="pcb-bg border-b-2 border-frame bg-bg-3" aria-labelledby="hero-h">
     <div class="wrap grid items-center gap-5 py-5 sm:py-7 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div class="min-w-0">
         <p class="sticker sticker-ok !text-[12.5px]">Žádné „nevejde se“ po rozbalení krabic</p>
-        <h1 id="hero-h" class="mt-3 text-[28px] leading-[1.08] sm:text-[38px]">Srovnání cen komponent a <a href="/konfigurator/" class="text-inherit no-underline"><span class="hl">konfigurátor PC</span></a></h1>
-        <p class="mt-2 max-w-[62ch] text-[15.5px] text-ink-2">Vyber díly, my pohlídáme, že deska, procesor, paměti i zdroj spolu fungují. A ukážeme, kde je stejný kus levnější. {all.length.toLocaleString('cs-CZ')} komponent, ceny každý den čerstvé.</p>
+        <h1 id="hero-h" class="mt-3 text-[28px] leading-[1.08] sm:text-[38px]">Sestav si PC a <span class="hl">porovnej ceny dílů</span></h1>
+        <p class="mt-2 max-w-[62ch] text-[15.5px] text-ink-2">Vyber si hru nebo zadej rozpočet. <a class="link" href="/konfigurator/">PC konfigurátor</a> prověří kompatibilitu a ukáže, kde nakoupit. {all.length.toLocaleString('cs-CZ')} komponent, ceny každý den čerstvé.</p>
         <div class="mt-4 flex flex-wrap items-center gap-2.5">
           <a href="#navrh" class="btn btn-primary"><Icon name="plus" size={17} />Sestavit PC</a>
           <a href="/konfigurator/volny/" class="btn">Volný konfigurátor</a>
@@ -206,6 +207,7 @@ const jsonld = [
     )
   }
 
+  <div class="wrap"><GameLinks /></div>
   <div class="wrap"><Community preview client:visible /></div>
 
   {

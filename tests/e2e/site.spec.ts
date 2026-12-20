@@ -11,7 +11,7 @@ const cspErrors = (page: Page) => {
 test('homepage: CTA, categories, fixture banner, no CSP violations', async ({ page }) => {
   const errs = cspErrors(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Srovnání cen komponent');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sestav si PC a porovnej ceny dílů');
   await expect(page.getByRole('link', { name: 'Sestavit PC' }).first()).toBeVisible();
   await expect(page.getByText('Testovací sestavení')).toBeVisible();
   await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
@@ -280,4 +280,24 @@ test('private by default, publish explicitly and retract in the same browser',as
   await expect(page.getByText('Zatím bez hodnocení')).toBeVisible();
   await page.getByRole('button',{name:'Zrušit zveřejnění'}).click();
   await expect(page.getByText(/Zatím tu žádná sestava není/)).toBeVisible();
+});
+
+test('FPS landing page opens the configurator with the measured game, target and resolution', async ({page})=>{
+  await page.goto('/herni-pc/60-fps/');
+  const link=page.locator('main a[href*="hra=cyberpunk-2077"][href*="rozliseni=fhd"]').first();
+  await link.click();
+  await expect(page.getByLabel('Rozlišení monitoru')).toHaveValue('fhd');
+  await expect(page.getByRole('combobox',{name:'Hra',exact:true})).toHaveValue('cyberpunk-2077');
+  await expect(page.getByLabel('Cílové FPS')).toHaveValue('60');
+});
+
+test('static game guide and compatibility examples work without JS',async({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,javaScriptEnabled:false});
+  await page.goto('/herni-pc/cyberpunk-2077/');
+  await expect(page.locator('main h1')).toContainText('Cyberpunk 2077');
+  await expect(page.locator('#fhd table')).toContainText('108,3');
+  await expect(page.locator('#fhd a[href^="/nakup/?b="]')).toBeVisible();
+  await page.goto('/kompatibilita/procesor-a-deska/');
+  await expect(page.locator('main a[href^="/konfigurator/?b="]').first()).toBeVisible();
+  await page.close();
 });

@@ -1,0 +1,47 @@
+---
+import { gamePages, fpsGoals, fpsHref } from '@/lib/games/guides';
+import { asset } from '@/lib/asset';
+interface Props {
+  all?: boolean;
+  skip?: string;
+}
+const { all = false, skip } = Astro.props;
+const games = gamePages.filter((g) => g.slug !== skip).slice(0, all ? 12 : 4);
+---
+
+<section class="my-7" id="podle-hry">
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="text-[23px] font-extrabold">Herní PC podle hry</h2>
+    {
+      !all && (
+        <a class="link" href="/herni-pc/#podle-hry">
+          Všechny hry
+        </a>
+      )
+    }
+  </div>
+  <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    {
+      games.map((g) => (
+        <li class="min-w-0">
+          <a class="card card-hover block h-full overflow-hidden no-underline" href={g.href}>
+            {g.img && (
+              <img src={asset(g.img)} alt="" width="460" height="215" loading="lazy" class="aspect-[460/215] w-full object-cover" />
+            )}
+            <span class="block p-3 text-[15px] font-bold">{g.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <nav class="mt-4 flex flex-wrap items-center gap-2" aria-label="Herní PC podle výkonu">
+    <strong>Vyber podle monitoru</strong>
+    {
+      fpsGoals.map((n) => (
+        <a class="chip" href={fpsHref(n)}>
+          {n} FPS
+        </a>
+      ))
+    }<a class="chip" href="/herni-pc/4k/">Hraní ve 4K</a>
+  </nav>
+</section>

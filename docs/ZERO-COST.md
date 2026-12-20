@@ -4,7 +4,7 @@ Goal: SložPC runs for 0 Kč/month beyond the domain. A failed import is accepta
 
 ## Community exception (20 December 2026)
 
-The cost guard continues to apply to the static site. The owner authorized one separate Worker and D1 database for opt-in publication and voting at `/api/komunita/*`. The table below applies to the static site. Dynamic usage is metered separately. No paid plan was added. The community endpoint limits writes and retained builds. These limits are not an account spending cap. See `community/README.md`.
+The cost guard continues to apply to the static site. The owner authorized one separate Worker and D1 database for opt-in publication and voting at `/api/komunita/*`. The same service checks eligibility before serving each opt-in community detail at `/komunita/sestavy/*`. The table below applies to the static site. Dynamic usage is metered separately. No paid plan was added. The community endpoint limits writes and retained builds. These limits are not an account spending cap. See `community/README.md`.
 
 ## Official limits vs. internal limits
 

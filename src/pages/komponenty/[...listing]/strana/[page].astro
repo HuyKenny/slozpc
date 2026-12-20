@@ -1,0 +1,63 @@
+---
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Listing from '@/components/products/Listing.astro';
+import { listingPages } from '@/lib/catalog/listings';
+import { productUrl } from '@/lib/data';
+import { formatCzk } from '@/lib/pricing';
+import { SITE } from '@/lib/site';
+import { PAGE_SIZE } from '@/lib/catalog/pagination';
+export function getStaticPaths() {
+  return listingPages().map((row) => ({ params: { listing: row.listing, page: String(row.page) }, props: row }));
+}
+const row = Astro.props as ReturnType<typeof listingPages>[number];
+const { name, base, href, items, page, pages } = row;
+const offset = (page - 1) * PAGE_SIZE;
+const title = name + ' | strana ' + page + ' z ' + pages;
+const description =
+  name +
+  ' od ' +
+  formatCzk(items[0]!.offers[0]!.price) +
+  ' na straně ' +
+  page +
+  '. Porovnej ceny a parametry položek ' +
+  (offset + 1) +
+  ' až ' +
+  (offset + items.length) +
+  ' z ' +
+  row.count +
+  '. Vyber díly pro svůj počítač v českých obchodech.';
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: title,
+    numberOfItems: row.count,
+    itemListElement: items.map((p, i) => ({
+      '@type': 'ListItem',
+      name: p.name,
+      position: offset + i + 1,
+      url: new URL(productUrl(p), SITE.url).href,
+    })),
+  },
+];
+---
+
+<Base title={title} description={description} jsonld={jsonld}>
+  <div class="wrap pt-5">
+    <Breadcrumbs
+      items={[
+        { name: 'Komponenty', href: '/komponenty/' },
+        { name, href: base },
+        { name: 'Strana ' + page, href },
+      ]}
+    />
+    <header class="panel my-4 p-5">
+      <h1 class="text-2xl sm:text-3xl">{name} <span class="text-ink-2">· strana {page}</span></h1>
+      <p class="mt-2">
+        Položky {offset + 1} až {offset + items.length} z {row.count} podle ceny. <a class="link" href={base}>Zpět na první stranu</a>
+      </p>
+    </header>
+    <Listing {...row} />
+  </div>
+</Base>

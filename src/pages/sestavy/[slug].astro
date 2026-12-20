@@ -10,6 +10,7 @@ import { catalog, productById, productUrl } from '@/lib/data';
 import { SITE, clip, czDate } from '@/lib/site';
 import type { Preset } from '@/lib/recommendation/presets';
 import type { Result } from '@/lib/recommendation';
+import BuildAdvice from "@/components/builds/BuildAdvice.astro";
 import BuildFps from '@/components/builds/BuildFps.astro';
 import BuildCollage from '@/components/builds/BuildCollage.astro';
 import ShopLogo from '@/components/ui/ShopLogo.astro';
@@ -117,6 +118,7 @@ const jsonld = [
             </ul>
           )
         }
+        {result.ok && <BuildAdvice result={result} preset={preset} />}
         <section class="prose-sp mt-8">
           <h2>Jak sestavu skládáme</h2>
           <p>

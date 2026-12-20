@@ -101,7 +101,8 @@ export function profileFor(r: Request): Profile {
     default:
       return {
         gpu: true,
-        ramGb: r.budget >= 5_000_000 ? 32 : 16,
+        ramGb: r.budget >= 5_000_000 || ['kingdom-come-deliverance-2','indiana-jones-great-circle','doom-the-dark-ages'].includes(r.game ?? '') ? 32 : 16,
+        minCores: r.game === 'doom-the-dark-ages' ? 8 : undefined,
         ssdGb: r.budget >= 5_500_000 ? 2000 : 1000,
         minVram: VRAM_BY_RES[r.resolution ?? 'fhd'],
       };

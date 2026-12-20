@@ -1,0 +1,23 @@
+---
+import ProductList from './ProductList.astro';
+import CategoryBrowser from '@/islands/CategoryBrowser';
+import Pager from '@/islands/Pager';
+import type { Product } from '@/types/catalog';
+import type { CategoryKey } from '@/lib/catalog/categories';
+import { pageCount } from '@/lib/catalog/pagination';
+interface Props {
+  cat: CategoryKey;
+  base: string;
+  items: Product[];
+  count: number;
+  page?: number;
+  preset?: Record<string, string>;
+}
+const { cat, base, items, count, page = 1, preset } = Astro.props;
+---
+
+<CategoryBrowser client:idle cat={cat} preset={preset} basePath={base} initialPage={page} />
+<div id="ssr-list">
+  <ProductList rows items={items} />
+  <Pager base={base} page={page} pages={pageCount(count)} />
+</div>

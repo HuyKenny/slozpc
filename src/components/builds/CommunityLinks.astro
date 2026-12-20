@@ -1,0 +1,28 @@
+---
+import { publicBuilds } from '@/lib/community';
+import { formatCzk } from '@/lib/pricing';
+const rows = publicBuilds();
+---
+
+{
+  rows.length > 0 && (
+    <section class="panel my-5 p-5">
+      <h2 class="text-xl">Výběr z hodnocených sestav</h2>
+      <p class="my-2">
+        Sestavy se souhlasem autora, alespoň třemi hlasy, průměrem od 4 z 5 a bez výhrad v automatické kontrole. Ceny bez dopravy.
+      </p>
+      <ul class="grid gap-3 md:grid-cols-2">
+        {rows.map((x) => (
+          <li>
+            <a class="link" href={x.href}>
+              {x.title}
+            </a>
+            <p class="text-sm">
+              {formatCzk(x.total)} · {x.rating} z 5 · počet hlasů {x.count}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

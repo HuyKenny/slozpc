@@ -23,6 +23,9 @@ export function catalog(): CatalogFile {
   return cache;
 }
 
+import { productTitles } from './catalog/productSeo';
+let titles: Map<string, string> | undefined;
+export const seoTitle = (p: Product) => (titles ??= productTitles(products())).get(p.id) ?? p.name;
 export const products = () => catalog().products;
 export const byCat = (k: CategoryKey) => products().filter((p) => p.cat === k);
 export const isFixture = () => catalog().source === 'fixture';

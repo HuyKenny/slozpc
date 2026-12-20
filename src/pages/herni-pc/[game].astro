@@ -1,0 +1,15 @@
+---
+import GameDetail from '@/components/builds/GameDetail.astro';
+import TargetDetail from '@/components/builds/TargetDetail.astro';
+import { fpsGoals, gamePages } from '@/lib/games/guides';
+export function getStaticPaths() {
+  return [
+    ...gamePages.map((g) => ({ params: { game: g.slug }, props: { g } })),
+    ...fpsGoals.map((goal) => ({ params: { game: goal + '-fps' }, props: { goal } })),
+    { params: { game: '4k' }, props: { goal: 0 } },
+  ];
+}
+const { g, goal } = Astro.props;
+---
+
+{g ? <GameDetail g={g} /> : <TargetDetail goal={goal} />}

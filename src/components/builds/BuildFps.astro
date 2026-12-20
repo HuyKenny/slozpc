@@ -1,5 +1,6 @@
 ---
 // Measured FPS of a build's graphics card (one published review, verbatim; data/games/fps.json). Nothing when not measured.
+import { gameHref } from '@/lib/games/guides';
 import { productById } from '@/lib/data';
 import { RES, fpsFor } from '@/lib/games/fps';
 
@@ -15,7 +16,7 @@ const g = gpuId ? productById(gpuId) : undefined;
 const fps = g ? fpsFor(g.specs.gpuChip, g.specs.vramGb) : null;
 const want = resolution === '4k' ? 2 : resolution === 'qhd' ? 1 : 0;
 const res = fps ? (fps.resolutions.includes(want) ? want : fps.resolutions[0]!) : 0;
-const games = fps ? fps.games.filter((x) => x.fps[res] != null).slice(0, max) : [];
+const games = fps ? fps.games.filter((x) => x.fps[res] != null && !x.note).slice(0, max) : [];
 ---
 
 {
@@ -27,7 +28,7 @@ const games = fps ? fps.games.filter((x) => x.fps[res] != null).slice(0, max) : 
       <ul class:list={['mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1', compact ? 'text-[13.5px]' : 'text-[14.5px]']}>
         {games.map((x) => (
           <li class="flex justify-between gap-2">
-            <span class="truncate">{x.name}</span>
+            {gameHref(x.slug) ? <a href={gameHref(x.slug)} class="link truncate">{x.name}</a> : <span class="truncate">{x.name}</span>}
             <strong class="num">{x.fps[res]} FPS</strong>
           </li>
         ))}

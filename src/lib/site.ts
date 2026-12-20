@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://slozpc.cz',
   claim: 'Slož si lepší PC za méně peněz.',
   description:
-    'Nezávislý konfigurátor počítačů: vyberte komponenty, zkontrolujte jejich kompatibilitu a porovnejte ceny v českých obchodech.',
+    'Sestav si PC podle rozpočtu, her a požadovaných FPS. Porovnej ceny komponent v českých obchodech a zjisti, kde vyjde nákup celé sestavy nejlevněji.',
   email: 'info@slozpc.cz',
 } as const;
 
@@ -18,11 +18,11 @@ export const OPERATOR = {
 } as const;
 
 /** staging (default) = everything noindex; production = the real site. Set by CI (repo variable SP_ENV). */
-export const ENV = (import.meta.env.SP_ENV ?? process.env.SP_ENV ?? 'staging') as 'staging' | 'production';
+export const ENV = (import.meta.env?.SP_ENV ?? process.env.SP_ENV ?? 'staging') as 'staging' | 'production';
 export const IS_PROD = ENV === 'production';
 
 /** Date of the last edit of the hand-written pages (sitemap lastmod); bump it when their text changes. */
-export const CONTENT_UPDATED = '2026-11-28';
+export const CONTENT_UPDATED = '2026-12-20';
 
 export const AFFILIATE_NOTE =
   'SložPC může získat provizi z nákupu uskutečněného prostřednictvím partnerského odkazu. Pro vás se cena nákupu nezvyšuje.';

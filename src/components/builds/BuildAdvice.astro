@@ -1,0 +1,119 @@
+---
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import type { Preset } from '@/lib/recommendation/presets';
+import type { Result } from '@/lib/recommendation';
+import { productById, historyOf } from '@/lib/data';
+import { formatCzk, optimize } from '@/lib/pricing';
+import { completeDays } from '@/lib/pricing/history';
+import { czDate } from '@/lib/site';
+import { CAT } from '@/lib/catalog/categories';
+import { merchantName } from '@/lib/merchants';
+const { preset, result } = Astro.props as { preset: Preset; result: Result };
+const lines = result.picks.map(({ cand }) => ({ id: cand.id, name: cand.n, qty: 1, offers: productById(cand.id)!.offers }));
+const { cheapestParts: split, fewestShipments: few } = optimize(lines, 10);
+const days = completeDays(lines.map((l) => historyOf(l.id))).slice(-30);
+const min = days.slice().sort((a, b) => a[1] - b[1])[0];
+const first = days[0];
+const peers = presetResults()
+  .filter((x) => x.result.ok && x.preset.req.purpose === preset.req.purpose)
+  .sort((a, b) => a.preset.req.budget - b.preset.req.budget);
+const neighbors = [
+  peers.filter((x) => x.preset.req.budget < preset.req.budget).at(-1),
+  peers.find((x) => x.preset.req.budget > preset.req.budget),
+].flatMap((x) => {
+  if (!x) return [];
+  const changed = x.result.picks.filter((p) => !result.picks.some((k) => k.cand.id === p.cand.id));
+  const main = changed.filter((p) => ['cpu', 'gpu'].includes(p.slot));
+  const detail = main.length ? main : changed.slice(0, 2);
+  return [{ ...x, detail, delta: x.result.total - result.total }];
+});
+const gpu = result.picks.find((p) => p.slot === 'gpu');
+const cpu = result.picks.find((p) => p.slot === 'cpu');
+const graphicsShare = gpu ? Math.round((gpu.cand.p / result.total) * 100) : 0;
+---
+
+<section class="panel mt-5 p-5">
+  <h2 class="text-xl">Co za tuto cenu dostaneš</h2>
+  <p class="mt-2">
+    {
+      gpu ? (
+        <>
+          Grafika {gpu.cand.n} stojí <strong>{formatCzk(gpu.cand.p)}</strong> a tvoří {graphicsShare} % ceny dílů. Při výměně za jinou edici
+          zkontroluj{' '}
+          <a class="link" href="/kompatibilita/grafika-a-skrin/">
+            délku karty
+          </a>{' '}
+          a{' '}
+          <a class="link" href="/kompatibilita/grafika-a-zdroj/">
+            napájení
+          </a>
+          .
+        </>
+      ) : (
+        <>
+          Obraz obstarává procesor {cpu?.cand.n}. Před koupí ověř, zda má deska výstup pro tvůj monitor. Při přidání samostatné grafiky
+          znovu prověř výkon zdroje a místo ve skříni.
+        </>
+      )
+    }
+  </p>
+  {
+    neighbors.length > 0 && (
+      <>
+        <h3 class="mt-5 text-lg">Jak se změní výběr s jiným rozpočtem</h3>
+        <ul class="mt-3 grid gap-3">
+          {neighbors.map((x) => (
+            <li class="rounded-xl bg-paper p-3">
+              <a class="link" href={'/sestavy/' + x.preset.slug + '/'}>
+                {x.preset.name}
+              </a>{' '}
+              · {formatCzk(x.result.total)}
+              {x.delta !== 0 && (
+                <>
+                  {' '}
+                  ({formatCzk(Math.abs(x.delta))} {x.delta > 0 ? 'navíc' : 'méně'})
+                </>
+              )}
+              <p class="mt-1 text-sm">
+                {x.detail.length
+                  ? x.detail.map(({ cand }) => CAT[cand.cat].one + ' ' + cand.n).join(' · ')
+                  : 'Oba rozpočty dnes vedou ke stejným dílům. Vyšší limit proto výkon nezmění.'}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  <h3 class="mt-5 text-lg">Vývoj ceny stejných dílů</h3>
+  {
+    days.length >= 2 && min && first ? (
+      <p class="mt-1">
+        Od {czDate(first[0])} máme cenu všech dílů pro {days.length} dní. Nejnižší součet bez dopravy byl {formatCzk(min[1])} dne{' '}
+        {czDate(min[0])}.{' '}
+        {result.total > min[1]
+          ? 'Dnes vyjde nákup o ' + formatCzk(result.total - min[1]) + ' dráž.'
+          : result.total === min[1]
+            ? 'Dnes se cena drží na tomto minimu.'
+            : 'Dnešní cena je ještě nižší.'}{' '}
+        Počítáme posledních až 30 úplných záznamů pro dnešní seznam dílů.
+      </p>
+    ) : (
+      <p class="mt-1">Zatím chybí druhý den s cenou všech těchto dílů. Dny s chybějící nabídkou do historie nezapočítáváme.</p>
+    )
+  }
+  <h3 class="mt-5 text-lg">Kde koupit celou sestavu</h3>
+  <p class="mt-1">
+    Nejnižší součet před dopravou vychází na {formatCzk(split.items)}. Díly nabízí {split.shops.map(merchantName).join(', ')}.
+    {
+      few && few.shops.length < split.shops.length && (
+        <>
+          {' '}
+          Při nákupu u menšího počtu prodejců ({few.shops.map(merchantName).join(', ')}) vyjdou díly na {formatCzk(few.items)}. Porovnej
+          rozdíl {formatCzk(few.items - split.items)} s úsporou za dopravu.
+        </>
+      )
+    }
+  </p>
+  <a class="link mt-3 inline-block" href="/poradna/jak-nakoupit-pc-po-obchodech/">Jak porovnat košíky včetně dopravy</a>
+</section>

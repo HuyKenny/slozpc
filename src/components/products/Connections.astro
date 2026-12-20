@@ -1,0 +1,65 @@
+---
+import { type CategoryKey } from '@/lib/catalog/categories';
+import { cpuPairs } from '@/lib/catalog/compare';
+import { topics } from '@/lib/compatibility/topics';
+import { presetResults } from '@/lib/recommendation/fromCatalog';
+import { PAIRS, pairSlug } from '@/lib/games/pairs';
+import { gamePages } from '@/lib/games/guides';
+import { fpsFor } from '@/lib/games/fps';
+import { chipName } from '@/lib/catalog/gpuChip';
+import type { Product } from '@/types/catalog';
+interface Props {
+  cat: CategoryKey;
+  product?: Product;
+  chip?: string;
+}
+const { cat, product, chip } = Astro.props;
+const gpu = chipName(chip ?? product?.specs.gpuChip);
+const vram = product?.specs.vramGb;
+const matches = topics.filter((t) => [t.a, t.b].includes(cat)).map((t) => [t.href, t.title]);
+const compare =
+  cat === 'cpu'
+    ? cpuPairs()
+        .filter((p) => !product || p.a.id === product.id || p.b.id === product.id)
+        .map((p) => [p.href, p.name])
+    : cat === 'gpu' && !chip
+      ? PAIRS.filter((p) => !gpu || [p.a, p.b].some((c) => c.chip === gpu && (!vram || vram === c.vram))).map((p) => [
+          '/komponenty/graficke-karty/srovnani/' + pairSlug(p) + '/',
+          p.a.chip + ' vs ' + p.b.chip,
+        ])
+      : [];
+const builds =
+  (product || gpu) && cat !== 'cpu'
+    ? presetResults()
+        .filter(
+          (x) =>
+            x.result.ok &&
+            x.result.picks.some(
+              ({ cand }) =>
+                cand.id === product?.id ||
+                (gpu && cand.cat === 'gpu' && chipName(cand.sp.gpuChip) === gpu && (!vram || cand.sp.vramGb === vram)),
+            ),
+        )
+        .map((x) => ['/sestavy/' + x.preset.slug + '/', x.preset.name])
+    : [];
+const measured = gpu && vram ? fpsFor(gpu, vram) : null;
+const games = gamePages.filter((g) => measured?.games.some((x) => x.slug === g.slug && !x.note)).map((g) => [g.href, 'PC na ' + g.name]);
+const links = [...matches, ...compare.slice(0, 3), ...builds.slice(0, 3), ...games.slice(0, 3)];
+---
+
+{
+  links.length > 0 && (
+    <nav aria-label="Související výběry a návody" class="panel mt-5 p-5">
+      <h2 class="panel-h">Co ověřit před nákupem</h2>
+      <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+        {links.map(([href, title]) => (
+          <li>
+            <a class="link" href={href}>
+              {title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

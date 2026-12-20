@@ -8,6 +8,17 @@ export interface Pair {
 }
 const P = (a: string, va: number, b: string, vb: number): Pair => ({ a: { chip: a, vram: va }, b: { chip: b, vram: vb } });
 const ALL: Pair[] = [
+  P('GeForce RTX 5070',12,'GeForce RTX 5080',16),
+  P('Radeon RX 9070',16,'Radeon RX 9070 XT',16),
+  P('Radeon RX 9070 GRE',12,'GeForce RTX 5070',12),
+  P('Radeon RX 9070 GRE',12,'Radeon RX 9070',16),
+  P('Radeon RX 9070 XT',16,'GeForce RTX 5080',16),
+  P('GeForce RTX 5050',8,'GeForce RTX 5060',8),
+  P('GeForce RTX 4060',8,'Radeon RX 7600',8),
+  P('GeForce RTX 4070',12,'Radeon RX 7800 XT',16),
+  P('GeForce RTX 5060',8,'GeForce RTX 5060 Ti',16),
+  P('GeForce RTX 5070',12,'Radeon RX 9060 XT',16),
+  P('Radeon RX 9070',16,'GeForce RTX 5070 Ti',16),
   P('GeForce RTX 5060 Ti', 16, 'GeForce RTX 5070', 12),
   P('Radeon RX 9070 XT', 16, 'GeForce RTX 5070', 12),
   P('Radeon RX 9070 XT', 16, 'GeForce RTX 5070 Ti', 16),

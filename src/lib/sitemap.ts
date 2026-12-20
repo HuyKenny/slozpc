@@ -8,6 +8,11 @@ import { legacyChips } from '@/lib/games/legacy';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { CONTENT_UPDATED, SITE } from '@/lib/site';
 import { alternatesFor, hreflangLinks, type Alternates } from '@/lib/hreflang';
+import { gamePages, fpsGoals, fpsHref } from '@/lib/games/guides';
+import { publicBuilds } from '@/lib/community';
+import { topics } from '@/lib/compatibility/topics';
+import { cpuPairs } from '@/lib/catalog/compare';
+import { listingPages } from '@/lib/catalog/listings';
 import { PAIRS, pairSlug } from '@/lib/games/pairs';
 
 export interface Url {
@@ -19,7 +24,7 @@ export interface Url {
 const abs = (p: string) => new URL(p, SITE.url).href;
 export const PRODUCTS_PER_FILE = 5000;
 /** Hand-written pages whose lastmod is the content date (CONTENT_UPDATED), not the nightly catalog import. */
-const TEXT_PAGES = new Set(['/o-nas/', '/kontakt/', '/metodika-kompatibility/', '/metodika-cen/', '/metodika-fps/', '/zdroje-dat/', '/aktualnost-cen/', '/affiliate/', '/navod/jak-slozit-pc/', '/nastroje/', '/nastroje/kalkulacka-zdroje/', '/nastroje/kalkulacka-spotreby/']);
+const TEXT_PAGES = new Set(['/cookies/', '/podminky/', '/ochrana-osobnich-udaju/', '/nahlasit-chybu/', '/o-nas/', '/kontakt/', '/metodika-kompatibility/', '/metodika-cen/', '/metodika-fps/', '/zdroje-dat/', '/aktualnost-cen/', '/affiliate/', '/navod/jak-slozit-pc/', '/nastroje/', '/nastroje/kalkulacka-zdroje/', '/nastroje/kalkulacka-spotreby/']);
 const withAlternates = (u: Url): Url => ({ ...u, alternates: alternatesFor(new URL(u.loc).pathname) });
 
 export async function sitemapSets(): Promise<Record<string, Url[]>> {
@@ -28,10 +33,16 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     '/',
     '/konfigurator/',
     '/herni-pc/',
+    ...gamePages.map(g=>g.href), ...fpsGoals.map(fpsHref), '/herni-pc/4k/',
     '/nejlepsi-graficke-karty/',
     '/komponenty/',
     '/sestavy/',
+    ...(publicBuilds().length?['/komunita/',...publicBuilds().map(b=>b.href)]:[]),
+    '/cookies/', '/podminky/', '/ochrana-osobnich-udaju/', '/nahlasit-chybu/',
     '/porovnani/',
+    ...cpuPairs().map(p=>p.href),
+    '/kompatibilita/',
+    ...topics.map(t=>t.href),
     '/historie-cen/',
     '/nastroje/',
     '/navod/jak-slozit-pc/',
@@ -59,6 +70,7 @@ export async function sitemapSets(): Promise<Record<string, Url[]>> {
     .filter((x) => x.result.ok || (x.preset.req.purpose === 'gaming' && budgetIndexable(x.preset.req, x.result)))
     .map((x) => ({ loc: abs(`/sestavy/${x.preset.slug}/`), lastmod: day }));
   const cats: Url[] = [
+    ...listingPages().map(row=>({loc:abs(row.href),lastmod:day})),
     ...CATEGORIES.filter((c) => byCat(c.key).filter((p) => p.offers.length).length >= 5).map((c) => ({ loc: abs(`/komponenty/${c.slug}/`), lastmod: day })),
     ...allFacets()
       .filter((f) => f.index)

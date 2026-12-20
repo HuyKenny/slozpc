@@ -2,8 +2,10 @@
 import { asset } from '@/lib/asset';
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
-import ProductList from '@/components/products/ProductList.astro';
-import CategoryBrowser from '@/islands/CategoryBrowser';
+
+import Connections from '@/components/products/Connections.astro';
+import Listing from '@/components/products/Listing.astro';
+import {pageItems} from '@/lib/catalog/pagination';
 import { CAT, CATEGORIES, type Category } from '@/lib/catalog/categories';
 import { allFacets, byCat, catalog, facetsByCat, productUrl } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
@@ -21,7 +23,7 @@ const facets = facetsByCat(c.key);
 const heading = c.seo ?? c.name;
 // guide links to landing pages only when the page exists in this build (fixtures have fewer products)
 const facetHrefs = new Set(allFacets().filter((f) => f.index).map((f) => `/komponenty/${CAT[f.cat].slug}/${f.slug}/`));
-const title = `${heading}: srovnání cen ${items.length.toLocaleString('cs-CZ')} produktů${low ? ` od ${formatCzk(low)}` : ''}`;
+const longTitle = `${heading}: srovnání cen ${items.length.toLocaleString('cs-CZ')} produktů${low ? ` od ${formatCzk(low)}` : ''}`;
 const guide = CATEGORY_GUIDE[c.key];
 const articles = new Set((await getCollection('poradna')).map((a) => `/poradna/${a.id}/`));
 const TERM: Partial<Record<string, [string, string]>> = { cpu: ['procesor', 'Co je procesor'], ram: ['ram', 'Co je RAM'], ssd: ['ssd', 'Co je SSD'], gpu: ['gpu', 'Co je GPU'], motherboard: ['zakladni-deska', 'Co je základní deska'], psu: ['zdroj', 'Co je zdroj'] };
@@ -49,6 +51,7 @@ if (faqKey) {
   if (t.length >= 2) faq.push([`Jaké ${c.name.toLowerCase()} najdu nejčastěji?`, `V nabídce obchodů je nejvíc produktů s parametrem ${t.map(([v, n]) => `${faqLabel[faqKey]!(v)} (${n})`).join(', ')}.`]);
 }
 faq.push([`Jak poznám, že ${c.one.toLowerCase()} bude kompatibilní?`, `Vyber ho v konfigurátoru: pravidla kompatibility zkontrolují patici, paměti, rozměry i napájení vůči ostatním dílům a chybějící údaj označí jako „Nelze ověřit“.`]);
+const title = longTitle.length<=60?longTitle:heading+' | Srovnání cen'+(low?' od '+formatCzk(low):'');
 const description = clip(`${c.intro} ${items.length} produktů s aktuální cenou v českých obchodech. Filtry podle parametrů, kontrola kompatibility a historie cen.`);
 const jsonld = [
   {
@@ -56,7 +59,7 @@ const jsonld = [
     '@type': 'ItemList',
     name: c.name,
     numberOfItems: items.length,
-    itemListElement: items.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(productUrl(p), SITE.url).href, name: p.name })),
+    itemListElement: pageItems(items).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(productUrl(p), SITE.url).href, name: p.name })),
   },
 ];
 ---
@@ -96,8 +99,7 @@ const jsonld = [
       {
         items.length ? (
           <>
-            <CategoryBrowser client:idle cat={c.key} />
-            <ProductList id="ssr-list" rows items={items.slice(0, 24)} />
+            <Listing cat={c.key} base={`/komponenty/${c.slug}/`} count={items.length} items={pageItems(items)} />
           </>
         ) : (
           <div class="panel p-8 text-center text-muted">V této kategorii zatím nemáme nabídky zapojených obchodů.</div>
@@ -142,5 +144,6 @@ const jsonld = [
       )
     }
     <p class="mt-4 text-[12px] text-muted">Ceny aktualizujeme jednou denně, naposledy {czDate(catalog().lastImport)}. Pořadí neovlivňuje výše provize.</p>
+    <Connections cat={c.key} />
   </div>
 </Base>

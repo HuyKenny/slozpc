@@ -1,12 +1,25 @@
 ---
+import CommunityLinks from '@/components/builds/CommunityLinks.astro';
 import Base from '@/layouts/Base.astro';
+import { publicBuilds } from '@/lib/community';
 import Community from '@/islands/build/Community';
 ---
-<Base noindex title="Veřejné PC sestavy a hodnocení komunity" description="Prohlédni si poslední PC sestavy návštěvníků, porovnej dnešní cenu a ohodnoť je bez registrace.">
+
+<Base
+  noindex={!publicBuilds().length}
+  title="Veřejné PC sestavy a hodnocení komunity"
+  description="Prohlédni si poslední PC sestavy návštěvníků, porovnej dnešní cenu a ohodnoť je bez registrace."
+>
   <div class="wrap py-8">
     <h1 class="text-[28px] sm:text-[36px]">Poslední sestavy komunity</h1>
-    <p class="mt-2 max-w-[72ch] text-ink-2">Tady najdeš až 24 nejnovějších sestav zveřejněných za posledních 30 dní. Ceny vycházejí z aktuálních nabídek bez dopravy. Sestavy hodnotí návštěvníci bez registrace, své hodnocení můžeš změnit.</p>
-    <div class="mb-6 mt-4 flex flex-wrap items-center gap-4"><a class="btn" href="/konfigurator/">Sestavit vlastní PC</a><a class="link" href="/sestavy/">Doporučené sestavy</a></div>
+    <p class="mt-2 max-w-[72ch] text-ink-2">
+      Tady najdeš až 24 nejnovějších sestav zveřejněných za posledních 30 dní. Ceny vycházejí z aktuálních nabídek bez dopravy. Sestavy
+      hodnotí návštěvníci bez registrace, své hodnocení můžeš změnit.
+    </p>
+    <div class="mb-6 mt-4 flex flex-wrap items-center gap-4">
+      <a class="btn" href="/konfigurator/">Sestavit vlastní PC</a><a class="link" href="/sestavy/">Doporučené sestavy</a>
+    </div>
     <Community client:load />
+    <CommunityLinks />
   </div>
 </Base>
