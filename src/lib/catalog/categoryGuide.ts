@@ -21,6 +21,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Integrovaná grafika a chladič', p: 'Intel s písmenem F (např. 14400F) a AMD Ryzen 5000 bez písmene G nemají integrovanou grafiku, sestava pak potřebuje grafickou kartu. Chladič v balení mají jen některé modely; TDP napoví, jak výkonné chlazení je potřeba.' },
     ],
     links: [
+      { href: '/poradna/am4-vs-am5/', label: 'Kdy přejít z AM4 na AM5' },
       { href: '/poradna/jak-vybrat-procesor/', label: 'Jak vybrat procesor' },
       { href: '/poradna/je-ryzen-5-5600-stale-dobra-volba/', label: 'Ryzen 5 5600: AM4, nebo AM5?' },
       { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
@@ -34,6 +35,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Rozměry a napájení', p: 'Porovnej délku karty s maximální délkou grafiky, kterou uvádí výrobce skříně. Výkonné karty potřebují přídavné napájení (8pin nebo 16pin 12V-2x6) a zdroj s výkonem, který doporučuje výrobce čipu.' },
     ],
     links: [
+      { href: '/poradna/co-je-ray-tracing/', label: 'Kdy zapnout ray tracing' },
       { href: '/nejlepsi-graficke-karty/', label: 'Žebříček: cena za FPS' },
       { href: '/poradna/jak-vybrat-grafickou-kartu/', label: 'Jak vybrat grafickou kartu' },
       { href: '/poradna/kolik-vram-potrebujes/', label: 'Kolik VRAM potřebuješ' },
@@ -51,6 +53,8 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Paměti, disky a připojení', p: 'Deska podporuje buď DDR4, nebo DDR5. Sleduj počet slotů M.2 pro NVMe disky, porty SATA, Wi-Fi a zadní konektory. Pro nejnovější procesory může být nutná aktualizace BIOSu; seznam podporovaných procesorů zveřejňuje výrobce desky.' },
     ],
     links: [
+      { href: '/poradna/jak-aktualizovat-bios/', label: 'Jak aktualizovat BIOS' },
+      { href: '/poradna/jak-pripojit-pc-k-wifi/', label: 'Jak připojit stolní PC k Wi-Fi' },
       { href: '/poradna/jak-vybrat-zakladni-desku/', label: 'Jak vybrat základní desku' },
       { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
     ],
@@ -63,6 +67,8 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Rychlost a profily', p: 'Rychlost (MT/s) a časování (CL) se zapnou profilem XMP nebo EXPO v BIOSu; bez něj paměť běží na základní rychlost. Ověř, jakou rychlost podporuje deska i procesor.' },
     ],
     links: [
+      { href: '/poradna/jak-zapojit-ram/', label: 'Do kterých slotů zapojit RAM' },
+      { href: '/poradna/xmp-a-expo/', label: 'Jak nastavit XMP a EXPO' },
       { href: '/poradna/kolik-ram-potrebuji/', label: 'Kolik RAM potřebuji' },
       { href: '/poradna/ddr4-vs-ddr5/', label: 'DDR4, nebo DDR5?' },
     ],
@@ -75,6 +81,8 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Kapacita a slot', p: 'Pro systém a pár her je rozumný základ 1 TB, na větší herní knihovnu 2 TB. Ověř, že deska má volný slot M.2 a podporuje délku disku (nejčastěji 2280).' },
     ],
     links: [
+      { href: '/poradna/jak-velky-ssd-disk/', label: 'Jakou kapacitu SSD zvolit' },
+      { href: '/poradna/klonovani-disku-na-ssd/', label: 'Jak přenést Windows na SSD' },
       { href: '/poradna/ssd-nvme-nebo-sata/', label: 'SSD: NVMe, nebo SATA?' },
       { href: '/poradna/m2-ssd-formaty-sloty-a-pcie/', label: 'M.2 SSD: formáty a sloty' },
       { href: '/komponenty/ssd-disky/nvme/', label: 'NVMe SSD' },
@@ -90,6 +98,8 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Účinnost, modularita, formát', p: 'Certifikace 80 PLUS (Bronze, Gold, Platinum) udává účinnost. Modulární kabeláž usnadní stavbu. Většina skříní bere zdroj ATX, malé skříně SFX.' },
     ],
     links: [
+      { href: '/poradna/spotreba-pc/', label: 'Spotřeba PC v korunách' },
+      { href: '/poradna/jak-vybrat-ups/', label: 'Jak vybrat UPS' },
       { href: '/poradna/jak-vybrat-zdroj/', label: 'Jak vybrat zdroj' },
       { href: '/nastroje/kalkulacka-zdroje/', label: 'Kalkulačka zdroje' },
     ],
@@ -111,6 +121,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Výška a skříň', p: 'Velké věžové chladiče mívají kolem 150–170 mm; porovnej výšku s maximem, které uvádí výrobce skříně, a hlídej i vysoké moduly pamětí.' },
     ],
     links: [
+      { href: '/poradna/teplota-procesoru/', label: 'Jak měřit teplotu CPU' },
       { href: '/poradna/teplovodiva-pasta-a-chlazeni/', label: 'Teplovodivá pasta a chlazení' },
       { href: '/poradna/vzduchovy-chladic-nebo-aio/', label: 'Vzduch, nebo AIO?' },
     ],
@@ -133,6 +144,8 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Obnovovací frekvence a panel', p: 'Pro hraní se hodí 144 Hz a víc. Panel IPS má věrné barvy, VA vyšší kontrast, OLED nejrychlejší odezvu a dokonalou černou.' },
     ],
     links: [
+      { href: '/poradna/jak-vybrat-monitor/', label: 'Jak vybrat monitor k PC' },
+      { href: '/poradna/ips-va-nebo-oled/', label: 'IPS, VA nebo OLED' },
       { href: '/komponenty/monitory/herni-144-hz/', label: 'Herní monitory 144 Hz+' },
       { href: '/komponenty/monitory/oled/', label: 'OLED monitory' },
       { href: '/komponenty/monitory/qhd-1440p/', label: 'QHD monitory' },
@@ -148,6 +161,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Připojení a rozložení', p: 'Bezdrátové klávesnice používají přijímač 2,4 GHz nebo Bluetooth, na hraní je rychlejší přijímač. Zkontroluj i rozložení kláves (CZ, US) a tvar klávesy Enter.' },
     ],
     links: [
+      { href: '/poradna/jak-vybrat-mechanickou-klavesnici/', label: 'Jak vybrat mechanickou klávesnici' },
       { href: '/komponenty/klavesnice/herni/', label: 'Herní klávesnice' },
       { href: '/komponenty/klavesnice/mechanicke/', label: 'Mechanické klávesnice' },
       { href: '/komponenty/klavesnice/bezdratove/', label: 'Bezdrátové klávesnice' },
@@ -161,6 +175,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Hmotnost a tvar', p: 'Lehké myši (pod 70 g) se hodí na rychlé střílečky. Tvar a úchop (dlaň, prsty, drápek) jsou otázka ruky, proto obchody uvádějí rozměry a hmotnost.' },
     ],
     links: [
+      { href: '/poradna/jak-vybrat-herni-mys/', label: 'Jak vybrat herní myš' },
       { href: '/komponenty/mysi/herni/', label: 'Herní myši' },
       { href: '/komponenty/mysi/bezdratove/', label: 'Bezdrátové myši' },
     ],
@@ -172,6 +187,7 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { h: 'Konzole', p: 'Ne každý bezdrátový headset funguje s PlayStationem nebo Xboxem; obchod u každého uvádí, pro které platformy je.' },
     ],
     links: [
+      { href: '/poradna/jak-vybrat-herni-sluchatka/', label: 'Jak vybrat sluchátka s mikrofonem' },
       { href: '/komponenty/headsety/herni/', label: 'Herní sluchátka' },
       { href: '/komponenty/headsety/bezdratove/', label: 'Bezdrátová sluchátka' },
       { href: '/komponenty/headsety/pro-playstation/', label: 'Headsety pro PlayStation' },

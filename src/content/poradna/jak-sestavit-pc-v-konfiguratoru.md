@@ -2,7 +2,7 @@
 title: "Jak sestavit PC v konfigurátoru: návod krok za krokem"
 description: "Sestavení PC online za pár minut: jak v PC konfigurátoru vybrat účel a rozpočet, projít díly s alternativami, číst kontrolu kompatibility a nakoupit nejlevněji."
 published: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 image:
   src: /images/poradna/jak-sestavit-pc-v-konfiguratoru-1200.webp
   alt: "Ruce při montáži základní desky do počítače"
@@ -58,6 +58,8 @@ Na stav můžeš kliknout a uvidíš konkrétní důvody. Podrobně to popisuje 
 ## Krok 4: nakup nejlevněji
 
 V souhrnu sestavy vidíš celkovou cenu a nabídky obchodů u každého dílu. Konfigurátor spočítá i **nejlevnější kombinaci obchodů**. Někdy se vyplatí koupit desku jinde než procesor. Kupuješ přímo v obchodě, my zboží neprodáváme.
+
+Před objednáním si projdi [nákupní přehled podle obchodů](/poradna/jak-nakoupit-pc-po-obchodech/). U menších položek porovnej úsporu za díl s cenou dalšího balíku.
 
 Sestava se ti uloží v prohlížeči, takže se k ní můžeš vrátit. Můžeš ji taky poslat odkazem kamarádovi, ať ji zkontroluje.
 

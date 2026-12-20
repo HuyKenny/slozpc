@@ -2,84 +2,116 @@
 import { asset } from '@/lib/asset';
 import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
-import Icon from '@/components/ui/Icon.astro';
 import { getCollection } from 'astro:content';
 import { SITE, czDate } from '@/lib/site';
+import { articleTopics, articleTopic } from '@/lib/guide/topics';
 
-const all = (await getCollection('poradna')).sort((a, b) => b.data.updated.localeCompare(a.data.updated) || a.data.title.localeCompare(b.data.title, 'cs'));
-const TOPICS: { id: string; label: string; test: RegExp }[] = [
-  { id: 'grafiky', label: 'Grafiky', test: /grafick|grafika/ },
-  { id: 'procesory', label: 'Procesory a chlazení', test: /procesor|pasta|chlazen|intel|amd/ },
-  { id: 'pameti', label: 'Paměti', test: /ram|ddr/ },
-  { id: 'disky-desky', label: 'Desky a disky', test: /desk|ssd|hdd/ },
-  { id: 'stavba', label: 'Stavba, nákup a testy', test: /sestavit|slozit|skrin|zdroj|pocitac|komponenty/ },
-];
-const topicOf = (id: string) => TOPICS.find((t) => t.test.test(id))?.id ?? 'stavba';
-const [lead, ...rest] = all;
+const all = await getCollection('poradna');
+const byId = new Map(all.map((article) => [article.id, article]));
+const groups = articleTopics.map((topic) => ({
+  ...topic,
+  items: topic.articles.flatMap((id) => byId.get(id) ?? []),
+}));
+// New articles remain discoverable even before an editor assigns a topic.
+const other = all.filter((article) => !articleTopic(article.id));
+if (other.length) groups.push({ id: 'dalsi', label: 'Další návody', items: other, articles: [], links: [] });
+const topics = groups.filter((topic) => topic.items.length);
 const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Poradna SložPC',
+    name: 'PC poradna SložPC',
     url: `${SITE.url}/poradna/`,
     hasPart: all.map((a) => ({ '@type': 'Article', headline: a.data.title, url: `${SITE.url}/poradna/${a.id}/` })),
   },
 ];
 ---
 
-<Base title="Poradna: jak vybrat komponenty a složit PC" description="Jak vybrat grafiku, procesor, desku, paměti, SSD, skříň i zdroj a jak počítač složit. Krátce, srozumitelně a se zdroji od výrobců." jsonld={jsonld}>
+<Base title="PC poradna | Výběr komponent, stavba PC a řešení problémů" description="Návody pro výběr dílů, stavbu a opravu počítače. Zjisti, proč chybí obraz, jak zrychlit hry, přenést Windows na SSD nebo připojit dva monitory." jsonld={jsonld}>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Poradna', href: '/poradna/' }]} />
-    <div class="mx-auto mt-3 max-w-[1140px]">
+    <div id="poradna" class="mx-auto mt-3 max-w-[1140px] scroll-mt-40">
       <header class="panel p-5 sm:p-8">
-        <p class="eyebrow">Poradna</p>
-        <h1 class="mt-1 text-[30px] leading-[1.1] sm:text-[42px]">Než koupíš díly, <span class="hl">přečti si tohle</span></h1>
-        <p class="mt-3 max-w-[64ch] text-[16px] text-ink-2">Krátké návody bez marketingové vaty: jak vybrat grafiku, procesor nebo zdroj, na co si dát pozor a jak to celé poskládat. Každý článek má zdroje od výrobců a datum poslední kontroly.</p>
+        <p class="eyebrow">{all.length} článků · {topics.length} témat</p>
+        <h1 class="mt-1 text-[30px] leading-[1.1] sm:text-[42px]">PC <span class="hl">poradna</span></h1>
+        <p class="mt-3 max-w-[65ch] text-[16px] text-ink-2">Vyber díly, sestav počítač nebo zjisti, proč nefunguje. U každého návodu najdeš zdroje a datum poslední aktualizace.</p>
+        <div id="guide-filter" class="mt-4" role="search" hidden>
+          <label for="guide-query" class="font-bold">Hledat v poradně</label>
+          <div class="mt-1 flex max-w-[660px] flex-wrap gap-2">
+            <input id="guide-query" type="search" class="min-w-0 flex-auto rounded-lg border-2 border-frame bg-bg px-3 py-2 text-base text-ink" placeholder="Třeba SSD, FPS nebo BIOS" autocomplete="off" />
+            <button type="button" class="btn btn-ghost" hidden>Vymazat</button>
+          </div>
+          <p role="status" class="mt-2 text-sm text-ink-2"></p>
+        </div>
         <nav class="mt-4 flex flex-wrap gap-2" aria-label="Témata">
-          {TOPICS.filter((t) => all.some((a) => topicOf(a.id) === t.id)).map((t) => <a class="chip" href={`#${t.id}`}>{t.label}</a>)}
+          {topics.map((t) => <a data-topic={t.id} class="chip min-h-9" href={`#${t.id}`}>{t.label}</a>)}
         </nav>
       </header>
 
-      {
-        lead && (
-          <a href={`/poradna/${lead.id}/`} class="card card-hover mt-5 grid overflow-hidden no-underline md:grid-cols-[1.2fr_1fr]">
-            <img src={asset(lead.data.image.src)} alt={lead.data.image.alt} width="1200" height="675" class="aspect-[16/9] h-full w-full border-b-2 border-frame object-cover md:border-b-0 md:border-r-2" />
-            <span class="flex flex-col justify-center p-5 sm:p-7">
-              <span class="eyebrow">Nejnovější</span>
-              <span class="font-display mt-1 text-[24px] font-extrabold leading-tight sm:text-[28px]">{lead.data.title}</span>
-              <span class="mt-2 text-[15px] text-ink-2">{lead.data.description}</span>
-              <span class="mt-3 inline-flex items-center gap-1 text-[14px] font-bold text-accent-ink">Číst článek<Icon name="arrow-right" size={14} /></span>
-            </span>
-          </a>
-        )
-      }
-
-      {
-        TOPICS.map((t) => {
-          const items = rest.filter((a) => topicOf(a.id) === t.id);
-          return (
-            items.length > 0 && (
-              <section id={t.id} class="mt-8 scroll-mt-40" aria-labelledby={`${t.id}-h`}>
-                <h2 id={`${t.id}-h`} class="text-[24px]">{t.label}</h2>
-                <ul class="reveal-grid mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((a) => (
-                    <li>
-                      <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
-                        <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt={a.data.image.alt} width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
-                        <span class="flex flex-1 flex-col p-4">
-                          <span class="font-display text-[18px] font-extrabold leading-snug">{a.data.title}</span>
-                          <span class="mt-1.5 line-clamp-3 text-[14px] text-ink-2">{a.data.description}</span>
-                          <span class="mt-auto pt-3 text-[12px] text-muted">Aktualizováno {czDate(a.data.updated)}</span>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          );
-        })
-      }
+      {topics.map((topic) => (
+        <section data-guides id={topic.id} class="mt-8 scroll-mt-40" aria-labelledby={`${topic.id}-h`}>
+          <div class="flex items-center justify-between gap-3">
+            <h2 id={`${topic.id}-h`} class="text-[22px] sm:text-[24px]">{topic.label}</h2>
+            <a href="#poradna" class="link shrink-0 text-sm">Na témata ↑</a>
+          </div>
+          <ul class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {topic.items.map((a) => (
+              <li>
+                <a href={`/poradna/${a.id}/`} class="card card-hover flex h-full flex-col overflow-hidden no-underline">
+                  <img src={asset(a.data.image.src.replace('-1200.', '-640.'))} alt={a.data.image.alt} width="640" height="360" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b-2 border-frame object-cover" />
+                  <span class="flex flex-1 flex-col p-4">
+                    <span data-search class="font-display text-[18px] font-extrabold leading-snug">{a.data.title}</span>
+                    <span data-search class="mt-1.5 line-clamp-3 text-[14px] text-ink-2">{a.data.description}</span>
+                    <span class="mt-auto pt-3 text-[12px] text-muted">Aktualizováno {czDate(a.data.updated)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   </div>
 </Base>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('#guide-filter')!;
+  const query = filter.querySelector('input')!;
+  const clear = filter.querySelector('button')!;
+  const message = filter.querySelector('[role=status]')!;
+  const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}|-/gu, '');
+  const topics = Array.from(document.querySelectorAll<HTMLElement>('[data-guides]'), (section) => ({
+    section,
+    link: document.querySelector<HTMLAnchorElement>(`[data-topic="${section.id}"]`)!,
+    cards: Array.from(section.querySelectorAll('li'), (item) => ({
+      item,
+      text: normalize(Array.from(item.querySelectorAll('[data-search]'), (el) => el.textContent).join(' ')),
+    })),
+  }));
+
+  function search() {
+    const terms = normalize(query.value).split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const { section, link, cards } of topics) {
+      let matches = 0;
+      for (const { item, text } of cards) {
+        item.hidden = !terms.every((term) => text.includes(term));
+        if (!item.hidden) matches++;
+      }
+      section.hidden = link.hidden = matches === 0;
+      count += matches;
+    }
+    clear.hidden = !query.value;
+    message.textContent = !terms.length ? '' : count ? `Počet výsledků ${count}` : 'Žádný článek neodpovídá. Zkus kratší výraz nebo jiné slovo.';
+  }
+
+  query.addEventListener('input', search);
+  clear.addEventListener('click', () => {
+    query.value = '';
+    search();
+    query.focus();
+  });
+  window.addEventListener('pageshow', search);
+  filter.hidden = false;
+  search();
+</script>

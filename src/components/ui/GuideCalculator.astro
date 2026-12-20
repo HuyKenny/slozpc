@@ -1,0 +1,107 @@
+---
+interface Props {
+  kind: 'screen' | 'video' | 'ssd';
+}
+const { kind } = Astro.props;
+const options: Record<Props['kind'], { legend: string; fields: [string, string, boolean][]; note: string }> = {
+  screen: {
+    legend: 'Spočítej si rozměry a jemnost monitoru',
+    fields: [
+      ['Úhlopříčka (palce)', '27', false],
+      ['Šířka (px)', '2560', true],
+      ['Výška (px)', '1440', true],
+    ],
+    note: 'Výsledek platí pro rovnou obrazovku se čtvercovými pixely. Rámeček ani stojan v rozměrech nejsou.',
+  },
+  video: {
+    legend: 'Kolik místa zaberou záběry?',
+    fields: [
+      ['Datový tok (Mb/s)', '100', false],
+      ['Hodin na kameru', '2', false],
+      ['Počet kamer', '3', true],
+    ],
+    note: 'Počítáme se stejnou dobou záznamu a průměrným datovým tokem na každé kameře. Proxy, export a zálohu přičti zvlášť.',
+  },
+  ssd: {
+    legend: 'Kolik dat zapisuješ na SSD?',
+    fields: [
+      ['První odečet (TB)', '18,2', false],
+      ['Druhý odečet (TB)', '18,9', false],
+      ['Počet dnů', '14', true],
+    ],
+    note: 'Roční odhad vychází ze stejného tempa zápisu po 365 dnů. Datum selhání disku z něj určit nelze.',
+  },
+};
+const { legend, fields, note } = options[kind];
+---
+
+<fieldset
+  id="vypocet"
+  hidden
+  data-calculator={kind}
+  class="my-7 min-w-0 scroll-mt-44 rounded-lg border-2 border-frame bg-accent-soft p-4 text-ink"
+>
+  <legend class="max-w-full rounded-lg border-2 border-frame bg-bg px-2 font-bold">{legend}</legend>
+  <div class="grid gap-3 sm:grid-cols-3">
+    {
+      fields.map(([name, value, whole]) => (
+        <label class="min-w-0 text-sm font-semibold">
+          {name}
+          <input
+            type="text"
+            inputmode={whole ? 'numeric' : 'decimal'}
+            maxlength="10"
+            value={value}
+            class="mt-1 block w-full min-w-0 rounded-lg border-2 border-frame bg-bg px-3 py-2 text-base"
+          />
+        </label>
+      ))
+    }
+  </div>
+  <output class="mt-4 block font-bold" aria-live="polite"></output>
+  <small class="mt-1 block text-sm">{note}</small>
+</fieldset>
+
+<script>
+  const format = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 }).format;
+  for (const calculator of document.querySelectorAll<HTMLFieldSetElement>('[data-calculator]')) {
+    const inputs = Array.from(calculator.querySelectorAll('input'));
+    const output = calculator.querySelector('output')!;
+    function calculate() {
+      const kind = calculator.dataset.calculator;
+      const values = inputs.map((input, i) => {
+        const raw = input.value.trim().replace(',', '.');
+        const number = Number(raw);
+        const valid =
+          /^\d+(\.\d+)?$/.test(raw) &&
+          (number > 0 || (number === 0 && kind === 'ssd' && i < 2)) &&
+          (input.inputMode !== 'numeric' || Number.isInteger(number));
+        input.setAttribute('aria-invalid', String(!valid));
+        return valid ? number : NaN;
+      });
+      const invalid = values.findIndex(Number.isNaN);
+      if (invalid >= 0) {
+        if (inputs[invalid]?.inputMode === 'numeric') return 'Zadej kladné celé číslo.';
+        return kind === 'ssd'
+          ? 'Zadej oba odečty v TB. Použít můžeš i desetinnou čárku.'
+          : 'Zadej kladné číslo. Použít můžeš i desetinnou čárku.';
+      }
+      const [a, b, c] = values as [number, number, number];
+      if (kind === 'screen') {
+        const ppi = Math.hypot(b, c) / a;
+        return `Obraz má přibližně ${format((b * 2.54) / ppi)} × ${format((c * 2.54) / ppi)} cm a jemnost ${format(ppi)} PPI.`;
+      }
+      if (kind === 'video') return `Na záběry potřebuješ přibližně ${format((a * b * c * 3600) / 8000)} GB.`;
+      if (b < a) return 'Druhý odečet ze stejného disku musí být alespoň tak vysoký jako první.';
+      const daily = (b - a) / c;
+      return `Za den zapíšeš průměrně ${format(daily * 1000)} GB, za rok přibližně ${format(daily * 365)} TB.`;
+    }
+    const update = () => {
+      output.value = calculate();
+    };
+    calculator.addEventListener('input', update);
+    update();
+    calculator.hidden = false;
+    document.querySelector<HTMLElement>('[data-guide-calc-link]')?.removeAttribute('hidden');
+  }
+</script>

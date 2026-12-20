@@ -1,5 +1,7 @@
 ---
 import ArticleContent from '@/components/products/ArticleContent.astro';
+import GuideCalculator from '@/components/ui/GuideCalculator.astro';
+import { articleTopic } from '@/lib/guide/topics';
 import { asset } from '@/lib/asset';
 import Page from '@/layouts/Page.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -13,14 +15,13 @@ export async function getStaticPaths() {
 }
 const { a, all } = Astro.props as { a: CollectionEntry<'poradna'>; all: CollectionEntry<'poradna'>[] };
 const { Content, headings } = await render(a);
-const nextLinks = /grafick|vram|rtx|dlss|bottleneck|herni|fps/.test(a.id)
-  ? [['/porovnani/','Srovnání výkonu grafik'],['/herni-pc/144-fps/','Herní PC na 144 FPS'],['/kompatibilita/grafika-a-zdroj/','Výběr zdroje ke grafice']]
-  : /ssd|hdd/.test(a.id)?[['/kompatibilita/ssd-a-deska/','Jaký disk pasuje do desky']]
-  : /procesor|amd|ryzen|desku|ram|ddr|chladic|chlazeni/.test(a.id)?[['/kompatibilita/procesor-a-deska/','Kontrola procesoru a desky'],['/kompatibilita/ram-a-deska/','Výběr pamětí pro desku'],['/porovnani/','Porovnání procesorů']]
-  : [['/sestavy/','Dnešní ceny sestav'],['/kompatibilita/','Ověření dílů před nákupem'],['/herni-pc/','PC podle hry a rozpočtu']];
+const topic = articleTopic(a.id);
+const nextLinks = topic?.links ?? [['/sestavy/', 'Dnešní ceny sestav'], ['/kompatibilita/', 'Ověření dílů před nákupem']];
+const calculator = a.id === 'jak-vybrat-monitor' ? 'screen' : a.id === 'pc-na-strih-videa' ? 'video' : a.id === 'zivotnost-ssd' ? 'ssd' : null;
 const toc = headings.filter((h) => h.depth === 2);
-const related = all.filter((x) => a.data.related.includes(x.id));
-const more = [...related, ...all.filter((x) => x.id !== a.id && !a.data.related.includes(x.id)).sort((x, y) => y.data.updated.localeCompare(x.data.updated))].slice(0, 3);
+const related = a.data.related.flatMap((id) => all.find((x) => x.id === id) ?? []);
+const sameTopic = all.filter((x) => x.id !== a.id && !a.data.related.includes(x.id) && topic?.articles.includes(x.id));
+const more = [...related, ...sameTopic].slice(0, 3);
 const words = (a.body ?? '').split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(2, Math.round(words / 200));
 const jsonld = [
@@ -42,7 +43,7 @@ const jsonld = [
 ---
 
 <Page title={a.data.title} description={a.data.description} crumbs={[{ name: 'Poradna', href: '/poradna/' }, { name: a.data.title, href: `/poradna/${a.id}/` }]} jsonld={jsonld} ogImage={a.data.image.src} ogImageAlt={a.data.image.alt} ogType="article" published={a.data.published} modified={a.data.updated}>
-  <p slot="kicker" class="eyebrow mb-2">Poradna · {minutes} min čtení · aktualizováno {czDate(a.data.updated)}</p>
+  <p slot="kicker" class="eyebrow mb-2"><a href={topic ? `/poradna/#${topic.id}` : '/poradna/'}>{topic?.label ?? 'Poradna'}</a> · {minutes} min čtení · aktualizováno {czDate(a.data.updated)}</p>
   <figure slot="hero" class="mt-5">
     <img src={asset(a.data.image.src)} srcset={`${asset(a.data.image.src.replace('-1200.', '-640.'))} 640w, ${asset(a.data.image.src)} 1200w`} sizes="(min-width: 900px) 720px, 100vw" alt={a.data.image.alt} width="1200" height="675" fetchpriority="high" class="aspect-[16/9] w-full rounded-lg border-2 border-frame object-cover" />
     <figcaption class="mt-1.5 text-[12px] text-muted">
@@ -52,6 +53,7 @@ const jsonld = [
   <p class="!text-[18px] !leading-relaxed text-ink">{a.data.description}</p>
   {a.data.live === 'prices' && <LivePrices />}
   <ArticleContent><Content /></ArticleContent>
+  {calculator && <GuideCalculator kind={calculator} />}
   <h2>Zdroje</h2>
   <ul>
     {
@@ -95,6 +97,7 @@ const jsonld = [
                 </a>
               </li>
             ))}
+            {calculator && <li data-guide-calc-link hidden><a class="link" href="#vypocet">Vlastní výpočet</a></li>}
           </ol>
         </nav>
       )
