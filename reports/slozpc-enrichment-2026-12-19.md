@@ -24,6 +24,10 @@ Unchanged (not stated unambiguously in feed text): GPU length 52 %, PSU length 4
 ## Remaining gaps by brand (candidates for phase B, manufacturer data)
 GPU length: Gigabyte 34, ASUS 17, Gainward 9, Sapphire 9, Palit 8. PSU length: FSP 38, Evolveo 14, ASRock 14, Seasonic 11. Cooler height: Akasa 13, Xilence 12, Cooler Master 8, Arctic 7. Board M.2: ASRock 56, ASUS 33, Gigabyte 26. Case max PSU: Montech 29, Cooler Master 20, Hyte 17.
 
+## Phase B decision (20. 12.): EAN-keyed shop feed instead of manufacturer scraping
+BScom's feed description is a one-line technical sentence with an EAN ("4× SATA III, 2× M.2", "hloubka 144 mm", "max. výška chladiče 165 mm"). Read literally by `textSpecs.ts`, validated against values we already hold from Smarty before use: PSU length 52/53 agree, SATA 246/247, M.2 234/249, case cooler limit 168/182, case GPU limit 172/182, SSD read 79/83. Disagreements keep the primary value and are logged.
+Live result (build 50557110729): SSD read speed 65 → 93 %, PSU length 45 → 70 %. Boards M.2/SATA, case max PSU length and cooler height did not move: the missing ones are mostly Alza-only products that BScom does not list.
+
 ## Phase B (manufacturers): investigated 20. 12., not implemented
 - Blocked for robots (HTTP 403 / bot challenge, not bypassed): Gigabyte, MSI, ASRock (Incapsula), Alza product pages, Noctua (429).
 - Reachable with a plain fetch: ASUS (CZ sitemap, `/techspec/` pages with dimensions, power connector, slots), FSP (sitemap, spec table with D×W×H), Seasonic, Gainward.

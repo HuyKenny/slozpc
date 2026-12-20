@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.1 (2026-12-20)
+- BScom technical sentence read literally to fill gaps (board M.2/SATA, PSU length, case cooler/GPU/PSU limits, SSD read speed), validated against Smarty values; shop flag `textSpecs`. Disputed non-defining values of candidate groups are dropped instead of taking the first.
+
 ## 1.10.0 (2026-12-19)
 - Missing parameters are filled from the literal Alza text of the same EAN (GPU PCIe/power connector, PSU efficiency/modularity, case fans, SSD read speed, cooler height/TDP, AIO sockets, CPU TDP/iGPU, board max memory); primary source wins, disagreements are logged, nothing estimated.
 - `spec-coverage.ts` reports how many products carry each parameter.
