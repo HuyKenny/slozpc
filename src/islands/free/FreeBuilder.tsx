@@ -284,6 +284,7 @@ export default function FreeBuilder() {
             </div>
           </div>
         )}
+        {items.length > 0 && <a class="btn btn-primary" href={'/nakup/?b='+encodeBuild(items)}>Nákup podle obchodů</a>}
         <PlansCard lines={lines} all={allLines} />
         <BuildExtras build={build} total={total} complete={!report.missing.length} />
         <div class="card grid gap-2 p-5 text-[14px]">

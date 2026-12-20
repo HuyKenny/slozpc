@@ -25,7 +25,7 @@ const { preset, result: own, answer } = Astro.props as { preset: Preset; result:
 // over-budget page shows the cheapest gaming build that exists
 const result: Result = own.ok ? own : (answer?.cheapest ?? own);
 const over = !own.ok && answer?.cheapest ? answer.cheapest.total - preset.req.budget : 0;
-const link = `/konfigurator/?b=${encodeBuild(result.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 })))}`;
+const link = `/konfigurator/?preset=${preset.slug}&b=${encodeBuild(result.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 })))}`;
 const others = presetResults().filter((x) => x.result.ok && x.preset.slug !== preset.slug);
 const budget = formatCzk(preset.req.budget);
 const indexable = own.ok || !!(answer && (answer.prebuilt.length || answer.igpu));
@@ -120,7 +120,7 @@ const jsonld = [
         <section class="prose-sp mt-8">
           <h2>Jak sestavu skládáme</h2>
           <p>
-            Rozpočet rozdělíme mezi komponenty podle účelu počítače. U procesoru a grafické karty vybereme nejvyšší model, jehož nejlevnější nabídka se vejde do jeho části rozpočtu; ostatní díly bereme nejlevnější, které s nimi prošly kontrolou kompatibility. Výkon ve hrách neodhadujeme: FPS ukazujeme jen naměřená v publikovaném testu stejné grafiky.
+            Počítáme cenu celé sestavy. Porovnáváme kombinace procesoru, desky, paměti, grafiky, disků, chlazení, skříně a zdroje. U her dáváme přednost grafikám s měřením v cílovém rozlišení. FPS porovnáváme jen v rámci jednoho testu.
           </p>
           <p>Sestava se mění každý den podle cen. Když se do rozpočtu nevejde, řekneme ti to na rovinu a ukážeme, co se do něj vejde.</p>
         </section>
@@ -130,7 +130,8 @@ const jsonld = [
           <p class="eyebrow">Cena sestavy</p>
           <p class="num mt-1 text-[30px] font-semibold">{formatCzk(result.total)}</p>
           <p class="text-[12px] text-muted">nejnižší ceny k {czDate(catalog().lastImport)}, bez dopravy</p>
-          <a class="btn btn-primary mt-4 w-full" href={link}>Upravit v konfigurátoru <Icon name="arrow-right" size={16} /></a>
+          {result.ok && <a class="btn btn-primary mt-4 w-full" href={link.replace('/konfigurator/', '/nakup/')}>Nákup podle obchodů</a>}
+          <a class="btn mt-2 w-full" href={link}>Upravit v konfigurátoru <Icon name="arrow-right" size={16} /></a>
         </div>
         <nav class="card mt-4 p-4" aria-label="Další sestavy">
           <p class="text-[14px] font-medium">Další sestavy</p>

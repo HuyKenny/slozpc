@@ -1,4 +1,4 @@
-// The visitor's builds, kept only in their browser (localStorage). Nothing is sent to a server.
+// Private by default. Sharing or publishing requires a separate action.
 import { atom } from 'nanostores';
 import { decodeBuild, encodeBuild, type ShareItem } from '@/lib/validation/share';
 
@@ -9,6 +9,7 @@ export interface SavedBuild {
   updated: string;
   /** the visitor's budget in Kč (optional, local only) */
   budget?: number;
+  request?: import('@/lib/recommendation').Request;
 }
 interface Store {
   v: 1;
@@ -92,10 +93,10 @@ export const deleteBuild = (id: string) =>
       }
     }
   });
-export const newBuild = (items: ShareItem[] = [], name = 'Nová sestava') =>
+export const newBuild = (items: ShareItem[] = [], name = 'Nová sestava', request?: SavedBuild['request']) =>
   mutate((s) => {
     const id = newId();
-    s.builds[id] = { id, name, items: decodeBuild(encodeBuild(items)), updated: new Date().toISOString() };
+    s.builds[id] = { id, name, request, budget: request ? request.budget / 100 : undefined, items: decodeBuild(encodeBuild(items)), updated: new Date().toISOString() };
     s.current = id;
   });
 export const duplicateBuild = () => {

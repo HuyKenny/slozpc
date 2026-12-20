@@ -2,6 +2,10 @@
 
 Goal: SložPC runs for 0 Kč/month beyond the domain. A failed import is acceptable; an unexpected bill is not.
 
+## Community exception (20 December 2026)
+
+The cost guard continues to apply to the static site. The owner authorized one separate Worker and D1 database for opt-in publication and voting at `/api/komunita/*`. The table below applies to the static site. Dynamic usage is metered separately. No paid plan was added. The community endpoint limits writes and retained builds. These limits are not an account spending cap. See `community/README.md`.
+
 ## Official limits vs. internal limits
 
 | Service | Official free limit (checked 2026-11-28) | What we use | Internal limit (enforced) |
@@ -15,7 +19,7 @@ Goal: SložPC runs for 0 Kč/month beyond the domain. A failed import is accepta
 | eHub feed | free for approved publishers | 1 download/day (~110 MB) | shrink guard (< 50 % of last good → keep previous) |
 | Canva | used manually for brand assets only | — | no runtime dependency |
 
-The Cloudflare account was on Workers Paid until 22. 12. 2026 (cancellation already scheduled). Static assets are not billed on either plan, and the project has no Worker code or bindings, so it cannot create usage-based charges.
+The Cloudflare account was on Workers Paid until 22. 12. 2026 (cancellation already scheduled). Static assets are not billed on either plan, and the primary site has no Worker code or bindings. The community exception above is separate.
 
 ## Runtime guard (`scripts/imports/guard.ts`)
 - **Kill switch** `IMPORT_ENABLED` (repo variable). Default `false` = no network requests at all.
@@ -33,4 +37,4 @@ The Cloudflare account was on Workers Paid until 22. 12. 2026 (cancellation alre
 Fails on Worker code/bindings in `wrangler.jsonc`, a private repo, too many/too large files.
 
 ## Public API abuse
-There is no public API: everything is static files. Nothing a visitor does triggers an import, a database write or a paid operation.
+No request can trigger an import. Only the community API can write to D1.

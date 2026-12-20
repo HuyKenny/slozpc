@@ -2,7 +2,7 @@
 import Page from '@/layouts/Page.astro';
 ---
 
-<Page title="Informace o cookies" h1="Cookies" description="Jaké cookies a data v prohlížeči SložPC používá: měření návštěvnosti Google Analytics jen s vaším souhlasem, žádné reklamní cookies." updated="29. 11. 2026">
+<Page title="Informace o cookies" h1="Cookies" description="Jaké cookies a data v prohlížeči SložPC používá: měření návštěvnosti Google Analytics jen s vaším souhlasem, žádné reklamní cookies." updated="20. 12. 2026">
   <h2>Měření návštěvnosti (jen se souhlasem)</h2>
   <p>
     Používáme Google Tag Manager a Google Analytics (Google Ireland Ltd.) v režimu souhlasu (Google Consent Mode). Dokud v liště nedáte souhlas, neukládají se žádné analytické cookies ani identifikátory a do Googlu
@@ -13,6 +13,8 @@ import Page from '@/layouts/Page.astro';
   <h2>Data v prohlížeči nutná pro funkce webu</h2>
   <p>Do úložiště prohlížeče (localStorage) ukládáme jen to, co je nutné pro funkce, které sami používáte:</p>
   <ul>
+    <li><code>slozpc:watches:v1</code> pro sledování cen celých sestav,</li>
+    <li><code>slozpc:community:v1</code>, <code>slozpc:published:*</code> a <code>slozpc:vote:*</code> pro správu publikovaných sestav a hlasů,</li>
     <li><code>slozpc:builds:v1</code> — vaše sestavy v konfigurátoru,</li>
     <li><code>slozpc:compare:v1</code> — produkty v porovnání,</li>
     <li><code>slozpc:theme</code> — zvolený světlý nebo tmavý režim,</li>

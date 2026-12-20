@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro';
+import Shopping from '@/islands/build/Shopping';
+---
+<Base noindex title="Nákup sestavy podle obchodů" description="Porovnej cenu jednotlivých dílů, počet obchodů a známé náklady na dopravu. Nakupuj podle přehledného seznamu.">
+  <div class="wrap max-w-[960px] py-6">
+    <h1 class="mb-5 text-[28px] sm:text-[36px]">Nákup podle obchodů</h1>
+    <Shopping client:load />
+  </div>
+</Base>

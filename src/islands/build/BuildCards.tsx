@@ -121,7 +121,7 @@ export function AvoidShops({ lines }: { lines: Line[] }) {
 /** lines = price lines with the visitor's shop choices applied; all = the same lines with every offer (for the avoid toggles). */
 export function PlansCard({ lines, all }: { lines: Line[]; all?: Line[] }) {
   if (lines.length < 2) return null;
-  const plans = optimize(lines);
+  const plans = optimize(lines,10);
   return (
     <div class="card p-5">
       <h3 class="text-[17px]">Kde nakoupit</h3>
@@ -138,13 +138,13 @@ export function PlansCard({ lines, all }: { lines: Line[]; all?: Line[] }) {
                 {l}
                 <span class="block text-[12.5px] text-muted">{a.shops.map(merchantName).join(' + ')}</span>
               </dt>
-              <dd class="num font-bold">{formatCzk(a.total ?? a.items)}</dd>
+              <dd class="num text-right font-bold">{formatCzk(a.total ?? a.items)}<small class="block font-normal">{a.total == null ? 'bez dopravy' : 'včetně dopravy'}</small></dd>
             </div>
           ) : null,
         )}
       </dl>
       <p class="mt-2 text-[12px] text-muted">
-        {plans.shippingKnown ? 'Včetně dopravy uvedené obchody.' : 'Bez dopravy, pokud ji obchod neuvádí.'}
+        Konečnou cenu ověř v košíku.
       </p>
       <AvoidShops lines={all ?? lines} />
     </div>

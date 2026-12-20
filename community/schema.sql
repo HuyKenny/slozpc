@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS builds (
+  id TEXT PRIMARY KEY,
+  parts TEXT NOT NULL UNIQUE,
+  author TEXT NOT NULL,
+  created INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE INDEX IF NOT EXISTS builds_by_date ON builds(created DESC,id DESC);
+CREATE TABLE IF NOT EXISTS votes (
+  build TEXT NOT NULL REFERENCES builds(id) ON DELETE CASCADE,
+  voter TEXT NOT NULL,
+  stars INTEGER NOT NULL CHECK(stars BETWEEN 1 AND 5),
+  PRIMARY KEY (build,voter)
+) WITHOUT ROWID;

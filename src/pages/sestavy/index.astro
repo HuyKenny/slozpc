@@ -6,7 +6,7 @@ import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import BuildCollage from '@/components/builds/BuildCollage.astro';
 import BuildFps from '@/components/builds/BuildFps.astro';
-import Icon from '@/components/ui/Icon.astro';
+
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { formatCzk } from '@/lib/pricing';
 import { catalog } from '@/lib/data';
@@ -24,7 +24,7 @@ const date = catalog().lastImport;
 const cheapestGaming = groups.find((g) => g.id === 'herni')?.items.slice().sort((a, b) => a.result.total - b.result.total)[0];
 const faq: [string, string][] = [
   ['Kolik stojí PC sestava?', `Nejlevnější kompatibilní sestava dnes vychází na ${formatCzk(low)}${cheapestGaming ? `, nejlevnější herní na ${formatCzk(cheapestGaming.result.total)}` : ''} (ceny k ${czDate(date)}, bez dopravy).`],
-  ['Jak sestavy skládáte?', 'Rozpočet rozdělíme mezi díly podle účelu, u procesoru a grafiky vybereme nejvyšší model, který se do své části vejde, a ostatní díly bereme nejlevnější, které s nimi projdou kontrolou kompatibility (patice, paměti, rozměry, zdroj). Zveřejníme jen sestavu bez konfliktu a bez chybějícího údaje.'],
+  ['Jak sestavy skládáte?', 'Porovnáváme cenu a kompatibilitu celých sestav podle účelu, parametrů a dostupných měření grafických karet. Zveřejníme jen sestavu bez konfliktu a bez chybějícího údaje.'],
   ['Můžu si sestavu upravit?', 'Jasně. Tlačítkem „Upravit v konfigurátoru“ si ji otevřeš a vyměníš jakýkoli díl. Kompatibilitu hlídáme dál a cenu přepočítáme.'],
   ['Proč se sestavy mění?', 'Ceny dílů se mění každý den. Sestavy proto skládáme každé ráno znovu, aby za stejný rozpočet dávaly co nejvíc.'],
 ];
@@ -48,6 +48,7 @@ const jsonld = [
       </p>
       <nav class="mt-4 flex flex-wrap gap-2" aria-label="Typy sestav">
         {groups.map((g) => <a class="chip" href={`#${g.id}`}>{g.title}</a>)}
+        <a class="chip" href="/komunita/">Poslední sestavy komunity</a>
         <a class="chip" href="/herni-pc/">Herní PC podle rozpočtu</a>
       </nav>
     </header>

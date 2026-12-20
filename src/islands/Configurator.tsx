@@ -16,6 +16,7 @@ import type { Cand } from '@/lib/recommendation';
 import { $store, currentBuild, deleteBuild, duplicateBuild, initStore, newBuild, renameBuild, selectBuild, setBudget, setItems } from './buildStore';
 import { loadCategory, rowOffers, toPart } from './data';
 import { I, Img, StatusChip, StatusExplain, useBump } from './ui';
+import { usePrefs, allowedOffers } from './shopPrefs';
 import { Picker } from './Picker';
 
 interface Resolved {
@@ -76,9 +77,16 @@ export default function Configurator() {
     };
   }, [store, encodeBuild(items)]);
 
+  const prefs = usePrefs();
+  function preferred(row: CatalogRow) {
+    if (!prefs.pick[row.id] && !prefs.avoid.length) return row;
+    const shops = new Set(allowedOffers(row.id,rowOffers(row),prefs).map(o=>o.shop));
+    const o = row.o.filter(x=>shops.has(x[0]));
+    return {...row,o,p:o[0]?.[1] ?? null};
+  }
   const resolved: Resolved[] = items.map((item) => {
     const hit = rows.get(item.id);
-    return { item, row: hit?.row ?? null, cat: hit?.cat ?? null };
+    return hit && CAT[hit.cat].slot === item.slot ? { item, row: preferred(hit.row), cat: hit.cat } : {item,row:null,cat:null};
   });
 
   const partsBuild: Build = useMemo(() => {
@@ -92,8 +100,8 @@ export default function Configurator() {
   const lines: Line[] = resolved.filter((r) => r.row).map((r) => ({ id: r.item.id, name: r.row!.n, qty: r.item.qty, offers: rowOffers(r.row!) }));
   const price = buildPrice(lines);
   const totalBump = useBump<HTMLParagraphElement>(price.total);
-  const plans = useMemo(() => (lines.length ? optimize(lines) : null), [lines.map((l) => `${l.id}.${l.qty}`).join()]);
-  const pool: Cand[] = useMemo(() => [...rows.values()].filter((x) => x.row.p).map(({ row, cat }) => ({ id: row.id, cat, n: row.n, b: row.b, p: row.p!, sp: row.sp, slug: row.slug })), [rows]);
+  const plans = useMemo(() => (lines.length ? optimize(lines,10) : null), [prefs,lines.map((l) => `${l.id}.${l.qty}`).join()]);
+  const pool: Cand[] = useMemo(() => [...rows.values()].filter((x) => x.row.p).map(({ row, cat }) => ({ id: row.id, cat, n: row.n, b: row.b, p: preferred(row).p!, sp: row.sp, slug: row.slug })), [rows,prefs]);
   // "same thing cheaper" and nearest cheaper/pricier alternatives for every part of the build (parameters only, never a performance claim)
   const alts = useMemo(() => {
     const m = new Map<string, ReturnType<typeof alternativesFor>>();
@@ -407,14 +415,14 @@ export default function Configurator() {
 
         {plans && lines.length > 1 && (
           <div class="card mt-4 p-4">
-            <h2 class="text-[14px] font-semibold">Kde nakoupit</h2>
+            <a class="btn btn-primary w-full" href={'/nakup/?b='+encodeBuild(items)}>Nákup podle obchodů</a>
             <dl class="mt-2 grid gap-2 text-[13px]">
               <Plan label="Každá komponenta nejlevněji" a={plans.cheapestParts} />
               {plans.fewestShipments && <Plan label="Nejméně zásilek" a={plans.fewestShipments} />}
               {plans.compromise && plans.compromise !== plans.fewestShipments && <Plan label="Nejlepší kompromis (max. 2 obchody)" a={plans.compromise} />}
             </dl>
             <p class="mt-2 text-[11px] text-muted">
-              {plans.shippingKnown ? 'Včetně dopravy uvedené obchodem.' : 'Obchody v datech neuvádějí cenu dopravy, ceny jsou bez ní a jsou orientační.'} Výši provize do výpočtu nezapočítáváme.
+              Dopravu zahrnujeme jen tam, kde ji známe u všech dílů. Výši provize do výpočtu nezapočítáváme.
             </p>
           </div>
         )}

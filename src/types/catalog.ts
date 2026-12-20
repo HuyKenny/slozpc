@@ -169,8 +169,8 @@ export interface CatalogRow {
   s: number; // number of shops with an offer
   d: number | null; // best dispatch days
   sp: Specs;
-  /** Offers, cheapest first: [shop id, price haléře, dispatch days | null, tracking URL, seen YYYY-MM-DD]. */
-  o: Array<[string, number, number | null, string, string]>;
+  /** Offers, cheapest first: [shop id, price haléře, dispatch days | null, tracking URL, seen YYYY-MM-DD, shipping in haléře or null]. */
+  o: Array<[string, number, number | null, string, string, (number | null)?]>;
 }
 
 /** Prebuilt PC in /data/prebuilt.json (build-vs-buy comparison). gpu = canonical chip from gpu-chips.json, null = integrated/unknown. */

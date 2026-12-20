@@ -21,6 +21,7 @@ export const presetResults = () => {
         const retry = recommend({ ...(preset.req as Request), budget }, catalogPool());
         if (retry.ok) {
           console.warn(`[presets] ${preset.slug}: budget raised ${Math.round(preset.req.budget / 100)} -> ${Math.round(budget / 100)} Kč (cheapest clean build ${Math.round(result.cheapestTotal / 100)} Kč)`);
+          preset = { ...preset, req: { ...preset.req, budget } };
           result = retry;
         }
       }
