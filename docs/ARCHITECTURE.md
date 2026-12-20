@@ -12,7 +12,7 @@ CJ GraphQL (Allegro.cz) ───┘            │
 ```
 
 ## Decisions
-- **Static first.** Every page is pre-rendered; interactivity (configurator, filters, compare, calculators, wizard) runs in Preact islands over static JSON. No SSR, no database, no Worker code.
+- **Static first.** Every page is pre-rendered; interactivity (configurator, filters, compare, calculators, wizard) runs in Preact islands over static JSON. The community API is isolated from this build and uses a separate Worker with D1. See `community/README.md`.
 - **Preact instead of React** for islands: same component model, ~40 kB less JavaScript (the brief allows React "only if really needed").
 - **Tailwind 4** with explicit `@source` (Tailwind 4 otherwise scans from the git root of the workspace).
 - **Source-independent model** (`src/types/catalog.ts`): `Product` ↔ `Offer[]`, specs with provenance, prices in haléře, `source: feed|fixture`.

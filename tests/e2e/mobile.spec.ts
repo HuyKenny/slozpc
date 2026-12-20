@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const path of ['/', '/konfigurator/', '/konfigurator/expert/', '/konfigurator/volny/', '/metodika-fps/', '/komponenty/procesory/', '/sestavy/', '/navod/jak-slozit-pc/', '/metodika-kompatibility/']) {
+for (const path of ['/', '/nakup/', '/hlidani/', '/komunita/', '/konfigurator/', '/konfigurator/expert/', '/konfigurator/volny/', '/metodika-fps/', '/komponenty/procesory/', '/sestavy/', '/navod/jak-slozit-pc/', '/metodika-kompatibility/']) {
   test(`no horizontal scroll at 320 px: ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -24,4 +24,17 @@ test('mobile filter dialog shows the result count', async ({ page }) => {
   await expect(dlg.getByRole('button', { name: /Zobrazit \d+ produkt/ })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('mobile result and shopping groups fit a 320px screen',async({page})=>{
+  await page.goto('/konfigurator/');
+  await page.getByRole('button',{name:'25 tis.'}).click();
+  await page.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  const link=page.getByRole('link',{name:'Nákup podle obchodů'});
+  await expect(link).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await link.click();
+  await expect(page.getByRole('button',{name:'Hlídat zlevnění'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

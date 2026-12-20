@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/Base.astro';
+import WatchList from '@/islands/build/PriceWatch';
+---
+<Base noindex title="Hlídané sestavy a poklesy cen" description="Sleduj změnu celkové ceny svých sestav napříč obchody a nastav si vlastní cílovou cenu.">
+  <div class="wrap max-w-[860px] py-8">
+    <h1 class="mb-4 text-[30px]">Moje hlídané sestavy</h1>
+    <WatchList client:load />
+  </div>
+</Base>

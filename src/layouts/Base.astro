@@ -1,4 +1,5 @@
 ---
+import { WatchBanner } from '@/islands/build/PriceWatch';
 import { createHash } from 'node:crypto';
 import { jsonLd } from '@/lib/security/jsonLd';
 import '@/styles/global.css';
@@ -116,6 +117,7 @@ for (const code of [speculation, gtmBoot].filter(Boolean)) Astro.csp?.insertScri
       )
     }
     <Header />
+    <WatchBanner client:idle />
     <main id="obsah">
       <slot />
     </main>

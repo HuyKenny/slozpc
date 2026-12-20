@@ -274,7 +274,7 @@ function main() {
         s: new Set(p.offers.map((o) => o.shop)).size,
         d: p.offers.reduce<number | null>((m, o) => (o.dispatchDays == null ? m : m == null ? o.dispatchDays : Math.min(m, o.dispatchDays)), null),
         sp: p.specs,
-        o: p.offers.map((o) => [o.shop, o.price, o.dispatchDays, o.go ?? o.url, o.seen] as [string, number, number | null, string, string]),
+        o: p.offers.map((o) => [o.shop, o.price, o.dispatchDays, o.go ?? o.url, o.seen, o.shipping] as CatalogRow['o'][number]),
       }));
     counts[c.key] = rows.length;
     writeFileSync(`${OUT_PUB}/c/${c.key}.json`, JSON.stringify({ v: 1, source, rows }));
@@ -286,6 +286,8 @@ function main() {
     .map((x) => ({ s: x.shop, n: x.name.slice(0, 140), p: x.price, u: goLink(x.shop, x.url, goTpl), img: x.img, cpu: x.cpu!, gpu: x.gpu, ram: x.ramGb!, disk: x.storageGb, win: x.windows, ...(x.refurb ? { r: 1 as const } : {}), ...(x.mini ? { m: 1 as const } : {}) }));
   writeFileSync(`${OUT_GEN}/go.json`, JSON.stringify(goTpl));
   writeFileSync(`${OUT_PUB}/prebuilt.json`, JSON.stringify({ v: 1, source, date: lastImport ?? null, rows: prebuilt }));
+  // One small price snapshot per day for opt-in local watches and community cards.
+  writeFileSync(`${OUT_PUB}/prices.json`, JSON.stringify(Object.fromEntries(products.filter(p=>p.offers.length).map(p=>[p.id,p.offers[0]!.price]))));
   writeFileSync(`${OUT_PUB}/search.json`, JSON.stringify(products.map((p) => [p.id, p.name, p.cat, p.slug, p.offers[0]?.price ?? null])));
   log(`${prebuilt.length} prebuilt PCs`);
   log(`${products.length} products (${invalid} invalid skipped), source=${source}: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);

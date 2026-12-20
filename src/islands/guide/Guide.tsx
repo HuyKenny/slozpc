@@ -3,11 +3,11 @@
 import { asset } from '@/lib/asset';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useStore } from '@nanostores/preact';
-import { CAT, SLOT, type CategoryKey, type SlotKey } from '@/lib/catalog/categories';
+import { CAT, SLOT, CATEGORY_KEYS, type CategoryKey, type SlotKey } from '@/lib/catalog/categories';
 import { checkBuild, candidateStatus, type Build, type Part } from '@/lib/compatibility';
 import { estimatePower } from '@/lib/compatibility/power';
-import { buildPrice, formatCzk, type Line } from '@/lib/pricing';
-import { PURPOSES, pairKey, recommend, type Cand, type Purpose, type Request, type Result } from '@/lib/recommendation';
+import { cheapestOffer, buildPrice, formatCzk, type Line } from '@/lib/pricing';
+import { PURPOSES, pairKey, type Cand, type Purpose, type Request, type Result } from '@/lib/recommendation';
 import { alternativesFor, modelKey, type Alt } from '@/lib/recommendation/alternatives';
 import { GUIDE_STEPS, EXTRA_SLOTS, PURPOSE_INFO, type GuideStep } from '@/lib/guide/steps';
 import { specSummary } from '@/lib/catalog/specLabels';
@@ -20,14 +20,18 @@ import { loadCategory, rowOffers, toPart } from '../data';
 import { Picker } from '../Picker';
 import { I, Img, StatusChip, StatusExplain } from '../ui';
 import { IssuesList, PartShop, PlansCard } from '../build/BuildCards';
-import { applyPrefs, usePrefs } from '../shopPrefs';
+import { allowedOffers, applyPrefs, usePrefs } from '../shopPrefs';
+import { Publish } from '../build/Community';
+import { PriceWatch } from '../build/PriceWatch';
+import { GameFields, type Goal } from './GameFields';
+import { proposeBuild } from './propose';
+import { defaultResolution, defaultsFor, PRESETS } from '@/lib/recommendation/presets';
+import { measurement } from '@/lib/recommendation/targets';
 import { BuildExtras } from '../build/BuildExtras';
 
 type Phase = 'start' | 'step' | 'summary';
 const CORE: CategoryKey[] = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd', 'cooler', 'aio', 'psu', 'case', 'fan'];
 const BUDGETS = [15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000];
-/** Sensible starting budget per purpose (the visitor can change it). */
-const DEFAULT_BUDGET: Record<Purpose, number> = { office: 15000, study: 18000, gaming: 30000, streaming: 40000, video: 45000, '3d': 60000, dev: 30000, server: 20000, ai: 60000 };
 const WHY_KEY = 'slozpc:guide:why:v1';
 
 const readWhy = (): Record<string, string> => {
@@ -45,23 +49,41 @@ const writeWhy = (w: Record<string, string>) => {
   }
 };
 
-export default function Guide() {
-  const store = useStore($store);
+export default function Guide({ compact = false }: { compact?: boolean }) {
+  // The header can initialize the shared store before this island hydrates.
+  // Match server markup on the first render, then enable the form.
+  const [ready,setReady] = useState(false);
+  const localStore = useStore($store);
+  const store = ready ? localStore : null;
   const [rows, setRows] = useState<Map<string, { row: CatalogRow; cat: CategoryKey }> | null>(null);
   const [phase, setPhase] = useState<Phase>('start');
   const [stepIdx, setStepIdx] = useState(0);
   const [purpose, setPurpose] = useState<Purpose>('gaming');
   const [budget, setBudgetRaw] = useState(30000);
   const [budgetTouched, setBudgetTouched] = useState(false);
+  const [customRes, setCustomRes] = useState<Request['resolution']>();
+  const [game, setGame] = useState('');
+  const [fps, setFps] = useState(0);
+  const [upgrade, setUpgrade] = useState(false);
+  const res = customRes ?? defaultResolution(budget);
   const setBudget = (n: number) => {
+    if (game || fps) setCustomRes(res);
     setBudgetTouched(true);
     setBudgetRaw(n);
   };
   const choosePurpose = (p: Purpose) => {
     setPurpose(p);
-    if (!budgetTouched) setBudgetRaw(DEFAULT_BUDGET[p]);
+    const defaults = defaultsFor(p);
+    if (!budgetTouched) setBudgetRaw(defaults.budget / 100);
+    setSize(defaults.size ?? 'any');
+    setWifi(!!defaults.wifi);
+    setUpgrade(!!defaults.upgrade);
+    setQuiet(false);
+    setCpuBrand('');
+    setGpuVendor('');
+    if (!game && !fps) setCustomRes(undefined);
   };
-  const [res, setRes] = useState<Request['resolution']>('fhd');
+  const setRes = (r: Goal['res']) => setCustomRes(r);
   const [cpuBrand, setCpuBrand] = useState<Request['cpuBrand']>('');
   const [gpuVendor, setGpuVendor] = useState<Request['gpuVendor']>('');
   const [size, setSize] = useState<Request['size']>('any');
@@ -74,22 +96,32 @@ export default function Guide() {
   const [why, setWhy] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
 
+  const [loaded, setLoaded] = useState(!compact);
+  const [pending, setPending] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const gaming = purpose === 'gaming' || purpose === 'streaming';
+  const goal = { game: gaming ? game : '', minFps: gaming ? fps : 0, resolution: res };
+  useEffect(() => setFail(null), [purpose, budget, game, fps, res, cpuBrand, gpuVendor, size, wifi, quiet, upgrade]);
+
   // Init: build store, ?ucel= preset from the homepage, #krok-<slot> deep link, data.
   useEffect(() => {
     initStore();
+    setReady(true);
     setWhy(readWhy());
     const u = new URL(location.href);
     const p = u.searchParams.get('ucel');
-    if (p && p in PURPOSES) {
-      setPurpose(p as Purpose);
-      setBudgetRaw(DEFAULT_BUDGET[p as Purpose]);
-    }
+    if (p && Object.hasOwn(PURPOSES,p)) choosePurpose(p as Purpose);
     const b = Number(u.searchParams.get('rozpocet'));
     if (b >= 10000 && b <= 200000) setBudget(Math.round(b / 1000) * 1000);
     // A shared build (?b=) opens as a new build directly in the summary.
-    const shared = decodeBuild(u.searchParams.get('b'));
+    const shared = compact ? [] : decodeBuild(u.searchParams.get('b'));
+    const preset = PRESETS.find(x => x.slug === u.searchParams.get('preset'));
     if (shared.length) {
-      newBuild(shared, 'Sdílená sestava');
+      if (encodeBuild(currentBuild().items) !== encodeBuild(shared) || preset)
+        newBuild(shared, preset?.name ?? 'Sdílená sestava', preset?.req);
+      setWhy({});
+      writeWhy({});
+      u.searchParams.delete('preset');
       u.searchParams.delete('b');
       history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + '#krok-souhrn');
       setPhase('summary');
@@ -102,38 +134,70 @@ export default function Guide() {
         setPhase('step');
       } else if (m[1] === 'souhrn') setPhase('summary');
     }
-    Promise.all(CORE.map(async (c) => [c, await loadCategory(c)] as const)).then((loaded) => {
-      const map = new Map<string, { row: CatalogRow; cat: CategoryKey }>();
-      for (const [cat, list] of loaded) for (const r of list) map.set(r.id, { row: r, cat });
-      setRows(map);
-    });
+    if (shared.length || m) {
+      setLoaded(true);
+      const saved = currentBuild().request;
+      if (saved && Object.hasOwn(PURPOSES,saved.purpose) && Number.isFinite(saved.budget)) {
+        setPurpose(saved.purpose);
+        setBudget(saved.budget / 100);
+        setCustomRes(saved.resolution);
+        setCpuBrand(saved.cpuBrand ?? '');
+        setGpuVendor(saved.gpuVendor ?? '');
+        setSize(saved.size ?? 'any');
+        setWifi(!!saved.wifi);
+        setQuiet(!!saved.quiet);
+        setUpgrade(!!saved.upgrade);
+        setGame(saved.game ?? '');
+        setFps(saved.minFps ?? 0);
+      } else setUseBudget(false);
+    }
   }, []);
 
   useEffect(() => {
+    if (!loaded) return;
+    let active = true;
+    const cats = new Set([...CORE,...currentBuild().items.flatMap(it => SLOT[it.slot].cats)]);
+    Promise.all(CATEGORY_KEYS.filter(c=>cats.has(c)).map(async (c) => [c, await loadCategory(c)] as const)).then((loaded) => {
+      const map = new Map<string, { row: CatalogRow; cat: CategoryKey }>();
+      for (const [cat, list] of loaded) for (const r of list) map.set(r.id, { row: r, cat });
+      if (!active) return;
+      if (!map.size) {
+        setLoadError(true);
+        setPending(false);
+        setLoaded(false);
+      } else setRows(map);
+    });
+    return () => {active = false;};
+  }, [loaded]);
+
+  useEffect(() => {
     const h = phase === 'start' ? '' : phase === 'summary' ? '#krok-souhrn' : `#krok-${GUIDE_STEPS[stepIdx]!.slot}`;
-    if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
-    if (phase !== 'start') document.getElementById('pruvodce')?.scrollIntoView({ block: 'start' });
+    if ((h || location.hash.startsWith('#krok-')) && location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
+    if (phase !== 'start') {
+      document.getElementById('pruvodce')?.scrollIntoView({ block: 'start' });
+      document.querySelector<HTMLElement>('#pruvodce h2')?.focus({preventScroll:true});
+    }
   }, [phase, stepIdx]);
 
   const items = store ? (store.builds[store.current]?.items ?? []) : [];
+  const prefs = usePrefs();
   const pool: Cand[] = useMemo(
-    () => (rows ? [...rows.values()].filter((x) => x.row.p).map(({ row, cat }) => ({ id: row.id, cat, n: row.n, b: row.b, p: row.p!, sp: row.sp, slug: row.slug })) : []),
-    [rows],
+    () => (rows ? [...rows.values()].filter((x) => x.row.p).map(({ row, cat }) => ({ id: row.id, cat, n: row.n, b: row.b, p: cheapestOffer(allowedOffers(row.id,rowOffers(row),prefs))?.price ?? 0, sp: row.sp, slug: row.slug })) : []),
+    [rows, prefs],
   );
   const partsBuild: Build = useMemo(() => {
     const b: Build = {};
     if (!rows) return b;
     for (const it of items) {
       const hit = rows.get(it.id);
-      if (hit) (b[it.slot] ??= []).push(toPart(hit.row, hit.cat, it.qty, merchantName));
+      if (hit && CAT[hit.cat].slot === it.slot) (b[it.slot] ??= []).push(toPart(hit.row, hit.cat, it.qty, merchantName));
     }
     return b;
   }, [rows, encodeBuild(items)]);
   const report = useMemo(() => checkBuild(partsBuild), [partsBuild]);
-  const prefs = usePrefs();
   const allLines: Line[] = items.flatMap((it) => {
     const hit = rows?.get(it.id);
-    return hit ? [{ id: it.id, name: hit.row.n, qty: it.qty, offers: rowOffers(hit.row) }] : [];
+    return hit && CAT[hit.cat].slot === it.slot ? [{ id: it.id, name: hit.row.n, qty: it.qty, offers: rowOffers(hit.row) }] : [];
   });
   const lines = applyPrefs(allLines, prefs);
   const total = buildPrice(lines).total;
@@ -153,15 +217,25 @@ export default function Guide() {
   };
 
   const [avoid, setAvoid] = useState<string[]>([]);
-  const propose = (again = false) => {
-    if (!rows) return;
+  const propose = async (again = false) => {
+    if (!rows) {
+      setLoadError(false);
+      setLoaded(true);
+      setPending(true);
+      return;
+    }
     setBusy(true);
     setFail(null);
     const cur = (s: SlotKey) => items.find((x) => x.slot === s)?.id;
     const nextAvoid = again ? [...avoid, pairKey(cur('cpu'), cur('gpu'))] : [];
-    const req: Request = { budget: budget * 100, purpose, resolution: res, cpuBrand, gpuVendor, size, wifi, quiet, avoid: nextAvoid };
-    const r = recommend(req, pool);
-    setBusy(false);
+    const req: Request = { budget: budget * 100, purpose, ...goal, cpuBrand, gpuVendor, size, wifi, quiet, upgrade, avoid: nextAvoid };
+    let r: Result;
+    try {
+      r = await proposeBuild(req,pool);
+    } catch {
+      flash('Návrh se nepodařilo spočítat. Zkus to znovu.');
+      return;
+    } finally {setBusy(false);}
     if (!r.ok) {
       if (again) flash('Jiná kompatibilní sestava se do rozpočtu nevešla. Zkus vyšší rozpočet nebo začni od nuly.');
       else setFail(r);
@@ -169,7 +243,8 @@ export default function Guide() {
     }
     setAvoid(nextAvoid);
     const its: ShareItem[] = r.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 }));
-    newBuild(its, `${PURPOSES[purpose]} do ${budget.toLocaleString('cs-CZ')} Kč`);
+    setUseBudget(true);
+    newBuild(its, `${PURPOSES[purpose]} do ${budget.toLocaleString('cs-CZ')} Kč`, {...req,avoid:undefined});
     const w: Record<string, string> = {};
     for (const p of r.picks) w[p.cand.id] = p.why;
     setWhy(w);
@@ -178,10 +253,16 @@ export default function Guide() {
     if (again) {
       setPhase('summary');
       flash('Hotovo, tady je jiný návrh. Předchozí sestavu najdeš v přehledu sestav.');
-    } else setPhase('step');
+    } else setPhase('summary');
   };
+  useEffect(() => {
+    if (pending && rows && store) {
+      setPending(false);
+      void propose();
+    }
+  }, [pending,rows,store]);
   const startOver = () => {
-    newBuild([], 'Moje sestava');
+    setUseBudget(true);
     setAvoid([]);
     setFail(null);
     setStepIdx(0);
@@ -198,18 +279,21 @@ export default function Guide() {
   // before the data arrives; the buttons stay disabled until the store and prices are loaded.
   const budgetH = useBudget ? budget * 100 : null;
   return (
-    <div id="pruvodce" class="scroll-mt-20">
+    <div id="pruvodce" class="scroll-mt-40">
+      {loadError && <p class="card mb-4 p-4 text-warn" role="alert">Ceny se nepodařilo načíst. <button class="link" onClick={()=>location.reload()}>Načíst znovu</button></p>}
+      {phase !== 'start' && !rows && !loadError && <p role="status">Načítám sestavu…</p>}
       {phase === 'start' && (
+        <fieldset disabled={!ready || busy || pending} class="min-w-0">
         <StartScreen
-          {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet }}
-          busy={busy || !rows || !store}
+          {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet, game, setGame, fps, setFps, upgrade, setUpgrade, compact }}
+          busy={busy || pending || (!compact && !rows) || !store}
           fail={fail}
           onPropose={() => propose()}
           onManual={startManual}
           hasBuild={items.length > 0}
-          onContinue={() => setPhase('step')}
-          onCheaper={(b) => setBudget(b)}
-        />
+          onContinue={() => {setUseBudget(false);setLoaded(true);setPhase('summary');}}
+          onCheaper={(b) => {setRes(res);setBudget(b);}}
+        /></fieldset>
       )}
 
       {phase === 'step' && rows && (
@@ -226,9 +310,12 @@ export default function Guide() {
         />
       )}
 
-      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} allLines={allLines} why={why} flash={flash} res={res} purpose={purpose} onAgain={() => propose(true)} onScratch={startOver} />}
+      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} allLines={allLines} why={why} flash={flash} res={res} purpose={purpose} budget={budgetH} goal={goal} onAgain={() => void propose(true)} busy={busy} onScratch={startOver} onEdit={slot => {
+        const i = GUIDE_STEPS.findIndex(s=>s.slot === slot);
+        if (i>=0) { setStepIdx(i);setPhase('step'); }
+      }} />}
 
-      {phase !== 'start' && (
+      {phase === 'step' && (
         <BottomBar
           idx={stepIdx}
           phase={phase}
@@ -240,7 +327,7 @@ export default function Guide() {
             setStepIdx(i);
             setPhase('step');
           }}
-          onBack={() => (phase === 'summary' ? setPhase('step') : stepIdx > 0 ? setStepIdx(stepIdx - 1) : setPhase('start'))}
+          onBack={() => (stepIdx > 0 ? setStepIdx(stepIdx - 1) : setPhase('start'))}
           onNext={() => (stepIdx < GUIDE_STEPS.length - 1 ? setStepIdx(stepIdx + 1) : setPhase('summary'))}
           onSummary={() => setPhase('summary')}
         />
@@ -266,13 +353,14 @@ export default function Guide() {
 }
 
 // ---------------------------------------------------------------- start screen
-interface StartProps {
+interface StartProps extends Goal {
+  compact: boolean;
+  upgrade: boolean;
+  setUpgrade: (v:boolean) => void;
   purpose: Purpose;
   setPurpose: (p: Purpose) => void;
   budget: number;
   setBudget: (n: number) => void;
-  res: Request['resolution'];
-  setRes: (r: Request['resolution']) => void;
   cpuBrand: Request['cpuBrand'];
   setCpuBrand: (v: Request['cpuBrand']) => void;
   gpuVendor: Request['gpuVendor'];
@@ -296,7 +384,7 @@ function StartScreen(p: StartProps) {
   const gamesLike = p.purpose === 'gaming' || p.purpose === 'streaming';
   const needed = p.fail?.cheapestTotal ? Math.ceil(p.fail.cheapestTotal / 100 / 1000) * 1000 : null;
   return (
-    <div class="grid gap-8">
+    <div class={p.compact ? 'card grid min-w-0 gap-4 p-4 sm:p-6' : 'grid gap-8'}>
       {p.hasBuild && (
         <div class="card flex flex-wrap items-center justify-between gap-3 bg-accent-soft p-4">
           <p class="text-[15px]">Máš rozpracovanou sestavu.</p>
@@ -306,6 +394,20 @@ function StartScreen(p: StartProps) {
           </button>
         </div>
       )}
+      {p.compact ? <>
+        <div class="grid gap-3 sm:grid-cols-[1fr_2fr] sm:items-end">
+          <label class="grid min-w-0 gap-1 text-[14px] font-bold">Využití počítače
+            <select class="field w-full" value={p.purpose} onChange={e=>p.setPurpose(e.currentTarget.value as Purpose)}>
+              {Object.entries(PURPOSES).map(([v,l])=><option value={v}>{l}</option>)}
+            </select>
+          </label>
+          <label class="grid gap-2 font-bold">
+            <span class="flex flex-wrap items-baseline justify-between gap-1">Rozpočet na počítač <strong class="num text-[22px]">{formatCzk(p.budget * 100)}</strong></span>
+            <input type="range" min={10000} max={120000} step={1000} value={p.budget} onInput={e=>p.setBudget(Number(e.currentTarget.value))} class="h-6 w-full accent-[var(--accent)]" />
+          </label>
+        </div>
+        {gamesLike && <GameFields {...p} />}
+      </> : <>
       <section aria-labelledby="g-ucel">
         <p class="eyebrow">Krok 1 ze 2</p>
         <h2 id="g-ucel" class="mt-1 text-[24px] sm:text-[28px]">
@@ -379,24 +481,7 @@ function StartScreen(p: StartProps) {
               </button>
             ))}
           </div>
-          {gamesLike && (
-            <fieldset class="mt-5">
-              <legend class="font-bold">Rozlišení monitoru</legend>
-              <div class="mt-2 flex flex-wrap gap-2">
-                {(
-                  [
-                    ['fhd', 'Full HD (1080p)'],
-                    ['qhd', 'QHD (1440p)'],
-                    ['4k', '4K'],
-                  ] as const
-                ).map(([v, l]) => (
-                  <button type="button" aria-pressed={p.res === v} class={`btn btn-sm ${p.res === v ? 'btn-primary' : ''}`} onClick={() => p.setRes(v)}>
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
+          {gamesLike && <div class="mt-5"><GameFields {...p} /></div>}
           <details class="mt-5">
             <summary class="cursor-pointer font-bold text-accent-ink">Další přání (nepovinné)</summary>
             <div class="mt-3 grid gap-3 sm:grid-cols-3">
@@ -431,16 +516,19 @@ function StartScreen(p: StartProps) {
               <label class="flex items-center gap-2 text-[14px]">
                 <input type="checkbox" checked={p.quiet} onChange={(e) => p.setQuiet((e.target as HTMLInputElement).checked)} /> Co nejtišší
               </label>
+              <label class="flex items-center gap-2 text-[14px]">
+                <input type="checkbox" checked={p.upgrade} onChange={e=>p.setUpgrade(e.currentTarget.checked)} /> Rezerva pro rozšíření RAM
+              </label>
             </div>
           </details>
         </div>
-      </section>
+      </section></>}
 
       {p.fail && (
         <div class="card border-warn bg-warn-soft p-5" role="alert">
           <p class="font-bold">Za {p.budget.toLocaleString('cs-CZ')} Kč to dnes nevyjde</p>
           <p class="mt-1 text-[15px] text-ink-2">{p.fail.reason}</p>
-          {needed && needed > p.budget && (
+          {needed && needed <= 120000 && needed > p.budget && (
             <button type="button" class="btn btn-sun btn-sm mt-3" onClick={() => p.onCheaper(needed)}>
               Zkusit s rozpočtem {needed.toLocaleString('cs-CZ')} Kč
             </button>
@@ -453,12 +541,12 @@ function StartScreen(p: StartProps) {
           {p.busy ? 'Načítám ceny…' : 'Navrhnout sestavu'}
           <I n="arrow-right" size={18} />
         </button>
-        <button type="button" class="btn h-12 px-6 text-[16px]" disabled={p.busy} onClick={p.onManual}>
+        {p.compact ? <a href="/konfigurator/volny/" class="link">Vybrat díly ručně</a> : <button type="button" class="btn h-12 px-6 text-[16px]" disabled={p.busy} onClick={p.onManual}>
           Chci si vybrat sám
-        </button>
+        </button>}
       </div>
       <p class="text-[13px] text-muted">
-        Návrh skládá pravidlový algoritmus z dnešních cen a kontroluje kompatibilitu. Každou komponentu pak projdeš krok po kroku a můžeš ji vyměnit.
+        Uvidíš celou sestavu, cenu bez dopravy a kontrolu kompatibility. Každý díl můžeš vyměnit.
       </p>
     </div>
   );
@@ -720,10 +808,11 @@ function BottomBar(p: BarProps) {
           )}
         </div>
         {p.status && <StatusChip status={p.status} />}
-        <div class="ml-auto flex gap-2">
+        <div class="ml-auto flex flex-wrap gap-2">
           <button type="button" class="btn" onClick={p.onBack}>
             Zpět
           </button>
+          {p.phase === 'step' && p.idx < GUIDE_STEPS.length - 1 && <button class="btn btn-sm sm:hidden" type="button" onClick={p.onSummary}>Souhrn</button>}
           {p.phase === 'step' && (
             <button type="button" class="btn btn-primary" onClick={p.onNext}>
               {p.idx < GUIDE_STEPS.length - 1 ? 'Další krok' : 'Souhrn'}
@@ -738,6 +827,10 @@ function BottomBar(p: BarProps) {
 
 // ---------------------------------------------------------------- summary
 interface SummaryProps {
+  budget: number | null;
+  goal: Pick<Request, 'resolution'|'game'|'minFps'>;
+  onEdit: (slot: SlotKey) => void;
+  busy: boolean;
   build: Build;
   items: ShareItem[];
   rows: StepProps['rows'];
@@ -750,11 +843,13 @@ interface SummaryProps {
   onAgain: () => void;
   onScratch: () => void;
 }
-function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose, onAgain, onScratch }: SummaryProps) {
+function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose, onAgain, onScratch, onEdit, busy, goal, budget }: SummaryProps) {
   const [again, setAgain] = useState(false);
   const report = checkBuild(build);
   const power = estimatePower(build);
   const price = buildPrice(lines);
+  const unavailable = items.length !== lines.length || !!price.unpriced.length;
+  const measured = build.gpu?.[0] && measurement(build.gpu[0].specs,goal);
   const share = `${location.origin}/konfigurator/?b=${encodeBuild(items)}`;
   const order: SlotKey[] = [...GUIDE_STEPS.map((s) => s.slot), ...EXTRA_SLOTS];
   const sorted = [...items].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
@@ -790,19 +885,35 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
       <div class="min-w-0">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p class="eyebrow">Hotovo</p>
-            <h2 class="text-[28px] sm:text-[32px]">Tvoje sestava</h2>
+            <p class="eyebrow">{report.missing.length || unavailable || report.counts.INCOMPATIBLE ? 'Rozpracováno' : 'Souhrn'}</p>
+            <h2 tabIndex={-1} class="text-[28px] sm:text-[32px]">Tvoje sestava</h2>
           </div>
-          <button type="button" class="btn btn-sm" aria-expanded={again} onClick={() => setAgain(!again)}>
+          <button type="button" class="btn btn-sm" disabled={busy} aria-expanded={again} onClick={() => setAgain(!again)}>
             <I n="rotate-ccw" size={14} />
             Poskládat znovu
           </button>
         </div>
         {againPanel}
+        <div class="card mt-4 flex flex-wrap items-center justify-between gap-3 bg-accent-soft p-4">
+          <div>
+            <p class="num text-[25px] font-extrabold">{unavailable ? 'Cena není úplná' : formatCzk(price.total)}</p>
+            {budget && !unavailable && <p class={price.total>budget?'font-bold text-bad text-[14px]':'text-[14px]'}>{price.total>budget?'Nad rozpočet o '+formatCzk(price.total-budget):'Zbývá '+formatCzk(budget-price.total)+' z rozpočtu'}</p>}
+            <p class="text-[13px]">{unavailable ? 'Některé díly nebo jejich ceny už nejsou dostupné.' : 'Celkem bez dopravy'}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {!!items.length && <a class="btn btn-primary" href={'/nakup/?b='+encodeBuild(items)}>Nákup podle obchodů</a>}
+            <button type="button" class="btn" onClick={()=>onEdit('cpu')}>Projít po dílech</button>
+            <button type="button" class="link" onClick={onScratch}>Upravit zadání</button>
+          </div>
+          {(goal.game || goal.minFps) ? <p class="basis-full text-[14px]" role="status">
+            {measured ? <><strong>{measured.label} · {measured.resolution} · {measured.value.toLocaleString('cs-CZ')} FPS</strong>
+            {goal.minFps ? (measured.value >= goal.minFps ? ' (cíl splněn v testu)' : ' (pod cílem)') : ''}. <a class="link" href={measured.url}>{measured.test.source}, {measured.test.date}</a>. {measured.test.settings} Skutečný výkon se může lišit.</> : 'Pro aktuální grafiku nemáme odpovídající měření.'}
+          </p> : null}
+        </div>
         <ol class="mt-4 grid gap-3">
           {sorted.map((it) => {
             const hit = rows.get(it.id);
-            if (!hit) return null;
+            if (!hit || CAT[hit.cat].slot !== it.slot) return <li class="card p-4 text-warn">{SLOT[it.slot].name} už není v nabídce. <a class="link" href="/konfigurator/expert/">Upravit sestavu</a></li>;
             return (
               <li class="card flex flex-wrap gap-x-4 gap-y-3 p-4">
                 <Img src={imgAt(hit.row.img, 100)} alt="" size={64} />
@@ -811,6 +922,8 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
                   <a class="font-bold leading-snug hover:underline" href={`/komponenty/${CAT[hit.cat].slug}/${hit.row.slug}/`}>
                     {hit.row.n}
                   </a>
+                  {it.qty > 1 && <p>Počet kusů {it.qty}</p>}
+                  {GUIDE_STEPS.some(s=>s.slot===it.slot) && <button class="link ml-2 text-[13px]" type="button" onClick={()=>onEdit(it.slot)}>Vyměnit</button>}
                   {why[it.id] && <p class="mt-1 text-[13px] text-muted">{why[it.id]}</p>}
                 </div>
                 <PartShop id={it.id} name={hit.row.n} qty={it.qty} offers={rowOffers(hit.row)} />
@@ -840,8 +953,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
       </div>
       <aside class="grid content-start gap-4">
         <div class="card p-5">
-          <p class="eyebrow">Celkem</p>
-          <p class="num text-[34px] font-extrabold leading-none">{formatCzk(price.total)}</p>
+          <h3 class="text-[17px]">Kontrola sestavy</h3>
           <div class="mt-3">
             {items.length ? <StatusExplain status={report.status} results={report.results} missing={report.missing} more="pozor" /> : <StatusChip status="UNKNOWN" label="Sestava je prázdná" />}
           </div>
@@ -853,6 +965,9 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
             <dd class="num text-right">{power.recommendedPsuW ? `${power.recommendedPsuW} W` : '–'}</dd>
           </dl>
         </div>
+        {!unavailable && !report.missing.length && !report.counts.UNKNOWN && !report.counts.INCOMPATIBLE &&
+          (build.ssd || build.hdd) && (build.cooler || build.cpu?.[0]?.specs.coolerIncluded) && <Publish items={items}/>}
+        <PriceWatch key={encodeBuild(items)} items={items} all={allLines} />
         <PlansCard lines={lines} all={allLines} />
         <BuildExtras build={build} total={price.total} complete={!report.missing.length} resolution={res} games={purpose === 'gaming' || purpose === 'streaming' || !!build.gpu?.length} />
         <div class="card grid gap-2 p-5">

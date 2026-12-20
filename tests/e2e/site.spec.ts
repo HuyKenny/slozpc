@@ -106,11 +106,14 @@ test('staging/fixture build is never indexable', async ({ page, request }) => {
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
 });
 
-test('guide: purpose + budget → proposal → steps → summary', async ({ page }) => {
+test('guide: purpose and budget open a complete proposal, editing steps remain optional', async ({ page }) => {
   await page.goto('/konfigurator/');
   await page.getByRole('button', { name: /^Hraní/ }).click();
   await page.getByRole('button', { name: '30 tis.' }).click();
+  await page.getByLabel('Rozlišení monitoru').selectOption('fhd');
   await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
+  await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
+  await page.getByRole('button', {name:'Projít po dílech'}).click();
   await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
   await expect(page.getByText('Proč tenhle:')).toBeVisible();
@@ -139,8 +142,8 @@ test('assembly guide has 12 illustrated steps', async ({ page }) => {
 test('guide summary: measured FPS with source, build-vs-buy card, "Poskládat znovu"', async ({ page }) => {
   await page.goto('/konfigurator/?ucel=gaming');
   await page.getByRole('button', { name: '30 tis.' }).click();
+  await page.getByLabel('Rozlišení monitoru').selectOption('fhd');
   await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
-  await page.getByRole('button', { name: 'Souhrn', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Naměřená FPS s kartou/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ComputerBase' })).toHaveAttribute('href', /computerbase\.de/);
@@ -204,4 +207,77 @@ test('configurator picker: "Další filtry" with parameter facets', async ({ pag
   await expect(page.locator('summary', { hasText: /^Patice/ }).first()).toBeVisible();
   await page.getByRole('checkbox', { name: /^LGA1700/ }).first().check();
   await expect(page.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' })).toHaveCount(0);
+});
+
+test('homepage to measured game result, shopping list and a real local price drop',async({page})=>{
+  await page.goto('/');
+  const home = page.locator('#navrh');
+  await home.getByLabel('Rozlišení monitoru').selectOption('fhd');
+  await home.getByRole('combobox',{name:'Hra',exact:true}).selectOption('cyberpunk-2077');
+  await home.getByLabel('Cílové FPS').selectOption('60');
+  await home.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  await expect(home.getByText(/cíl splněn v testu/)).toBeVisible();
+  await expect(home.getByText(/Cyberpunk 2077.*108,3 FPS/).first()).toBeVisible();
+  await home.getByRole('link',{name:'Nákup podle obchodů'}).click();
+  await expect(page).toHaveURL(/\/nakup\/\?b=/);
+  await expect(page.locator('main a[rel~="sponsored"]')).toHaveCount(8);
+  await page.getByRole('button',{name:'Hlídat zlevnění'}).click();
+  await expect(page.getByText(/Hlídáš pokles/)).toBeVisible();
+  await page.route('**/data/prices.json',async route=>{
+    const data=await (await route.fetch()).json();
+    for(const id of Object.keys(data)) data[id]-=100;
+    await route.fulfill({json:data});
+  });
+  await page.goto('/hlidani/');
+  await expect(page.getByText(/Hlídaná sestava zlevnila/)).toBeVisible();
+  await expect(page.getByText(/Cíl splněn/)).toBeVisible();
+  await page.getByRole('button',{name:'Zrušit hlídání'}).click();
+  await expect(page.getByText(/Zatím nic nehlídáš/)).toBeVisible();
+});
+
+test('product detail detects incompatible motherboard before adding it',async({page})=>{
+  await page.goto('/komponenty/procesory/ukazkovy-procesor-x6-am5/');
+  await page.getByRole('button',{name:'Přidat do sestavy'}).click();
+  await page.goto('/komponenty/zakladni-desky/');
+  await page.goto('/komponenty/zakladni-desky/ukazkova-deska-b760-ddr4-lga1700/');
+  await expect(page.getByText('Nekompatibilní',{exact:true}).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:'Díl nepasuje'})).toBeDisabled();
+});
+
+test('a recommended gaming build matches a fresh proposal with the same defaults',async({page})=>{
+  await page.goto('/sestavy/herni-pc-do-25000/');
+  const url = await page.getByRole('link',{name:'Nákup podle obchodů'}).getAttribute('href');
+  await page.goto('/konfigurator/');
+  await page.getByRole('button',{name:'25 tis.'}).click();
+  await page.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  const result = await page.getByRole('link',{name:'Nákup podle obchodů'}).getAttribute('href');
+  expect(new URL(result!,page.url()).searchParams.get('b')).toBe(new URL(url!,page.url()).searchParams.get('b'));
+});
+
+test('private by default, publish explicitly and retract in the same browser',async({page})=>{
+  const id='00000000-0000-4000-8000-000000000001';
+  let parts='';
+  await page.route('**/api/komunita/**',async route=>{
+    const request = route.request();
+    if(request.method()==='GET') return route.fulfill({json:parts?[{id,parts,count:0,rating:null,created:Math.floor(Date.now()/1000)}]:[]});
+    const body = request.postDataJSON();
+    if(request.url().endsWith('/publish/')){
+      expect(Object.keys(body).sort()).toEqual(['parts','token']);
+      parts=body.parts;
+    } else if(request.url().endsWith('/remove/'))parts='';
+    else throw new Error('unexpected write');
+    return route.fulfill({json:{id}});
+  });
+  await page.goto('/konfigurator/');
+  await page.getByRole('button',{name:'25 tis.'}).click();
+  await page.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  const publish=page.getByRole('button',{name:'Zveřejnit sestavu'});
+  await expect(publish).toBeVisible();
+  expect(parts).toBe('');
+  await publish.click();
+  await expect(page.getByText(/Sestava je teď veřejná/)).toBeVisible();
+  await page.getByRole('link',{name:'Poslední sestavy a hodnocení'}).click();
+  await expect(page.getByText('Zatím bez hodnocení')).toBeVisible();
+  await page.getByRole('button',{name:'Zrušit zveřejnění'}).click();
+  await expect(page.getByText(/Zatím tu žádná sestava není/)).toBeVisible();
 });

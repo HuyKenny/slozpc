@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "slozpc-community",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern":"slozpc.cz/api/komunita/*","zone_name":"slozpc.cz"}],
+  "services": [{"binding":"SITE","service":"slozpc"}],
+  "d1_databases": [{"binding":"DB","database_name":"slozpc-community","database_id":"d3b2945c-dea3-497a-ab6f-fb6e8f14a123"}],
+  "ratelimits": [{"name":"WRITES","namespace_id":"872411","simple":{"limit":15,"period":60}}]
+}

@@ -10,7 +10,7 @@ export function loadCategory(cat: CategoryKey): Promise<CatalogRow[]> {
   if (!isCategoryKey(cat)) return Promise.resolve([]);
   let p = cache.get(cat);
   if (!p) {
-    p = fetch(`/data/c/${cat}.json`)
+    p = fetch(`/data/c/${cat}.json`, {cache: 'no-cache'})
       .then((r) => (r.ok ? r.json() : { rows: [] }))
       .then((j: { rows?: CatalogRow[] }) => (Array.isArray(j.rows) ? j.rows : []))
       .catch(() => {
@@ -23,7 +23,7 @@ export function loadCategory(cat: CategoryKey): Promise<CatalogRow[]> {
 }
 
 export const rowOffers = (r: CatalogRow): Offer[] =>
-  r.o.map(([shop, price, dispatchDays, url, seen]) => ({ shop, price, dispatchDays, url, seen, shipping: null, title: r.n }));
+  r.o.map(([shop, price, dispatchDays, url, seen, shipping]) => ({ shop, price, dispatchDays, url, seen, shipping: shipping ?? null, title: r.n }));
 
 export const toPart = (r: CatalogRow, cat: CategoryKey, qty = 1, shopName?: (id: string) => string): Part => ({
   id: r.id,
