@@ -10,6 +10,7 @@ import { ALLEGRO_MAX_AGE_DAYS } from '../imports/allegro';
 import { emptyState, loadState, saveState, today, type RawProduct, type State } from '../imports/state';
 import { boardPowerRow } from '../../src/lib/catalog/gpuChip';
 import { extractSpecs } from '../../src/lib/catalog/params';
+import { verifiedPsu } from '../../src/lib/catalog/verifiedPsu';
 import { fillSpecs, type EnrichStats } from '../../src/lib/catalog/enrich';
 import { MERCHANT, MERCHANTS } from '../../src/lib/merchants';
 import { plainText } from '../../src/lib/security/text';
@@ -151,12 +152,14 @@ function main() {
     // candidates: parameters only from the names; the first shop that states a value wins (agreement was checked above)
     const base = candidate ? mergeSpecs(primary.cat, [primary, ...rows.filter((x) => x !== primary)]) : !fixtures && primary.params.length ? extractSpecs(primary.cat, Object.fromEntries(primary.params.map(([k, v]) => [k.toLowerCase(), v])), primary.title) : { ...primary.specs };
     const specs = candidate || fixtures ? base : fillSpecs(base, rows.filter((x) => x !== primary), enrichStats);
+    const psu = verifiedPsu(primary.cat, primary.ean, primary.params);
+    if (psu) specs.psuW = psu.watts;
     const why = implausible(primary.cat, specs, primary.title);
     if (why) {
       (excluded[primary.cat] ??= []).push(`${primary.title} (${why})`);
       continue;
     }
-    const specSrc: Record<string, string> = {};
+    const specSrc: Record<string, string> = psu ? { psuW: psu.source } : {};
     if (primary.cat === 'gpu') {
       const chip = boardPowerRow(specs.gpuChip, specs.vramGb);
       if (chip?.boardPowerW) {
@@ -174,7 +177,7 @@ function main() {
       img: primary.img ?? (candidate ? (rows.find((r) => r.img)?.img ?? null) : null),
       specs,
       specSrc,
-      params: primary.params,
+      params: psu?.params ?? primary.params,
       offers,
       firstSeen: s.firstSeen[ids.id]!,
       source,
