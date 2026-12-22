@@ -37,6 +37,11 @@ const log = (m: string) => console.log(`[catalog] ${m}`);
 const fixtures = process.env.SP_DATA === 'fixtures';
 const updateHistory = process.argv.includes('--update-history');
 const HISTORY_DAYS = 400;
+// Kenny 22. 12. 2026: a product page that left the catalog redirects to its category (meta refresh page, see
+// src/pages/komponenty/[cat]/[slug].astro) for GONE_DAYS after its last build; newest GONE_CAP only (files count).
+const GONE_DAYS = 365;
+const GONE_CAP = 20_000;
+const CAT_SLUG = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.slug])) as Record<CategoryKey, string>;
 
 if (fixtures && process.env.SP_ENV === 'production') {
   console.error('[catalog] refusing to generate a production catalog from test fixtures');
@@ -225,6 +230,14 @@ function main() {
       }
       s.history[p.id] = h.filter((x, i) => x[0] >= cutoff || i === h.length - 1);
     }
+    const pages = (s.pages ??= {});
+    for (const p of products) pages[`${CAT_SLUG[p.cat]}/${p.slug}`] = today();
+    s.pages = Object.fromEntries(
+      Object.entries(pages)
+        .filter(([, d]) => daysAgo(d) <= GONE_DAYS)
+        .sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0]))
+        .slice(0, products.length + GONE_CAP),
+    );
     s.updated = new Date().toISOString();
     saveState(s);
     log('price history updated in state');
@@ -261,6 +274,17 @@ function main() {
     `${OUT_GEN}/catalog.json`,
     JSON.stringify({ generated: new Date().toISOString(), lastImport: lastImport ?? null, source, products, history, feeds: s.feeds }),
   );
+  // Dead product URLs (state pages not built today + old URLs from the 404 logs in data/gone-legacy.json) -> redirect pages.
+  const live = new Set(products.map((p) => `${CAT_SLUG[p.cat]}/${p.slug}`));
+  const legacy: string[] = existsSync('data/gone-legacy.json') ? JSON.parse(readFileSync('data/gone-legacy.json', 'utf8')) : [];
+  const gone = [
+    ...Object.entries(s.pages ?? {})
+      .sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0]))
+      .map(([k]) => k),
+    ...legacy,
+  ].filter((k, i, all) => !live.has(k) && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(k) && all.indexOf(k) === i);
+  writeFileSync(`${OUT_GEN}/gone.json`, JSON.stringify(fixtures ? [] : gone.slice(0, GONE_CAP)));
+  log(`redirect pages: ${Math.min(gone.length, GONE_CAP)} dead product URLs -> their category`);
   if (existsSync(`${OUT_PUB}/c`)) rmSync(`${OUT_PUB}/c`, { recursive: true });
   mkdirSync(`${OUT_PUB}/c`, { recursive: true });
   const counts: Partial<Record<CategoryKey, number>> = {};

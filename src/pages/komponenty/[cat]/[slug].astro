@@ -23,7 +23,8 @@ import { NA, specRows } from '@/lib/catalog/specLabels';
 import { describe } from '@/lib/catalog/describe';
 import { imgAt } from '@/lib/catalog/images';
 import { alternatives, compatibleWith } from '@/lib/catalog/related';
-import { allFacets, facetsByCat, catalog, facetsOf, historyOf, productUrl, products, seoTitle, shopCount } from '@/lib/data';
+import { allFacets, facetsByCat, catalog, facetsOf, goneUrls, historyOf, productUrl, products, seoTitle, shopCount } from '@/lib/data';
+import { legacyChips } from '@/lib/games/legacy';
 import { formatCzk } from '@/lib/pricing';
 import { MERCHANT, merchantName } from '@/lib/merchants';
 import { AFFILIATE_NOTE, SITE, clip, czDate } from '@/lib/site';
@@ -33,11 +34,25 @@ export function getStaticPaths() {
   const all = products();
   const productPaths = all.map((p) => ({ params: { cat: CAT[p.cat].slug, slug: p.slug }, props: { kind: 'product' as const, product: p } }));
   const facetPaths = allFacets().map((f) => ({ params: { cat: CAT[f.cat].slug, slug: f.slug }, props: { kind: 'facet' as const, facet: f } }));
-  return [...productPaths, ...facetPaths];
+  // Product pages that left the catalog (scripts/generation/catalog.ts -> gone.json): a redirect page to the category,
+  // never a 404 (Kenny 22. 12. 2026). Never over a live page, a facet or a GPU chip page.
+  const taken = new Set([...productPaths, ...facetPaths].map((x) => `${x.params.cat}/${x.params.slug}`));
+  for (const l of legacyChips()) taken.add(`${CAT.gpu.slug}/${l.slug}`);
+  const catSlugs = new Set(Object.values(CAT).map((c) => c.slug));
+  const gonePaths = goneUrls()
+    .filter((k) => !taken.has(k) && !k.endsWith('/strana'))
+    .map((k) => k.split('/') as [string, string])
+    .map(([cat, slug]) => ({ params: { cat, slug }, props: { kind: 'gone' as const, to: catSlugs.has(cat) ? `/komponenty/${cat}/` : '/komponenty/' } }));
+  return [...productPaths, ...facetPaths, ...gonePaths];
 }
 
-type Props = { kind: 'product'; product: Product } | { kind: 'facet'; facet: Facet & { products: Product[]; index: boolean } };
+type Props =
+  | { kind: 'product'; product: Product }
+  | { kind: 'facet'; facet: Facet & { products: Product[]; index: boolean } }
+  | { kind: 'gone'; to: string };
 const props = Astro.props as Props;
+// static build: Astro writes an instant meta refresh page (canonical to the category, noindex) = a permanent redirect for Google
+if (props.kind === 'gone') return Astro.redirect(props.to, 301);
 const today = catalog().lastImport ?? new Date().toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------- product

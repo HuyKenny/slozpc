@@ -33,6 +33,11 @@ let indexable = 0;
 for (const p of pages) {
   const html = readFileSync(p, 'utf8');
   const url = urlOf(p);
+  // redirect pages of products that left the catalog (Astro.redirect: instant meta refresh, noindex, canonical to the category)
+  if (/<meta http-equiv="refresh" content="0;url=\/komponenty\/[a-z0-9/-]*">/.test(html) && /<meta name="robots" content="noindex">/.test(html)) {
+    if (PROD && sitemapUrls.has(url)) hard.push(`${url}: redirect page listed in a sitemap`);
+    continue;
+  }
   const noindex = /<meta name="robots" content="noindex/.test(html);
   const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';

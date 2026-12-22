@@ -33,6 +33,11 @@ export const productUrl = (p: Pick<Product, 'cat' | 'slug'>) => `/komponenty/${C
 export const lowPrice = (p: Product) => p.offers[0]?.price ?? null;
 export const shopCount = (p: Product) => new Set(p.offers.map((o) => o.shop)).size;
 export const historyOf = (id: string) => catalog().history[id] ?? [];
+/** Dead product URLs "<category slug>/<product slug>" (src/data/gen/gone.json): rendered as redirect pages to the category. */
+export const goneUrls = (): string[] => {
+  const f = 'src/data/gen/gone.json';
+  return existsSync(f) && !isFixture() ? (JSON.parse(readFileSync(f, 'utf8')) as string[]) : [];
+};
 export const categoryCounts = () => Object.fromEntries(CATEGORIES.map((c) => [c.key, byCat(c.key).length])) as Record<CategoryKey, number>;
 export const productById = (() => {
   let m: Map<string, Product> | null = null;

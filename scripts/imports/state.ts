@@ -67,6 +67,8 @@ export interface State {
   queue: ReviewItem[];
   /** Prebuilt desktop PCs per shop (last good snapshot). */
   prebuilt: Record<string, Prebuilt[]>;
+  /** Product pages: "<category slug>/<product slug>" -> last day the page was built (dead pages redirect to the category). */
+  pages?: Record<string, string>;
 }
 
 export const emptyState = (): State => ({
