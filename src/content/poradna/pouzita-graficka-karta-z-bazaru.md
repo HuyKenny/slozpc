@@ -24,7 +24,7 @@ Použitá grafická karta dokáže ušetřit, ale je to nákup, u kterého se ch
 
 ## Nejdřív rozhodni, jestli bazar dává smysl
 
-Zeptej se, kolik skutečně ušetříš. Porovnej cenu použité karty s cenou **nové karty stejné nebo podobné třídy**. U nových karet navíc dostaneš záruku od obchodu. Aktuální nabídky najdeš v [srovnání grafických karet](/komponenty/graficke-karty/) a podle výkonu ve hrách je řadí [žebříček grafik podle ceny za FPS](/nejlepsi-graficke-karty/). Pokud je rozdíl malý, nová karta je jistější volba.
+Zeptej se, kolik skutečně ušetříš. Porovnej cenu použité karty s cenou **nové karty stejné nebo podobné třídy**. U nových karet navíc dostaneš záruku od obchodu. Aktuální nabídky najdeš v [srovnání grafických karet](/komponenty/graficke-karty/) a podle výkonu ve hrách je řadí [žebříček grafik podle ceny za FPS](/nejlepsi-graficke-karty/). Krátkodobé akce na nové karty sbírá komunitní web Zlevnilo.cz v přehledu [grafické karty ve slevě](https://zlevnilo.cz/kategorie/graficke-karty/), kde u každé slevy uvidíš i cenu stejné karty v jiných obchodech. Pokud je rozdíl malý, nová karta je jistější volba.
 
 ## Záruka: prodejce, nebo soukromá osoba
 
