@@ -14,6 +14,7 @@ export const articleTopics: { id: string; label: string; articles: string[]; lin
       'jak-zjistit-komponenty-v-pc',
       'jak-otestovat-novy-pocitac',
       'jak-pripojit-pc-k-wifi',
+      'print-screen-na-pc',
     ],
     links: [
       ['/kompatibilita/', 'Ověření kompatibility dílů'],
@@ -171,7 +172,7 @@ export const articleTopics: { id: string; label: string; articles: string[]; lin
   {
     id: 'periferie',
     label: 'Myši, klávesnice a zvuk',
-    articles: ['jak-vybrat-herni-mys', 'jak-vybrat-mechanickou-klavesnici', 'jak-vybrat-herni-sluchatka'],
+    articles: ['klavesove-zkratky', 'jak-vybrat-herni-mys', 'jak-vybrat-mechanickou-klavesnici', 'jak-vybrat-herni-sluchatka'],
     links: [
       ['/komponenty/mysi/', 'Myši k PC'],
       ['/komponenty/klavesnice/', 'Klávesnice'],

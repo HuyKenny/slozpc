@@ -38,4 +38,4 @@ Barvy spínačů porovnávej v rámci konkrétní řady. Hlučnost ovlivní i t�
 
 ## Jak poznat českou variantu
 
-Na fotografii přesného produktu zkontroluj české popisky a polohu Y a Z. Rozložení ISO poznáš typicky podle vysokého Enteru a kratšího levého Shiftu vedle další klávesy. ANSI mívá Enter vodorovný. Českou mapu znaků můžeš nastavit v systému i na cizojazyčné klávesnici, fyzické klávesy ani jejich potisk se tím nezmění.
+Na fotografii přesného produktu zkontroluj české popisky a polohu Y a Z. Rozložení ISO poznáš typicky podle vysokého Enteru a kratšího levého Shiftu vedle další klávesy. ANSI mívá Enter vodorovný. Českou mapu znaků můžeš nastavit v systému i na cizojazyčné klávesnici, fyzické klávesy ani jejich potisk se tím nezmění. Kde na české mapě najdeš zavináč, euro nebo závorky, ukazuje přehled [klávesové zkratky](/poradna/klavesove-zkratky/).

@@ -45,4 +45,4 @@ Win + R, napiš **dxdiag**. Na kartě Zobrazení je název grafické karty, výr
 
 Kompatibilitu nových dílů ti ohlídá [konfigurátor](/konfigurator/volny/).
 
-Chceš díly vyměnit? Pokračuj článkem [Jak upgradovat PC](/poradna/jak-upgradovat-pc/).
+Potřebuješ parametry někomu poslat? Vyfoť je, návod je v článku [print screen na PC](/poradna/print-screen-na-pc/). Chceš díly vyměnit? Pokračuj článkem [Jak upgradovat PC](/poradna/jak-upgradovat-pc/).
