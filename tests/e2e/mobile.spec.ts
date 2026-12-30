@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pickAllSteps } from './helpers';
 
 for (const path of ['/', '/poradna/', '/poradna/klonovani-disku-na-ssd/', '/poradna/jak-vybrat-monitor/', '/herni-pc/144-fps/', '/herni-pc/kingdom-come-deliverance-2/', '/kompatibilita/ram-a-deska/', '/sestavy/herni-pc-do-25000/', '/nakup/', '/hlidani/', '/komunita/', '/konfigurator/', '/konfigurator/expert/', '/konfigurator/volny/', '/metodika-fps/', '/komponenty/procesory/', '/sestavy/', '/navod/jak-slozit-pc/', '/metodika-kompatibility/']) {
   test(`no horizontal scroll at 320 px: ${path}`, async ({ page }) => {
@@ -29,7 +30,8 @@ test('mobile filter dialog shows the result count', async ({ page }) => {
 test('mobile result and shopping groups fit a 320px screen',async({page})=>{
   await page.goto('/konfigurator/');
   await page.getByRole('button',{name:'25 tis.'}).click();
-  await page.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  await page.getByRole('button',{name:'Začít skládat'}).click();
+  await pickAllSteps(page);
   const link=page.getByRole('link',{name:'Nákup podle obchodů'});
   await expect(link).toBeVisible();
   await page.waitForLoadState('networkidle');

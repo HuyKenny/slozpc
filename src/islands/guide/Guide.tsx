@@ -7,7 +7,7 @@ import { CAT, SLOT, CATEGORY_KEYS, type CategoryKey, type SlotKey } from '@/lib/
 import { checkBuild, candidateStatus, type Build, type Part } from '@/lib/compatibility';
 import { estimatePower } from '@/lib/compatibility/power';
 import { cheapestOffer, buildPrice, formatCzk, type Line } from '@/lib/pricing';
-import { PURPOSES, pairKey, type Cand, type Purpose, type Request, type Result } from '@/lib/recommendation';
+import { PURPOSES, type Cand, type Purpose, type Request } from '@/lib/recommendation';
 import { alternativesFor, modelKey, type Alt } from '@/lib/recommendation/alternatives';
 import { GUIDE_STEPS, EXTRA_SLOTS, PURPOSE_INFO, type GuideStep } from '@/lib/guide/steps';
 import { specSummary } from '@/lib/catalog/specLabels';
@@ -15,7 +15,7 @@ import { imgAt } from '@/lib/catalog/images';
 import { merchantName } from '@/lib/merchants';
 import { decodeBuild, encodeBuild, type ShareItem } from '@/lib/validation/share';
 import type { CatalogRow } from '@/types/catalog';
-import { $store, currentBuild, initStore, newBuild, setItems } from '../buildStore';
+import { $store, currentBuild, initStore, newBuild, setBudget as setBudgetStore, setItems } from '../buildStore';
 import { loadCategory, rowOffers, toPart } from '../data';
 import { Picker } from '../Picker';
 import { I, Img, StatusChip, StatusExplain } from '../ui';
@@ -24,7 +24,8 @@ import { allowedOffers, applyPrefs, usePrefs } from '../shopPrefs';
 import { Publish } from '../build/Community';
 import { PriceWatch } from '../build/PriceWatch';
 import { GameFields, type Goal } from './GameFields';
-import { proposeBuild } from './propose';
+import { fitToBudget } from '@/lib/recommendation/fit';
+import { stepHeadroom } from '@/lib/recommendation/headroom';
 import { defaultResolution, defaultsFor, PRESETS } from '@/lib/recommendation/presets';
 import { targets, measuredGames, measurement } from '@/lib/recommendation/targets';
 import { BuildExtras } from '../build/BuildExtras';
@@ -32,6 +33,7 @@ import { BuildExtras } from '../build/BuildExtras';
 type Phase = 'start' | 'step' | 'summary';
 const CORE: CategoryKey[] = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'hdd', 'cooler', 'aio', 'psu', 'case', 'fan'];
 const BUDGETS = [15000, 20000, 25000, 30000, 40000, 50000, 60000, 80000];
+const REQUIRED: SlotKey[] = GUIDE_STEPS.filter((x) => !x.optional).map((x) => x.slot);
 const WHY_KEY = 'slozpc:guide:why:v1';
 
 const readWhy = (): Record<string, string> => {
@@ -89,19 +91,15 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
   const [size, setSize] = useState<Request['size']>('any');
   const [wifi, setWifi] = useState(false);
   const [quiet, setQuiet] = useState(false);
-  const [useBudget, setUseBudget] = useState(true);
-  const [fail, setFail] = useState<Result | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [budgetOn, setBudgetOn] = useState(true);
   const [picker, setPicker] = useState<SlotKey | null>(null);
   const [why, setWhy] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
 
   const [loaded, setLoaded] = useState(!compact);
-  const [pending, setPending] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const gaming = purpose === 'gaming' || purpose === 'streaming';
   const goal = { game: gaming ? game : '', minFps: gaming ? fps : 0, resolution: res };
-  useEffect(() => setFail(null), [purpose, budget, game, fps, res, cpuBrand, gpuVendor, size, wifi, quiet, upgrade]);
 
   // Init: build store, ?ucel= preset from the homepage, #krok-<slot> deep link, data.
   useEffect(() => {
@@ -158,7 +156,7 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
         setUpgrade(!!saved.upgrade);
         setGame(saved.game ?? '');
         setFps(saved.minFps ?? 0);
-      } else setUseBudget(false);
+      }
     }
   }, []);
 
@@ -172,7 +170,6 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
       if (!active) return;
       if (!map.size) {
         setLoadError(true);
-        setPending(false);
         setLoaded(false);
       } else setRows(map);
     });
@@ -225,83 +222,43 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const [avoid, setAvoid] = useState<string[]>([]);
-  const propose = async (again = false) => {
-    if (!rows) {
-      setLoadError(false);
-      setLoaded(true);
-      setPending(true);
-      return;
-    }
-    setBusy(true);
-    setFail(null);
-    const cur = (s: SlotKey) => items.find((x) => x.slot === s)?.id;
-    const nextAvoid = again ? [...avoid, pairKey(cur('cpu'), cur('gpu'))] : [];
-    const req: Request = { budget: budget * 100, purpose, ...goal, cpuBrand, gpuVendor, size, wifi, quiet, upgrade, avoid: nextAvoid };
-    let r: Result;
-    try {
-      r = await proposeBuild(req,pool);
-    } catch {
-      flash('Návrh se nepodařilo spočítat. Zkus to znovu.');
-      return;
-    } finally {setBusy(false);}
-    if (!r.ok) {
-      if (again) flash('Jiná kompatibilní sestava se do rozpočtu nevešla. Zkus vyšší rozpočet nebo začni od nuly.');
-      else setFail(r);
-      return;
-    }
-    setAvoid(nextAvoid);
-    const its: ShareItem[] = r.picks.map((p) => ({ slot: p.slot, id: p.cand.id, qty: 1 }));
-    setUseBudget(true);
-    newBuild(its, `${PURPOSES[purpose]} do ${budget.toLocaleString('cs-CZ')} Kč`, {...req,avoid:undefined});
-    const w: Record<string, string> = {};
-    for (const p of r.picks) w[p.cand.id] = p.why;
-    setWhy(w);
-    writeWhy(w);
-    setStepIdx(0);
-    if (again) {
-      setPhase('summary');
-      flash('Hotovo, tady je jiný návrh. Předchozí sestavu najdeš v přehledu sestav.');
-    } else setPhase('summary');
-  };
-  useEffect(() => {
-    if (pending && rows && store) {
-      setPending(false);
-      void propose();
-    }
-  }, [pending,rows,store]);
   const startOver = () => {
-    setUseBudget(true);
-    setAvoid([]);
-    setFail(null);
     setStepIdx(0);
     setPhase('start');
   };
   const startManual = () => {
-    newBuild([], 'Moje sestava');
-    setUseBudget(false);
+    newBuild([], budgetOn ? `Moje sestava do ${budget.toLocaleString('cs-CZ')} Kč` : 'Moje sestava');
+    if (budgetOn) setBudgetStore(budget);
+    setWhy({});
+    writeWhy({});
     setStepIdx(0);
     setPhase('step');
   };
 
   // No early 'loading' screen: the start step (purpose, budget) renders on the server too, so the page shows the real tool
   // before the data arrives; the buttons stay disabled until the store and prices are loaded.
-  const budgetH = useBudget ? budget * 100 : null;
+  const storeBudget = store?.builds[store.current]?.budget;
+  const budgetH = storeBudget ? storeBudget * 100 : null;
+  const onFit = () => {
+    if (budgetH == null) return;
+    const r = fitToBudget(items, pool, budgetH);
+    if (r.steps.length) setItems(r.items);
+    flash(r.fits ? 'Sestava se vešla do rozpočtu.' : r.steps.length ? 'Levnější díly už bez ztráty nejdou, ještě chybí ' + formatCzk(r.total - budgetH) + '.' : 'Levnější kompatibilní varianty nejsou.');
+  };
   return (
     <div id="pruvodce" class="scroll-mt-40">
       {loadError && <p class="card mb-4 p-4 text-warn" role="alert">Ceny se nepodařilo načíst. <button class="link" onClick={()=>location.reload()}>Načíst znovu</button></p>}
       {phase !== 'start' && !rows && !loadError && <p role="status">Načítám sestavu…</p>}
       {phase === 'start' && (
-        <fieldset disabled={!ready || busy || pending} class="min-w-0">
+        <fieldset disabled={!ready} class="min-w-0">
         <StartScreen
           {...{ purpose, setPurpose: choosePurpose, budget, setBudget, res, setRes, cpuBrand, setCpuBrand, gpuVendor, setGpuVendor, size, setSize, wifi, setWifi, quiet, setQuiet, game, setGame, fps, setFps, upgrade, setUpgrade, compact }}
-          busy={busy || pending || (!compact && !rows) || !store}
-          fail={fail}
-          onPropose={() => propose()}
+          busy={!ready || (!compact && !rows)}
+          budgetOn={budgetOn}
+          setBudgetOn={setBudgetOn}
           onManual={startManual}
           hasBuild={items.length > 0}
-          onContinue={() => {setUseBudget(false);setLoaded(true);setPhase('summary');}}
-          onCheaper={(b) => {setRes(res);setBudget(b);}}
+          onContinue={() => {setLoaded(true);setPhase('summary');}}
         /></fieldset>
       )}
 
@@ -313,13 +270,14 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
           items={items}
           rows={rows}
           pool={pool}
+          budget={budgetH}
           why={why}
           onSet={setSlot}
           onPick={(s) => setPicker(s)}
         />
       )}
 
-      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} allLines={allLines} why={why} flash={flash} res={res} purpose={purpose} budget={budgetH} goal={goal} onAgain={() => void propose(true)} busy={busy} onScratch={startOver} onEdit={slot => {
+      {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} allLines={allLines} why={why} flash={flash} res={res} purpose={purpose} budget={budgetH} goal={goal} onFit={onFit} onScratch={startOver} onEdit={slot => {
         const i = GUIDE_STEPS.findIndex(s=>s.slot === slot);
         if (i>=0) { setStepIdx(i);setPhase('step'); }
       }} />}
@@ -352,6 +310,7 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
           }}
           statusFor={(row, cat) => candidateStatus({ ...partsBuild, [picker]: [] }, picker, toPart(row, cat, 1, merchantName))}
           selected={new Set(items.filter((x) => x.slot === picker).map((x) => x.id))}
+          budgetMax={budgetH != null ? stepHeadroom({ budget: budgetH, items, pool, slot: picker, requiredSlots: REQUIRED }).maxForSlot : undefined}
         />
       )}
       <div role="status" aria-live="polite" class="fixed bottom-24 left-1/2 z-50 -translate-x-1/2">
@@ -381,17 +340,15 @@ interface StartProps extends Goal {
   quiet: boolean;
   setQuiet: (v: boolean) => void;
   busy: boolean;
-  fail: Result | null;
-  onPropose: () => void;
+  budgetOn: boolean;
+  setBudgetOn: (v: boolean) => void;
   onManual: () => void;
   hasBuild: boolean;
   onContinue: () => void;
-  onCheaper: (b: number) => void;
 }
 
 function StartScreen(p: StartProps) {
   const gamesLike = p.purpose === 'gaming' || p.purpose === 'streaming';
-  const needed = p.fail?.cheapestTotal ? Math.ceil(p.fail.cheapestTotal / 100 / 1000) * 1000 : null;
   return (
     <div class={p.compact ? 'card grid min-w-0 gap-4 p-4 sm:p-6' : 'grid gap-8'}>
       {p.hasBuild && (
@@ -533,29 +490,24 @@ function StartScreen(p: StartProps) {
         </div>
       </section></>}
 
-      {p.fail && (
-        <div class="card border-warn bg-warn-soft p-5" role="alert">
-          <p class="font-bold">Za {p.budget.toLocaleString('cs-CZ')} Kč to dnes nevyjde</p>
-          <p class="mt-1 text-[15px] text-ink-2">{p.fail.reason}</p>
-          {needed && needed <= 120000 && needed > p.budget && (
-            <button type="button" class="btn btn-sun btn-sm mt-3" onClick={() => p.onCheaper(needed)}>
-              Zkusit s rozpočtem {needed.toLocaleString('cs-CZ')} Kč
-            </button>
-          )}
-        </div>
-      )}
-
       <div class="flex flex-wrap items-center gap-3">
-        <button type="button" class="btn btn-primary h-12 px-6 text-[16px]" disabled={p.busy} onClick={p.onPropose}>
-          {p.busy ? 'Načítám ceny…' : 'Navrhnout sestavu'}
-          <I n="arrow-right" size={18} />
-        </button>
-        {p.compact ? <a href="/konfigurator/volny/" class="link">Vybrat díly ručně</a> : <button type="button" class="btn h-12 px-6 text-[16px]" disabled={p.busy} onClick={p.onManual}>
-          Chci si vybrat sám
-        </button>}
+        {p.compact ? (
+          <a class="btn btn-primary h-12 px-6 text-[16px]" href={`/konfigurator/?ucel=${p.purpose}${p.budgetOn ? `&rozpocet=${p.budget}` : ''}`}>
+            Začít skládat
+            <I n="arrow-right" size={18} />
+          </a>
+        ) : (
+          <button type="button" class="btn btn-primary h-12 px-6 text-[16px]" disabled={p.busy} onClick={p.onManual}>
+            {p.busy ? 'Načítám ceny…' : 'Začít skládat'}
+            <I n="arrow-right" size={18} />
+          </button>
+        )}
+        <label class="flex items-center gap-2 text-[14px]">
+          <input type="checkbox" checked={!p.budgetOn} onChange={(e) => p.setBudgetOn(!(e.target as HTMLInputElement).checked)} /> Bez rozpočtu
+        </label>
       </div>
       <p class="text-[13px] text-muted">
-        Uvidíš celou sestavu, cenu bez dopravy a kontrolu kompatibility. Každý díl můžeš vyměnit.
+        Díly vybíráš sám, krok po kroku. U každého uvidíš, kolik ti zbývá z rozpočtu a co se ještě vejde, a kontrolu kompatibility.
       </p>
     </div>
   );
@@ -569,6 +521,7 @@ interface StepProps {
   items: ShareItem[];
   rows: Map<string, { row: CatalogRow; cat: CategoryKey }>;
   pool: Cand[];
+  budget: number | null;
   why: Record<string, string>;
   onSet: (slot: SlotKey, id: string | null, reason?: string) => void;
   onPick: (slot: SlotKey) => void;
@@ -576,13 +529,14 @@ interface StepProps {
 
 const asCand = (row: CatalogRow, cat: CategoryKey): Cand => ({ id: row.id, cat, n: row.n, b: row.b, p: row.p ?? 0, sp: row.sp, slug: row.slug });
 
-function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }: StepProps) {
+function StepScreen({ step, idx, build, items, rows, pool, budget, why, onSet, onPick }: StepProps) {
+  const head = budget != null ? stepHeadroom({ budget, items, pool, slot: step.slot, requiredSlots: REQUIRED }) : null;
   const cur = items.find((x) => x.slot === step.slot);
   const hit = cur ? rows.get(cur.id) : undefined;
   const cand = hit ? asCand(hit.row, hit.cat) : null;
   const alts = useMemo(() => (cand ? alternativesFor(build, step.slot, cand, pool) : null), [cand?.id, encodeBuild(items)]);
-  // Without a choice: the five cheapest compatible models as quick picks.
-  const quick = useMemo(() => {
+  // Without a choice: compatible models by price only (cheapest, and the priciest that still fits the headroom).
+  const compatible = useMemo(() => {
     if (cand) return [];
     const rest: Build = { ...build, [step.slot]: [] };
     const seen = new Set<string>();
@@ -596,9 +550,10 @@ function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }:
         if (r.status !== 'COMPATIBLE') return false;
         seen.add(k);
         return true;
-      })
-      .slice(0, 5);
+      });
   }, [cand?.id, encodeBuild(items), step.slot]);
+  const cheapest = compatible.slice(0, 3);
+  const fits = head ? compatible.filter((c) => c.p <= head.maxForSlot && !cheapest.includes(c)).slice(-3).reverse() : [];
   const results = checkBuild(build).results.filter((r) => cur && r.parts.includes(cur.id) && r.status !== 'COMPATIBLE');
 
   return (
@@ -614,6 +569,20 @@ function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }:
             <h2 class="text-[26px] sm:text-[30px]">{step.title}</h2>
           </div>
         </div>
+
+        {head && (
+          <div class={`card mt-5 p-4 ${head.over ? 'border-bad' : 'bg-accent-soft'}`} role="status">
+            <p class="text-[14px]">
+              Rozpočet <strong class="num">{formatCzk(budget!)}</strong> · utraceno <strong class="num">{formatCzk(head.spent)}</strong> · zbývá <strong class="num">{formatCzk(head.remaining)}</strong>
+            </p>
+            <p class={`mt-1 text-[14px] ${head.over ? 'font-bold text-bad' : ''}`}>
+              {head.over
+                ? `Na zbylé díly už by ani při nejlevnějších nabídkách nezbylo (chybí ${formatCzk(head.reserve - head.remaining)}).`
+                : `Na ${cand ? 'tenhle díl' : step.title.toLowerCase()} můžeš až ${formatCzk(head.maxForSlot)}, aby na zbylé povinné díly při nejlevnějších nabídkách ještě zbylo ${formatCzk(head.reserve)}.`}
+              {head.unpriced.length ? ' Pro některé díly teď nemáme cenu, do rezervy se nepočítají.' : ''}
+            </p>
+          </div>
+        )}
 
         {cand && hit ? (
           <div class="card mt-5 p-5">
@@ -667,28 +636,35 @@ function StepScreen({ step, idx, build, items, rows, pool, why, onSet, onPick }:
         ) : (
           <div class="card mt-5 p-5">
             <p class="font-bold">Vyber {step.title.toLowerCase()}</p>
-            <p class="mt-1 text-[14px] text-muted">Nabízíme jen díly, které podle parametrů pasují k tomu, co už v sestavě máš. Nejlevnější možnosti:</p>
-            <ul class="mt-3 grid gap-2">
-              {quick.map((c) => {
-                const r = rows.get(c.id)!.row;
-                return (
-                  <li class="flex items-center gap-3 rounded-xl border border-line p-3">
-                    <Img src={imgAt(r.img, 100)} alt="" size={56} />
-                    <div class="min-w-0 flex-1">
-                      <p class="line-clamp-2 font-semibold leading-snug">{c.n}</p>
-                      <p class="text-[12.5px] text-muted">{specSummary(c.cat, c.sp, 3)}</p>
-                    </div>
-                    <div class="text-right">
-                      <p class="num font-extrabold">{formatCzk(c.p)}</p>
-                      <button type="button" class="btn btn-primary btn-sm mt-1" onClick={() => onSet(step.slot, c.id, 'Vybral jsi z nejlevnějších kompatibilních možností.')}>
-                        Vybrat
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-              {!quick.length && <li class="text-[14px] text-muted">Žádný kompatibilní díl teď nenabízíme. Zkus změnit předchozí kroky.</li>}
-            </ul>
+            <p class="mt-1 text-[14px] text-muted">Nabízíme jen díly, které podle parametrů pasují k tomu, co už v sestavě máš. Řadíme jen podle ceny.</p>
+            {([['Nejlevnější', cheapest], ...(head && fits.length ? [['Nejdražší, co se ještě vejde', fits]] : [])] as Array<[string, Cand[]]>).map(([label, list]) => (
+              <div class="mt-4">
+                <p class="text-[13px] font-bold uppercase tracking-wide text-muted">{label}</p>
+                <ul class="mt-2 grid gap-2">
+                  {list.map((c) => {
+                    const r = rows.get(c.id)!.row;
+                    const over = head && c.p > head.maxForSlot ? c.p - head.maxForSlot : 0;
+                    return (
+                      <li class="flex items-center gap-3 rounded-xl border border-line p-3">
+                        <Img src={imgAt(r.img, 100)} alt="" size={56} />
+                        <div class="min-w-0 flex-1">
+                          <p class="line-clamp-2 font-semibold leading-snug">{c.n}</p>
+                          <p class="text-[12.5px] text-muted">{specSummary(c.cat, c.sp, 3)}</p>
+                          {head && <p class={`text-[12.5px] font-bold ${over ? 'text-bad' : 'text-ok'}`}>{over ? `nad rozpočet o ${formatCzk(over)}` : 'vejde se do rozpočtu'}</p>}
+                        </div>
+                        <div class="text-right">
+                          <p class="num font-extrabold">{formatCzk(c.p)}</p>
+                          <button type="button" class="btn btn-primary btn-sm mt-1" onClick={() => onSet(step.slot, c.id, 'Vybral jsi sám.')}>
+                            Vybrat
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            {!compatible.length && <p class="mt-3 text-[14px] text-muted">Žádný kompatibilní díl teď nenabízíme. Zkus změnit předchozí kroky.</p>}
             <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" class="btn btn-sm" onClick={() => onPick(step.slot)}>
                 <I n="search" size={15} />
@@ -839,7 +815,6 @@ interface SummaryProps {
   budget: number | null;
   goal: Pick<Request, 'resolution'|'game'|'minFps'>;
   onEdit: (slot: SlotKey) => void;
-  busy: boolean;
   build: Build;
   items: ShareItem[];
   rows: StepProps['rows'];
@@ -849,11 +824,10 @@ interface SummaryProps {
   flash: (m: string) => void;
   res: Request['resolution'];
   purpose: Purpose;
-  onAgain: () => void;
+  onFit: () => void;
   onScratch: () => void;
 }
-function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose, onAgain, onScratch, onEdit, busy, goal, budget }: SummaryProps) {
-  const [again, setAgain] = useState(false);
+function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose, onFit, onScratch, onEdit, goal, budget }: SummaryProps) {
   const report = checkBuild(build);
   const power = estimatePower(build);
   const price = buildPrice(lines);
@@ -871,24 +845,6 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
     }
   };
   const nonOk = report.results.filter((r) => r.status !== 'COMPATIBLE');
-  const againPanel = again && (
-    <div class="card mt-3 grid gap-3 border-ink p-4 sm:grid-cols-2" role="group" aria-label="Poskládat znovu">
-      <button type="button" class="rounded-2xl bg-bg-2 p-4 text-left hover:bg-accent-soft" onClick={() => (setAgain(false), onAgain())}>
-        <span class="flex items-center gap-2 font-bold">
-          <I n="refresh-cw" size={16} />
-          Jiný návrh, stejné zadání
-        </span>
-        <span class="mt-1 block text-[13.5px] text-ink-2">Stejný účel i rozpočet, ale jiná kombinace procesoru a grafiky.</span>
-      </button>
-      <button type="button" class="rounded-2xl bg-bg-2 p-4 text-left hover:bg-accent-soft" onClick={() => (setAgain(false), onScratch())}>
-        <span class="flex items-center gap-2 font-bold">
-          <I n="rotate-ccw" size={16} />
-          Začít úplně od nuly
-        </span>
-        <span class="mt-1 block text-[13.5px] text-ink-2">Znovu vybereš účel a rozpočet. Tahle sestava zůstane uložená.</span>
-      </button>
-    </div>
-  );
   return (
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div class="min-w-0">
@@ -897,16 +853,16 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
             <p class="eyebrow">{report.missing.length || unavailable || report.counts.INCOMPATIBLE ? 'Rozpracováno' : 'Souhrn'}</p>
             <h2 tabIndex={-1} class="text-[28px] sm:text-[32px]">Tvoje sestava</h2>
           </div>
-          <button type="button" class="btn btn-sm" disabled={busy} aria-expanded={again} onClick={() => setAgain(!again)}>
+          <button type="button" class="btn btn-sm" onClick={onScratch}>
             <I n="rotate-ccw" size={14} />
-            Poskládat znovu
+            Začít znovu
           </button>
         </div>
-        {againPanel}
         <div class="card mt-4 flex flex-wrap items-center justify-between gap-3 bg-accent-soft p-4">
           <div>
             <p class="num text-[25px] font-extrabold">{unavailable ? 'Cena není úplná' : formatCzk(price.total)}</p>
             {budget && !unavailable && <p class={price.total>budget?'font-bold text-bad text-[14px]':'text-[14px]'}>{price.total>budget?'Nad rozpočet o '+formatCzk(price.total-budget):'Zbývá '+formatCzk(budget-price.total)+' z rozpočtu'}</p>}
+            {budget && !unavailable && price.total>budget && <button type="button" class="btn btn-sm mt-2" onClick={onFit}>Vejít se do rozpočtu (levnější díly)</button>}
             <p class="text-[13px]">{unavailable ? 'Některé díly nebo jejich ceny už nejsou dostupné.' : 'Celkem bez dopravy'}</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -987,7 +943,7 @@ function Summary({ build, items, rows, lines, allLines, why, flash, res, purpose
           <a class="btn" href="/konfigurator/expert/">
             Upravit v tabulce (expert)
           </a>
-          <button type="button" class="btn" onClick={() => (setAgain(true), document.getElementById('pruvodce')?.scrollIntoView({ block: 'start' }))}>
+          <button type="button" class="btn" onClick={onScratch}>
             <I n="rotate-ccw" size={16} />
             Poskládat znovu
           </button>

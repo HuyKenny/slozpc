@@ -30,15 +30,15 @@ Sestavit si počítač online je dnes otázka pár minut. Nemusíš znát patice
 
 ## Krok 1: účel a rozpočet
 
-V [PC konfigurátoru](/konfigurator/) klikni na účel a posuň rozpočet. U her vyber rozlišení monitoru. Volitelně můžeš chtít konkrétní značku procesoru nebo grafiky, malou skříň, Wi-Fi nebo tichý provoz. Pak dej **Navrhnout sestavu**.
+V [PC konfigurátoru](/konfigurator/) klikni na účel a posuň rozpočet. U her vyber rozlišení monitoru. Pak dej **Začít skládat**. Sestava začne prázdná a díly vybíráš sám, krok po kroku.
 
-Když se do rozpočtu nic rozumného nevejde, konfigurátor to řekne na rovinu a ukáže, kolik by stála nejlevnější sestava, která dává smysl.
+U každého kroku vidíš, kolik už jsi utratil, kolik ti zbývá a kolik můžeš dát na aktuální díl, aby na zbylé povinné díly ještě zbylo aspoň na nejlevnější nabídku. Dražší díly konfigurátor nezakazuje, jen je označí „nad rozpočet“.
 
 ## Krok 2: projdi díly jeden po druhém
 
-Návrh tě provede díly v pořadí, ve kterém na sobě závisí: procesor, základní deska, paměti, grafika, disk, chladič, zdroj a skříň. U každého vidíš:
+Konfigurátor tě provede díly v pořadí, ve kterém na sobě závisí: procesor, základní deska, paměti, grafika, disk, chladič, zdroj a skříň. U každého vidíš:
 
-- **proč jsme ho vybrali** (například „nejvyšší model, který se vejde do části rozpočtu pro procesor“),
+- **kolik ti zbývá z rozpočtu** a kolik můžeš dát na tenhle díl,
 - **levnější a lepší alternativu** s rozdílem v ceně a v parametrech,
 - **celý seznam dílů, které do sestavy pasují**. Co pasovat nebude, rovnou schováme.
 

@@ -22,11 +22,11 @@ const date = catalog().lastImport;
 const fpsCards = new Set(FPS.gpus.map((g) => g.chip)).size;
 const steps = [
   ['Účel a rozpočet', 'Řekneš, na co počítač bude (hry, práce, kancelář, střih videa, streamování, programování) a kolik chceš utratit. U her i rozlišení monitoru.'],
-  ['Návrh sestavy', 'Rozpočet rozdělíme mezi díly podle účelu a vybereme procesor, grafiku, desku, paměti, disk, zdroj a skříň, které spolu fungují. Ceny jsou z českých obchodů z dnešního rána.'],
-  ['Díl po dílu', 'U každé komponenty vidíš, proč jsme ji vybrali, levnější i lepší alternativu a celý seznam dílů, které do sestavy pasují. Cokoli vyměníš, kontrola běží znovu.'],
+  ['Sestava začíná prázdná', 'Žádný hotový návrh. Procesor, desku, paměti, grafiku, disk, zdroj a skříň vybíráš sám a nabízíme jen díly, které k už vybraným pasují. Ceny jsou z českých obchodů z dnešního rána.'],
+  ['Díl po dílu', 'U každého kroku vidíš, kolik už jsi utratil, kolik ti zbývá a kolik můžeš dát na tenhle díl, aby na zbytek ještě zbylo. Dražší díly nezakazujeme, jen je označíme. Cokoli vyměníš, kontrola běží znovu.'],
 ];
 const modes = [
-  ['/konfigurator/', 'Průvodce', 'Nevíš, kde začít? Odpovíš na pár otázek a dostaneš hotový návrh, který si můžeš upravit.'],
+  ['/konfigurator/', 'Průvodce', 'Nevíš, kde začít? Zadáš rozpočet a skládáš krok po kroku, průvodce hlídá, kolik ti zbývá.'],
   ['/konfigurator/volny/', 'Volný konfigurátor', 'Skládáš sám jako stavebnici, díl po dílu. Nabízíme jen to, co k už vybraným dílům pasuje.'],
   ['/konfigurator/expert/', 'Expertní režim', 'Celá sestava v jedné tabulce: rychlé výměny, stav kontroly u každého řádku a nejlevnější nákup.'],
 ];

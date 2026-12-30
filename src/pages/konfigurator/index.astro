@@ -18,7 +18,7 @@ const gaming = ok.filter((x) => x.preset.req.purpose === 'gaming').sort((a, b) =
 const faq: [string, string][] = [
   [
     'Jak si sestavit vlastní PC?',
-    'Vyber, na co počítač bude a kolik chceš utratit. PC konfigurátor navrhne kompatibilní sestavu a u každého dílu ukáže proč a čím ho nahradit. Až budeš mít díly doma, poskládáš je podle <a href="/navod/jak-slozit-pc/">návodu na složení PC</a> (12 kroků).',
+    'Vyber, na co počítač bude a kolik chceš utratit. V PC konfigurátoru skládáš sestavu sám díl po dílu, vidíš, kolik ti zbývá z rozpočtu, a nabízíme jen díly, které k sobě pasují. Až budeš mít díly doma, poskládáš je podle <a href="/navod/jak-slozit-pc/">návodu na složení PC</a> (12 kroků).',
   ],
   [
     'Kolik stojí složení PC?',
@@ -43,7 +43,7 @@ const jsonld = [
     inLanguage: 'cs',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'CZK' },
-    featureList: ['Kontrola kompatibility komponent', 'Ceny z českých obchodů', 'Návrh sestavy podle účelu a rozpočtu', 'Naměřená FPS grafických karet', 'Nejlevnější nákup napříč obchody'],
+    featureList: ['Kontrola kompatibility komponent', 'Ceny z českých obchodů', 'Skládání sestavy díl po dílu s hlídáním rozpočtu', 'Naměřená FPS grafických karet', 'Nejlevnější nákup napříč obchody'],
   },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
 ];
@@ -51,7 +51,7 @@ const jsonld = [
 
 <Base
   title="PC konfigurátor zdarma s kontrolou kompatibility"
-  description="PC konfigurátor zdarma zkontroluje patici, RAM, napájení i rozměry. Nastav rozpočet, hru a cílové FPS. Získáš kompletní sestavu s cenami a alternativami."
+  description="PC konfigurátor zdarma zkontroluje patici, RAM, napájení i rozměry. Nastav rozpočet a skládej díl po dílu. U každého kroku vidíš, co se ještě vejde, ceny i alternativy."
   jsonld={jsonld}
 >
   <div class="wrap pt-5">
@@ -59,7 +59,7 @@ const jsonld = [
     <div class="mb-6 mt-3 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-[32px] sm:text-[40px]">PC konfigurátor: sestav si počítač online</h1>
-        <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Vyber využití a rozpočet, u her i cílové FPS. Rovnou uvidíš sestavu, kontrolu kompatibility i nákup podle obchodů. Jednotlivé díly můžeš vyměnit.</p>
+        <p class="mt-1 max-w-[62ch] text-[17px] text-ink-2">Vyber využití a rozpočet a skládej si počítač sám, díl po dílu. U každého kroku uvidíš, kolik ti zbývá, co se ještě vejde, kontrolu kompatibility a nakonec nákup podle obchodů.</p>
       </div>
       <div class="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
         <ModeSwitch active="guide" />

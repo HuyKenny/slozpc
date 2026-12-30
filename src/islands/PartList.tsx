@@ -24,6 +24,8 @@ export interface PartListProps {
   chooseLabel?: string;
   /** Inline mode shows product links and shop logos; the dialog keeps rows compact. */
   inline?: boolean;
+  /** Haléře the visitor can spend on this slot (budget mode of the guide). Parts above it are marked, never hidden. */
+  budgetMax?: number;
 }
 
 const PAGE = 40;
@@ -59,7 +61,7 @@ export function filterParts<T extends { row: CatalogRow; cat: CategoryKey; statu
 
 const plural = (n: number) => `${n} ${n === 1 ? 'produkt' : n >= 2 && n <= 4 ? 'produkty' : 'produktů'}`;
 
-export function PartList({ slot, onChoose, statusFor, selected, autoFocus, chooseLabel = 'Vybrat', inline }: PartListProps) {
+export function PartList({ slot, onChoose, statusFor, selected, autoFocus, chooseLabel = 'Vybrat', inline, budgetMax }: PartListProps) {
   const [data, setData] = useState<Array<{ row: CatalogRow; cat: CategoryKey }> | null>(null);
   const [f, setF] = useState<ListFilter>({ q: '', brand: '', cat: '', sort: 'price', showBad: false, max: '' });
   const [limit, setLimit] = useState(PAGE);
@@ -152,6 +154,11 @@ export function PartList({ slot, onChoose, statusFor, selected, autoFocus, choos
             <input type="checkbox" checked={f.showBad} onChange={(e) => set({ showBad: (e.target as HTMLInputElement).checked })} />
             Zobrazit i nekompatibilní{hiddenBad > 0 && !f.showBad ? ` (skryto ${hiddenBad})` : ''}
           </label>
+          {budgetMax != null && budgetMax > 0 && (
+            <button type="button" class={`btn btn-sm ${f.max === String(Math.floor(budgetMax / 100)) ? 'border-ink' : ''}`} onClick={() => set({ max: f.max === String(Math.floor(budgetMax / 100)) ? '' : String(Math.floor(budgetMax / 100)) })}>
+              Vejde se do {formatCzk(Math.floor(budgetMax / 100) * 100)}
+            </button>
+          )}
           <span class="ml-auto text-muted" aria-live="polite">
             {data ? plural(list.length) : 'Načítám…'}
           </span>
@@ -185,6 +192,7 @@ export function PartList({ slot, onChoose, statusFor, selected, autoFocus, choos
                 <p class="mt-0.5 text-[12px] text-muted">{specSummary(d.cat, d.row.sp)}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-2">
                   <StatusChip status={d.status} />
+                  {budgetMax != null && d.row.p != null && d.row.p > budgetMax && <span class="text-[12px] font-bold text-bad">nad rozpočet o {formatCzk(d.row.p - budgetMax)}</span>}
                   {d.reasons[0] && <span class="text-[12px] text-ink-2">{d.reasons[0].message}</span>}
                 </div>
               </div>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0 (2026-12-30)
+- The guide no longer proposes a finished build. Purpose + budget start an empty build and the visitor picks every part step by step ("Začít skládat"; "Bez rozpočtu" keeps the old manual mode).
+- Every step shows budget, spent, remaining and how much this part may cost so the remaining required parts still fit at their cheapest listing (`src/lib/recommendation/headroom.ts`). Pricier parts are marked "nad rozpočet o X Kč", never hidden; the full list has a "Vejde se do X Kč" filter.
+- Summary over budget offers "Vejít se do rozpočtu" (existing `fitToBudget`, run by the visitor). Homepage widget links to the guide with purpose and budget.
+- Removed the auto-proposal from the guide (`guide/propose.ts`); static presets and `/herni-pc/` stay. E2E rewritten for the manual flow (`tests/e2e/helpers.ts`).
+
 ## 1.10.1 (2026-12-20)
 - BScom technical sentence read literally to fill gaps (board M.2/SATA, PSU length, case cooler/GPU/PSU limits, SSD read speed), validated against Smarty values; shop flag `textSpecs`. Disputed non-defining values of candidate groups are dropped instead of taking the first.
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { pickAllSteps } from './helpers';
 
 const cspErrors = (page: Page) => {
   const errs: string[] = [];
@@ -106,32 +107,33 @@ test('staging/fixture build is never indexable', async ({ page, request }) => {
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
 });
 
-test('guide: purpose and budget open a complete proposal, editing steps remain optional', async ({ page }) => {
+test('guide: budget starts an empty build, the visitor picks every part, editing steps remain optional', async ({ page }) => {
   await page.goto('/konfigurator/');
   await page.getByRole('button', { name: /^Hraní/ }).click();
   await page.getByRole('button', { name: '30 tis.' }).click();
-  await page.getByLabel('Rozlišení monitoru').selectOption('fhd');
-  await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
-  await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
-  await page.getByRole('button', {name:'Projít po dílech'}).click();
+  await page.getByRole('button', { name: 'Začít skládat' }).click();
   await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
-  await expect(page.getByText('Proč tenhle:')).toBeVisible();
-  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /Další krok|Souhrn/ }).last().click();
-  await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'zbývá' })).toContainText('30');
+  await page.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Vybrat' }).first().click();
+  await expect(page.getByText('Vybráno')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'zbývá' })).toBeVisible();
+  await pickAllSteps(page);
   await expect(page.getByRole('main').getByRole('link', { name: /Návod na složení/ })).toBeVisible();
   await page.getByRole('link', { name: 'Upravit v tabulce (expert)' }).click();
   await expect(page.getByRole('link', { name: 'Ukázkový procesor X6 (AM5)' })).toBeVisible();
 });
 
-test('guide: impossible budget explains why and offers a budget that works', async ({ page }) => {
+test('guide: a tiny budget does not block picking, parts above it are marked', async ({ page }) => {
   await page.goto('/konfigurator/?ucel=gaming');
   await page.getByLabel('Rozpočet na počítač').evaluate((el) => {
     (el as HTMLInputElement).value = '10000';
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
-  await expect(page.getByRole('alert')).toContainText('nevyjde');
+  await page.getByRole('button', { name: 'Začít skládat' }).click();
+  await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'můžeš až' })).toBeVisible();
+  await page.getByRole('button', { name: 'Procházet všechny' }).click();
+  await expect(page.getByRole('button', { name: /^Vejde se do/ })).toBeVisible();
 });
 
 test('assembly guide has 12 illustrated steps', async ({ page }) => {
@@ -139,20 +141,19 @@ test('assembly guide has 12 illustrated steps', async ({ page }) => {
   await expect(page.locator('main ol > li h2')).toHaveCount(12);
 });
 
-test('guide summary: measured FPS with source, build-vs-buy card, "Poskládat znovu"', async ({ page }) => {
+test('guide summary: measured FPS with source, build-vs-buy card, start over', async ({ page }) => {
   await page.goto('/konfigurator/?ucel=gaming');
   await page.getByRole('button', { name: '30 tis.' }).click();
   await page.getByLabel('Rozlišení monitoru').selectOption('fhd');
-  await page.getByRole('button', { name: 'Navrhnout sestavu' }).click();
-  await expect(page.getByRole('heading', { name: 'Tvoje sestava' })).toBeVisible();
+  await page.getByRole('button', { name: 'Začít skládat' }).click();
+  await pickAllSteps(page);
   await expect(page.getByRole('heading', { name: /Naměřená FPS s kartou/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ComputerBase' })).toHaveAttribute('href', /computerbase\.de/);
   await expect(page.getByText('Složit, nebo koupit hotový?')).toBeVisible();
   await expect(page.locator('a[href*="test-pc"]').first()).toHaveAttribute('rel', /sponsored/);
 
-  await page.getByRole('button', { name: 'Poskládat znovu' }).first().click();
-  await page.getByRole('button', { name: /Začít úplně od nuly/ }).click();
-  await expect(page.getByRole('button', { name: 'Navrhnout sestavu' })).toBeVisible();
+  await page.getByRole('button', { name: 'Začít znovu' }).first().click();
+  await expect(page.getByRole('button', { name: 'Začít skládat' })).toBeVisible();
 });
 
 test('free configurator: pick a CPU, boards filtered by socket, running summary', async ({ page }) => {
@@ -210,12 +211,10 @@ test('configurator picker: "Další filtry" with parameter facets', async ({ pag
 });
 
 test('homepage to measured game result, shopping list and a real local price drop',async({page})=>{
-  await page.goto('/');
-  const home = page.locator('#navrh');
-  await home.getByLabel('Rozlišení monitoru').selectOption('fhd');
-  await home.getByRole('combobox',{name:'Hra',exact:true}).selectOption('cyberpunk-2077');
-  await home.getByLabel('Cílové FPS').selectOption('60');
-  await home.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  await page.goto('/konfigurator/?ucel=gaming&hra=cyberpunk-2077&rozliseni=fhd&fps=60&rozpocet=30000');
+  const home = page.locator('#pruvodce');
+  await page.getByRole('button',{name:'Začít skládat'}).click();
+  await pickAllSteps(page);
   await expect(home.getByText(/cíl splněn v testu/)).toBeVisible();
   await expect(home.getByText(/Cyberpunk 2077.*108,3 FPS/).first()).toBeVisible();
   await home.getByRole('link',{name:'Nákup podle obchodů'}).click();
@@ -244,16 +243,6 @@ test('product detail detects incompatible motherboard before adding it',async({p
   await expect(page.getByRole('button',{name:'Díl nepasuje'})).toBeDisabled();
 });
 
-test('a recommended gaming build matches a fresh proposal with the same defaults',async({page})=>{
-  await page.goto('/sestavy/herni-pc-do-25000/');
-  const url = await page.getByRole('link',{name:'Nákup podle obchodů'}).getAttribute('href');
-  await page.goto('/konfigurator/');
-  await page.getByRole('button',{name:'25 tis.'}).click();
-  await page.getByRole('button',{name:'Navrhnout sestavu'}).click();
-  const result = await page.getByRole('link',{name:'Nákup podle obchodů'}).getAttribute('href');
-  expect(new URL(result!,page.url()).searchParams.get('b')).toBe(new URL(url!,page.url()).searchParams.get('b'));
-});
-
 test('private by default, publish explicitly and retract in the same browser',async({page})=>{
   const id='00000000-0000-4000-8000-000000000001';
   let parts='';
@@ -270,7 +259,8 @@ test('private by default, publish explicitly and retract in the same browser',as
   });
   await page.goto('/konfigurator/');
   await page.getByRole('button',{name:'25 tis.'}).click();
-  await page.getByRole('button',{name:'Navrhnout sestavu'}).click();
+  await page.getByRole('button',{name:'Začít skládat'}).click();
+  await pickAllSteps(page);
   const publish=page.getByRole('button',{name:'Zveřejnit sestavu'});
   await expect(publish).toBeVisible();
   expect(parts).toBe('');

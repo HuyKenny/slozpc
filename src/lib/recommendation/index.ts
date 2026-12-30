@@ -49,7 +49,7 @@ export interface Request {
   quiet?: boolean;
   upgrade?: boolean;
   owned?: SlotKey[];
-  /** CPU×GPU pairs to skip ("cpuId|gpuId", gpu "-" when none): "Poskládat znovu" asks for a different proposal. */
+  /** CPU×GPU pairs to skip ("cpuId|gpuId", gpu "-" when none): used by the rule engine for static presets. */
   avoid?: string[];
 }
 
