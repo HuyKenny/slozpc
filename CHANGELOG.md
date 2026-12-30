@@ -2,6 +2,7 @@
 
 ## 1.11.1 (2026-12-30)
 - Guide: one click on "Vybrat" (quick offer or full list) saves the part and moves to the next step (summary after the last one; back to the summary when the step was opened from it). No second click on "Další krok". Alternatives in the same step still stay on the step.
+- Headers: `/_astro/*` no longer `immutable` for a year. The rule also applied to 404 responses, so a chunk requested mid-deploy stayed a cached 404 and the guide could not hydrate (buttons dead). Now 1 h + revalidate.
 
 ## 1.11.0 (2026-12-30)
 - The guide no longer proposes a finished build. Purpose + budget start an empty build and the visitor picks every part step by step ("Začít skládat"; "Bez rozpočtu" keeps the old manual mode).

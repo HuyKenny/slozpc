@@ -7,8 +7,10 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
 
+# No `immutable`/1 year here: static assets send these headers on 404 too, so a chunk requested during a deploy
+# (before it existed) stayed a cached 404 for a year and broke island hydration. Hashed files revalidate cheaply (304).
 /_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
