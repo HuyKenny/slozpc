@@ -115,7 +115,8 @@ test('guide: budget starts an empty build, the visitor picks every part, editing
   await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'zbývá' })).toContainText('30');
   await page.getByRole('listitem').filter({ hasText: 'Ukázkový procesor X6' }).getByRole('button', { name: 'Vybrat' }).first().click();
-  await expect(page.getByText('Vybráno')).toBeVisible();
+  // one click moves on: the processor step is gone, the next step shows the budget strip
+  await expect(page.getByRole('heading', { name: 'Procesor', level: 2 })).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: 'zbývá' })).toBeVisible();
   await pickAllSteps(page);
   await expect(page.getByRole('main').getByRole('link', { name: /Návod na složení/ })).toBeVisible();

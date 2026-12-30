@@ -222,6 +222,18 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
     }
   };
 
+  const [fromSummary, setFromSummary] = useState(false);
+  const goNext = () => (stepIdx < GUIDE_STEPS.length - 1 ? setStepIdx(stepIdx + 1) : setPhase('summary'));
+  // One click on a part saves it and moves on (back to the summary when the step was opened from there).
+  const chooseAndNext = (slot: SlotKey, id: string, reason: string) => {
+    setSlot(slot, id, reason);
+    const name = rows?.get(id)?.row.n;
+    if (name) flash(`${GUIDE_STEPS.find((s) => s.slot === slot)?.title ?? 'Díl'} vybrán: ${name}`);
+    if (fromSummary) {
+      setFromSummary(false);
+      setPhase('summary');
+    } else goNext();
+  };
   const startOver = () => {
     setStepIdx(0);
     setPhase('start');
@@ -273,13 +285,14 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
           budget={budgetH}
           why={why}
           onSet={setSlot}
+          onChoose={chooseAndNext}
           onPick={(s) => setPicker(s)}
         />
       )}
 
       {phase === 'summary' && rows && <Summary build={partsBuild} items={items} rows={rows} lines={lines} allLines={allLines} why={why} flash={flash} res={res} purpose={purpose} budget={budgetH} goal={goal} onFit={onFit} onScratch={startOver} onEdit={slot => {
         const i = GUIDE_STEPS.findIndex(s=>s.slot === slot);
-        if (i>=0) { setStepIdx(i);setPhase('step'); }
+        if (i>=0) { setFromSummary(true); setStepIdx(i);setPhase('step'); }
       }} />}
 
       {phase === 'step' && (
@@ -291,12 +304,23 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
           status={items.length ? report.status : null}
           filled={(slot) => items.some((x) => x.slot === slot)}
           onGo={(i) => {
+            setFromSummary(false);
             setStepIdx(i);
             setPhase('step');
           }}
-          onBack={() => (stepIdx > 0 ? setStepIdx(stepIdx - 1) : setPhase('start'))}
-          onNext={() => (stepIdx < GUIDE_STEPS.length - 1 ? setStepIdx(stepIdx + 1) : setPhase('summary'))}
-          onSummary={() => setPhase('summary')}
+          onBack={() => {
+            setFromSummary(false);
+            if (stepIdx > 0) setStepIdx(stepIdx - 1);
+            else setPhase('start');
+          }}
+          onNext={() => {
+            setFromSummary(false);
+            goNext();
+          }}
+          onSummary={() => {
+            setFromSummary(false);
+            setPhase('summary');
+          }}
         />
       )}
 
@@ -305,7 +329,7 @@ export default function Guide({ compact = false }: { compact?: boolean }) {
           slot={picker}
           onClose={() => setPicker(null)}
           onChoose={(id) => {
-            setSlot(picker, id, 'Vybral jsi ručně.');
+            chooseAndNext(picker, id, 'Vybral jsi ručně.');
             setPicker(null);
           }}
           statusFor={(row, cat) => candidateStatus({ ...partsBuild, [picker]: [] }, picker, toPart(row, cat, 1, merchantName))}
@@ -524,12 +548,13 @@ interface StepProps {
   budget: number | null;
   why: Record<string, string>;
   onSet: (slot: SlotKey, id: string | null, reason?: string) => void;
+  onChoose: (slot: SlotKey, id: string, reason: string) => void;
   onPick: (slot: SlotKey) => void;
 }
 
 const asCand = (row: CatalogRow, cat: CategoryKey): Cand => ({ id: row.id, cat, n: row.n, b: row.b, p: row.p ?? 0, sp: row.sp, slug: row.slug });
 
-function StepScreen({ step, idx, build, items, rows, pool, budget, why, onSet, onPick }: StepProps) {
+function StepScreen({ step, idx, build, items, rows, pool, budget, why, onSet, onChoose, onPick }: StepProps) {
   const head = budget != null ? stepHeadroom({ budget, items, pool, slot: step.slot, requiredSlots: REQUIRED }) : null;
   const cur = items.find((x) => x.slot === step.slot);
   const hit = cur ? rows.get(cur.id) : undefined;
@@ -654,7 +679,7 @@ function StepScreen({ step, idx, build, items, rows, pool, budget, why, onSet, o
                         </div>
                         <div class="text-right">
                           <p class="num font-extrabold">{formatCzk(c.p)}</p>
-                          <button type="button" class="btn btn-primary btn-sm mt-1" onClick={() => onSet(step.slot, c.id, 'Vybral jsi sám.')}>
+                          <button type="button" class="btn btn-primary btn-sm mt-1" onClick={() => onChoose(step.slot, c.id, 'Vybral jsi sám.')}>
                             Vybrat
                           </button>
                         </div>

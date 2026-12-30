@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.1 (2026-12-30)
+- Guide: one click on "Vybrat" (quick offer or full list) saves the part and moves to the next step (summary after the last one; back to the summary when the step was opened from it). No second click on "Další krok". Alternatives in the same step still stay on the step.
+
 ## 1.11.0 (2026-12-30)
 - The guide no longer proposes a finished build. Purpose + budget start an empty build and the visitor picks every part step by step ("Začít skládat"; "Bez rozpočtu" keeps the old manual mode).
 - Every step shows budget, spent, remaining and how much this part may cost so the remaining required parts still fit at their cheapest listing (`src/lib/recommendation/headroom.ts`). Pricier parts are marked "nad rozpočet o X Kč", never hidden; the full list has a "Vejde se do X Kč" filter.
