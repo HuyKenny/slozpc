@@ -1,6 +1,6 @@
 ---
 title: "DDR4 vs. DDR5: rozdíly a kompatibilita"
-description: "Proč nejde DDR5 zasunout do desky pro DDR4, které platformy podporují který typ a co znamenají profily XMP a EXPO."
+description: "DDR4 vs. DDR5: proč nejde DDR5 zasunout do desky pro DDR4, které platformy podporují který typ a co znamenají profily XMP a EXPO. Co se vyplatí dnes."
 published: "2026-11-28"
 updated: "2026-11-28"
 image:

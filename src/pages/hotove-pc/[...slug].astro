@@ -10,7 +10,7 @@ import { prebuiltRows } from '@/lib/recommendation/budget';
 import { presetResults } from '@/lib/recommendation/fromCatalog';
 import { byCat, catalog, productById } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
-import { SITE, czDate } from '@/lib/site';
+import { SITE, clip, czDate } from '@/lib/site';
 import type { PrebuiltRow } from '@/types/catalog';
 
 export function getStaticPaths() {
@@ -39,7 +39,8 @@ for (const x of presetResults()) {
 }
 const gb = (n: number) => (n >= 1000 ? `${n / 1000} TB` : `${n} GB`);
 const title = `${page.title}${low ? ` od ${formatCzk(low)}` : ''}`;
-const description = `${page.lead} ${items.length} počítačů s cenou k ${czDate(date)}.`.slice(0, 165);
+const base = `${page.lead} ${items.length} počítačů s cenou k ${czDate(date)}.`;
+const description = clip(base.length < 125 ? `${base} Porovnání cen z českých obchodů.` : base, 158);
 const path = `/hotove-pc/${page.slug ? `${page.slug}/` : ''}`;
 const crumbs = [{ name: 'Hotové PC', href: '/hotove-pc/' }, ...(page.slug ? [{ name: page.h1, href: path }] : [])];
 const faq: [string, string][] = [];

@@ -19,7 +19,7 @@ const terms: Array<[string, string]> = [
 ];
 ---
 
-<Page title="Slovník pojmů – počítačové komponenty" h1="Slovník pojmů" description="Vysvětlení pojmů, se kterými se setkáš při výběru komponent: patice, DDR5, M.2, TDP, 12V-2x6 a další." updated="28. 11. 2026">
+<Page title="Slovník pojmů – počítačové komponenty" h1="Slovník pojmů" description="Slovník počítačových pojmů: vysvětlení věcí, se kterými se setkáš při výběru komponent, např. patice, DDR5, M.2, PCIe, TDP, VRAM nebo 12V-2x6." updated="28. 11. 2026">
   <h2>Základní díly počítače</h2>
   <ul>{pages.map((x) => <li><a href={`/slovnik/${x.id}/`}><strong>{x.data.term}</strong></a>: {x.data.description}</li>)}</ul>
   <h2>Další pojmy</h2>

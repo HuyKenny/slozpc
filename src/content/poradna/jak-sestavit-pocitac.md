@@ -1,6 +1,6 @@
 ---
 title: "Jak sestavit počítač: postup výběru a kontrola kompatibility"
-description: "V jakém pořadí vybírat komponenty, na co se dívat v parametrech a které kombinace do sebe nezapadnou."
+description: "Jak sestavit počítač: v jakém pořadí vybírat komponenty, na co se dívat v parametrech a které kombinace do sebe nezapadnou. Postup od procesoru po zdroj."
 published: "2026-11-28"
 updated: "2026-11-28"
 image:

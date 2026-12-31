@@ -1,6 +1,6 @@
 ---
 title: "Kolik RAM potřebuji do počítače"
-description: "Doporučená kapacita operační paměti podle použití, proč kupovat dva moduly a na co si dát pozor u desky."
+description: "Kolik RAM potřebuji do počítače: doporučená kapacita operační paměti podle použití (hry, práce, střih), proč kupovat dva moduly a na co si dát pozor u desky."
 published: "2026-11-28"
 updated: "2026-11-28"
 image:

@@ -49,7 +49,7 @@ const others = PAIRS.filter((x) => pairSlug(x) !== pairSlug(p));
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: `${A} vs ${B}`, datePublished: v.test.date, dateModified: catalog().lastImport, author: { '@type': 'Organization', name: SITE.name, url: SITE.url } }];
 ---
 
-<Base title={`${A} vs ${B}: FPS, cena a co se vyplatí víc (${year})`} description={clip(`${A}, nebo ${B}? ${verdict} ${value} Naměřená FPS v ${v.games.length} hrách, dnešní ceny, příkon a délka karet.`)} jsonld={jsonld}>
+<Base title={`${A} vs ${B}: FPS, cena a co se vyplatí (${year})`} description={clip(`${A}, nebo ${B}? ${verdict} ${value} Naměřená FPS v ${v.games.length} hrách, dnešní ceny, příkon a délka karet.`)} jsonld={jsonld}>
   <div class="wrap pt-5">
     <Breadcrumbs items={[{ name: 'Grafické karty', href: '/komponenty/graficke-karty/' }, { name: 'Nejlepší grafické karty', href: '/nejlepsi-graficke-karty/' }, { name: `${A} vs ${B}`, href: Astro.url.pathname }]} />
     <header class="panel mt-3 p-5 sm:p-7">

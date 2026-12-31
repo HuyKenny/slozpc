@@ -35,9 +35,10 @@ const others = allFacets()
   .sort((a, b) => a.low - b.low)
   .slice(0, 12);
 const title = `${S}: FPS ve hrách a čím ji dnes nahradit`;
-const description = clip(
-  `${l.chip} (${l.gpu.vramGb} GB): naměřená FPS ve hrách z testu ${test.source}${pick ? `. Stejný nebo vyšší výkon dnes nabízí ${short(pick.gpu.chip)} od ${formatCzk(pick.price!.low)}` : ''}${onOffer.length ? `, karty ${S} od ${formatCzk(onOffer[0]!.offers[0]!.price)}` : ''}.`,
+const rawDescription = (
+  `${l.chip} (${l.gpu.vramGb} GB): naměřená FPS ve hrách z testu ${test.source}${pick ? `. Stejný nebo vyšší výkon dnes nabízí ${short(pick.gpu.chip)} od ${formatCzk(pick.price!.low)}` : ''}${onOffer.length ? `, karty ${S} od ${formatCzk(onOffer[0]!.offers[0]!.price)}` : ''}.`
 );
+const description = clip(rawDescription.length < 120 ? `${rawDescription} Ceny z českých obchodů.` : rawDescription);
 const jsonld = [
   {
     '@context': 'https://schema.org',

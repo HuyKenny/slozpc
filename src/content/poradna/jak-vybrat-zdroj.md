@@ -1,6 +1,6 @@
 ---
 title: "Jak vybrat počítačový zdroj: výkon, konektory, účinnost"
-description: "Kolik wattů zdroj potřebuje, proč sledovat konektor 12V-2x6 pro grafiku a co říká certifikace 80 PLUS."
+description: "Jak vybrat počítačový zdroj: kolik wattů potřebuje, proč sledovat konektor 12V-2x6 pro grafiku, co říká certifikace 80 PLUS a jak zdroj zkontrolovat před koupí."
 published: "2026-11-28"
 updated: "2026-11-28"
 image:
