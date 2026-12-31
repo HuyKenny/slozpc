@@ -12,6 +12,9 @@ export function getStaticPaths() {
 const { a, b, name, href } = Astro.props as ReturnType<typeof cpuPairs>[number];
 const [low, high] = a.offers[0]!.price <= b.offers[0]!.price ? [a, b] : [b, a];
 const diff = high.offers[0]!.price - low.offers[0]!.price;
+const others = cpuPairs().filter((x) => x.href !== href);
+const related = others.filter((x) => [x.a.id, x.b.id].some((id) => id === a.id || id === b.id));
+const more = related.length ? related : others.slice(0, 4);
 const fields = specRows(a.cat, a.specs)
   .map(([k, v], i) => [k, v, specRows(b.cat, b.specs)[i]![1]])
   .filter(([, x, y]) => x !== NA || y !== NA);
@@ -89,6 +92,10 @@ const fields = specRows(a.cat, a.specs)
         } Zvaž i chladič a přítomnost integrované grafiky. Samotný počet jader neříká, o kolik se změní FPS ve hrách.
       </p>
       <a href="/kompatibilita/procesor-a-deska/">Kompatibilita procesoru a desky</a> · <a href="/porovnani/">Další srovnání</a>
+      <h2>Související srovnání procesorů</h2>
+      <ul>
+        {more.map((x) => <li><a href={x.href}>{x.name}</a></li>)}
+      </ul>
     </div>
   </article>
 </Base>

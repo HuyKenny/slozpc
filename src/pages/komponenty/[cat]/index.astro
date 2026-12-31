@@ -10,6 +10,7 @@ import { CAT, CATEGORIES, type Category } from '@/lib/catalog/categories';
 import { allFacets, byCat, catalog, facetsByCat, productUrl } from '@/lib/data';
 import { formatCzk } from '@/lib/pricing';
 import { SITE, clip, czDate } from '@/lib/site';
+import { cpuPairs } from '@/lib/catalog/compare';
 import { CATEGORY_GUIDE } from '@/lib/catalog/categoryGuide';
 import { getCollection } from 'astro:content';
 
@@ -124,6 +125,16 @@ const jsonld = [
                 <a class="chip" href={l.href}>{l.label}</a>
               ))}
             </p>
+          )}
+          {c.key === 'cpu' && cpuPairs().length > 0 && (
+            <>
+              <h3 class="mt-4 font-display font-bold">Srovnání procesorů</h3>
+              <p class="mt-2 flex flex-wrap gap-2">
+                {cpuPairs().map((x) => (
+                  <a class="chip" href={x.href}>{x.name}</a>
+                ))}
+              </p>
+            </>
           )}
         </section>
       )

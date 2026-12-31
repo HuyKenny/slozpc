@@ -4,6 +4,7 @@
 - On-page SEO pass driven by Search Console + a live crawl (`scripts/validation/onpage-report.mjs`, report in `reports/slozpc-onpage-2026-12-31.md`). Homepage title now leads with "PC konfigurátor a srovnání cen komponent"; GPU "X vs Y" titles fit 60 characters; short or over-long meta descriptions fixed (tools, glossary index, 4 advice articles, prebuilt PC lists, GPU chip hubs); `Base.astro` clips every meta description to 158 characters as a safety net.
 - Category pages for fans and hard disks got a buying guide (`categoryGuide.ts`); 14 advice articles link to the weakly linked ones through `related` (gaming PC pages, HDR, mini PC, TPM, RTX 5060 8 vs 16 GB, PC does not start).
 
+- CPU comparison pages (`/porovnani/*`) link to related pairs and the processor category page lists every comparison (they had a single inbound link).
 ## 1.11.1 (2026-12-30)
 - Guide: one click on "Vybrat" (quick offer or full list) saves the part and moves to the next step (summary after the last one; back to the summary when the step was opened from it). No second click on "Další krok". Alternatives in the same step still stay on the step.
 - Headers: `/_astro/*` no longer `immutable` for a year. The rule also applied to 404 responses, so a chunk requested mid-deploy stayed a cached 404 and the guide could not hydrate (buttons dead). Now 1 h + revalidate.
