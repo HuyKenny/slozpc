@@ -6,6 +6,7 @@
 
 - CPU comparison pages (`/porovnani/*`) link to related pairs and the processor category page lists every comparison (they had a single inbound link).
 - Game pages (`/herni-pc/<hra>/`) now link to the next games in the list instead of always the first four, so no game page depends on a single inbound link; CPU comparison descriptions carry cores/threads and prices from the catalog.
+- Meta descriptions of `/herni-pc/`, `/nejlepsi-graficke-karty/` and the `/sestavy/herni-pc-do-N/` budget pages shortened so they end on a full sentence instead of being cut with an ellipsis.
 ## 1.11.1 (2026-12-30)
 - Guide: one click on "Vybrat" (quick offer or full list) saves the part and moves to the next step (summary after the last one; back to the summary when the step was opened from it). No second click on "Další krok". Alternatives in the same step still stay on the step.
 - Headers: `/_astro/*` no longer `immutable` for a year. The rule also applied to 404 responses, so a chunk requested mid-deploy stayed a cached 404 and the guide could not hydrate (buttons dead). Now 1 h + revalidate.
