@@ -6,7 +6,12 @@ interface Props {
   skip?: string;
 }
 const { all = false, skip } = Astro.props;
-const games = gamePages.filter((g) => g.slug !== skip).slice(0, all ? 12 : 4);
+// Neighbours after the current game (wrapping around), so every game page gets inbound links
+// instead of only the first four games being linked from everywhere.
+const rest = gamePages.filter((g) => g.slug !== skip);
+const start = Math.max(0, gamePages.findIndex((g) => g.slug === skip));
+const ordered = skip ? [...rest.slice(start), ...rest.slice(0, start)] : rest;
+const games = ordered.slice(0, all ? 12 : 4);
 ---
 
 <section class="my-7" id="podle-hry">

@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import { cpuPairs } from '@/lib/catalog/compare';
 import { productUrl, catalog } from '@/lib/data';
-import { czDate } from '@/lib/site';
+import { clip, czDate } from '@/lib/site';
 import { specRows, NA } from '@/lib/catalog/specLabels';
 import { formatCzk } from '@/lib/pricing';
 export function getStaticPaths() {
@@ -22,7 +22,11 @@ const fields = specRows(a.cat, a.specs)
 
 <Base
   title={name + ' | Ceny a rozdíly'}
-  description={name + '. Porovnej počet jader a vláken, patici, chlazení i ceny obou procesorů. Zjisti, co budeš při výměně potřebovat.'}
+  description={clip(
+    name + ': ' + [a, b].map((p) => `${p.specs.cores && p.specs.threads ? `${p.specs.cores} jader/${p.specs.threads} vláken, ` : ''}od ${formatCzk(p.offers[0]!.price)}`).join(' vs ') +
+      '. Patice, chlazení a co budeš při výměně potřebovat.',
+    158,
+  )}
 >
   <article class="wrap pt-5">
     <Breadcrumbs
