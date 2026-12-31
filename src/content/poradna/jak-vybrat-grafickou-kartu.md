@@ -19,7 +19,7 @@ sources:
     url: https://www.nvidia.com/en-us/geforce/technologies/dlss/
   - title: "AMD – FidelityFX Super Resolution"
     url: https://www.amd.com/en/products/graphics/technologies/fidelityfx/super-resolution.html
-related: [jak-vybrat-zdroj, jak-vybrat-pc-skrin, integrovana-vs-dedikovana-grafika]
+related: [jak-vybrat-zdroj, jak-vybrat-pc-skrin, integrovana-vs-dedikovana-grafika, rtx-5060-a-5060-ti-8-vs-16-gb]
 ---
 
 Grafická karta rozhoduje o výkonu ve hrách víc než kterýkoli jiný díl. Proto na ni v herní sestavě obvykle připadá největší část rozpočtu.

@@ -17,7 +17,7 @@ sources:
     url: https://www.amd.com/en/products/graphics/desktops/radeon.html
   - title: "ComputerBase – test grafických karet 2026"
     url: https://www.computerbase.de/
-related: [jak-vybrat-grafickou-kartu, kolik-stoji-pocitac, slozit-pc-nebo-koupit-hotove]
+related: [jak-vybrat-grafickou-kartu, kolik-stoji-pocitac, slozit-pc-nebo-koupit-hotove, pc-na-fortnite, pc-na-world-of-warcraft]
 ---
 
 Herní počítač má jediný úkol: aby hra běžela plynule v rozlišení tvého monitoru. Všechno ostatní je až za tím. Tady je sedm věcí, podle kterých vybírat, ať ho skládáš sám, nebo kupuješ hotový.

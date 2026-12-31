@@ -15,7 +15,7 @@ sources:
     url: https://store.steampowered.com/hwsurvey/
   - title: "Zákon č. 89/2012 Sb., občanský zákoník – § 2165 (doba záruky u spotřebitele)"
     url: https://www.zakonyprolidi.cz/cs/2012-89#p2165
-related: [jak-sestavit-pocitac, jak-vybrat-grafickou-kartu]
+related: [jak-sestavit-pocitac, jak-vybrat-grafickou-kartu, jak-vybrat-mini-pc]
 ---
 
 Hotový počítač je pohodlný, složený bývá levnější a víš přesně, co v něm je. Co se vyplatí víc, záleží na rozpočtu a na tom, kolik času chceš věnovat stavbě.

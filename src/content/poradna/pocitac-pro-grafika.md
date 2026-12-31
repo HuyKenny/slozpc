@@ -17,7 +17,7 @@ sources:
     url: "https://helpx.adobe.com/uk/photoshop/desktop/troubleshoot/troubleshoot-tools-resources/set-up-and-manage-scratch-disks.html"
   - title: "Adobe, kalibrace a profilování monitoru"
     url: "https://helpx.adobe.com/photoshop/desktop/get-started/learn-the-basics/calibrate-and-profile-your-monitor.html"
-related: [jak-vybrat-monitor, jak-uvolnit-misto-na-disku, kolik-ram-potrebuji]
+related: [jak-vybrat-monitor, jak-uvolnit-misto-na-disku, kolik-ram-potrebuji, pc-na-blender]
 ---
 
 Malý JPEG z webu a plakát s desítkami vrstev zatíží počítač odlišně. Pro výběr sestavy si vezmi kopii většího projektu, na kterém běžně pracuješ. Otevři i další programy, které při práci potřebuješ, třeba prohlížeč s podklady.

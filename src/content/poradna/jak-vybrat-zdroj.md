@@ -17,7 +17,7 @@ sources:
     url: https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/
   - title: "AMD – Radeon RX 9070 XT, specifikace včetně doporučeného zdroje"
     url: https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html
-related: [jak-sestavit-pocitac]
+related: [jak-sestavit-pocitac, pocitac-nejde-zapnout]
 ---
 
 Zdroj napájí všechny díly počítače. Slabý nebo nevhodně vybavený zdroj se projeví nestabilitou při zátěži, a když chybí konektor pro grafickou kartu, počítač ani nesložíš.

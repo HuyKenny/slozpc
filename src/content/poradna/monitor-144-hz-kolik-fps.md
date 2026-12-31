@@ -15,7 +15,7 @@ sources:
     url: https://www.intel.com/content/www/us/en/gaming/resources/everything-you-need-to-know-about-gaming-monitors.html
   - title: "Metodika FPS na SložPC"
     url: https://slozpc.cz/metodika-fps/
-related: [jak-cist-testy-grafickych-karet, bottleneck-co-to-je-a-jak-ho-poznat, dlss-fsr-a-generovani-snimku]
+related: [jak-cist-testy-grafickych-karet, bottleneck-co-to-je-a-jak-ho-poznat, dlss-fsr-a-generovani-snimku, co-je-hdr]
 ---
 
 Monitor s frekvencí 144 Hz může obnovit obraz 144krát za sekundu. Hra přitom může na stejném počítači běžet třeba na 90 FPS. Monitor bude použitelný i v takové situaci. Samotné nastavení 144 Hz ve Windows žádné snímky ve hře nepřidá.

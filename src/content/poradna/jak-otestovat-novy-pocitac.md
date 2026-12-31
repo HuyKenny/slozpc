@@ -19,7 +19,7 @@ sources:
     url: https://crystalmark.info/en/software/crystaldiskinfo/
   - title: "UL 3DMark – grafické testy"
     url: https://benchmarks.ul.com/3dmark
-related: [jak-sestavit-pocitac, jak-zjistit-komponenty-v-pc]
+related: [jak-sestavit-pocitac, jak-zjistit-komponenty-v-pc, pocitac-nejde-zapnout]
 ---
 
 Složil jsi počítač a naběhl Windows. Super, ale než začneš hrát, dej mu hodinu dvě zátěžových testů. Vadný modul RAM nebo přehřívání se tak ukáže hned, ne uprostřed hry nebo po konci lhůty pro vrácení.

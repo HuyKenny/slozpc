@@ -15,7 +15,7 @@ sources:
     url: https://www.cpuid.com/softwares/cpu-z.html
   - title: "TechPowerUp – GPU-Z"
     url: https://www.techpowerup.com/gpuz/
-related: [jak-otestovat-novy-pocitac, jak-vymenit-grafickou-kartu]
+related: [jak-otestovat-novy-pocitac, jak-vymenit-grafickou-kartu, windows-11-pozadavky-tpm]
 ---
 
 Chceš vědět, co máš v počítači, než začneš upgradovat nebo prodávat? Nemusíš nic rozšroubovat. Windows to umí ukázat samy a pár malých programů dodá detaily.

@@ -137,6 +137,32 @@ export const CATEGORY_GUIDE: Partial<Record<CategoryKey, CategoryGuide>> = {
       { href: '/poradna/vzduchovy-chladic-nebo-aio/', label: 'Vzduch, nebo AIO?' },
     ],
   },
+  fan: {
+    title: 'Jak vybrat skříňové ventilátory',
+    blocks: [
+      { h: 'Velikost a upevnění', p: 'Skříně počítají s ventilátory 120 nebo 140 mm; počet a velikost míst pro ně uvádí výrobce skříně. Stejnou velikost mají i radiátory vodního chlazení, na které se ventilátory také montují.' },
+      { h: 'Konektor a řízení', p: 'Ventilátory s 4pin konektorem PWM umí základní deska řídit otáčkami podle teploty, 3pin se reguluje napětím. Zkontroluj, kolik konektorů na ventilátory deska má, případně použij rozbočovač.' },
+      { h: 'Průtok a hluk', p: 'Výrobci uvádějí průtok vzduchu a hlučnost v dB(A), ale jen při jejich vlastním měření, proto je srovnávej jen mezi hodnotami od stejného výrobce. Vzduch má ve skříni proudit zepředu dovnitř a nahoře či vzadu ven.' },
+    ],
+    links: [
+      { href: '/poradna/airflow-pc-ventilatory/', label: 'Proudění vzduchu ve skříni' },
+      { href: '/poradna/jak-vybrat-pc-skrin/', label: 'Jak vybrat PC skříň' },
+      { href: '/poradna/teplota-procesoru/', label: 'Jak měřit teplotu CPU' },
+    ],
+  },
+  hdd: {
+    title: 'Jak vybrat pevný disk (HDD)',
+    blocks: [
+      { h: 'Na co se HDD hodí', p: 'Pevný disk je levnější za gigabajt než SSD, ale pomalejší. Hodí se na zálohy, fotky, filmy a další velká data; operační systém a hry patří na SSD.' },
+      { h: 'Formát a rozhraní', p: 'Do stolního PC patří disky 3,5" s rozhraním SATA, notebookové disky mají 2,5". Skříň musí mít pro 3,5" disk pozici a deska volný port SATA.' },
+      { h: 'Otáčky, cache a určení', p: 'Běžné disky mají 5400 nebo 7200 otáček za minutu. Disky pro NAS a dohled (např. řady Red, IronWolf, SkyHawk) jsou stavěné na nepřetržitý provoz; výrobce u nich uvádí i dobu záruky.' },
+    ],
+    links: [
+      { href: '/poradna/ssd-vs-hdd/', label: 'SSD, nebo HDD?' },
+      { href: '/poradna/jak-velky-ssd-disk/', label: 'Jak velký SSD disk' },
+      { href: '/poradna/klonovani-disku-na-ssd/', label: 'Klonování disku na SSD' },
+    ],
+  },
   monitor: {
     title: 'Jak vybrat monitor',
     blocks: [

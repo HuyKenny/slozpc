@@ -15,7 +15,7 @@ sources:
     url: "https://helpx.adobe.com/premiere/desktop/get-started/technical-requirements/adobe-premiere-pro-technical-requirements.html"
   - title: "Adobe, příprava a použití proxy souborů při střihu"
     url: "https://helpx.adobe.com/premiere/desktop/organize-media/ingest-proxy-workflow/ingest-and-proxy-workflow.html"
-related: [jak-velky-ssd-disk, pc-na-streamovani, pocitac-pro-grafika]
+related: [jak-velky-ssd-disk, pc-na-streamovani, pocitac-pro-grafika, pc-na-blender]
 ---
 
 Dvě videa ve 4K mohou na stejném počítači fungovat úplně jinak. Rozhoduje kodek, bitová hloubka, počet současně přehrávaných stop i efekty. Na vyzkoušení sestavy si vezmi minutu materiálu přímo ze své kamery, včetně náročného pohybu.

@@ -17,7 +17,7 @@ sources:
     url: https://www.computerbase.de/artikel/grafikkarten/nvidia-geforce-amd-radeon-benchmark-test-2026.97097/
   - title: "ComputerBase – grafiky do 300 eur (RTX 5060, RTX 4060, RX 9060 XT 8 GB)"
     url: https://www.computerbase.de/artikel/grafikkarten/rtx-5060-rtx-4060-rtx-3060-rx-7600-b580-rx-9060-xt-test.97078/
-related: [jak-vybrat-grafickou-kartu, dlss-fsr-a-generovani-snimku, jak-vybrat-herni-pocitac, integrovana-vs-dedikovana-grafika]
+related: [jak-vybrat-grafickou-kartu, dlss-fsr-a-generovani-snimku, jak-vybrat-herni-pocitac, integrovana-vs-dedikovana-grafika, rtx-5060-a-5060-ti-8-vs-16-gb]
 ---
 
 Grafická paměť ([VRAM](/slovnik/vram/)) je rychlé úložiště přímo na grafické kartě. Drží v sobě textury, modely a další data, která se právě vykreslují. Když paměti nestačí, hra musí data dotahovat z běžné paměti RAM nebo disku a snímky se začnou sekat, nebo hra spadne.

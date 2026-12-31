@@ -17,7 +17,7 @@ sources:
     url: "https://help.steampowered.com/en/faqs/view/5E6F-5B36-5485-F6B9"
   - title: "Steam, měření výkonu ve hře"
     url: "https://help.steampowered.com/en/faqs/view/3462-CD4C-36BD-5767"
-related: [monitor-144-hz-kolik-fps, jak-zvysit-fps, internet-na-hrani-a-streamovani]
+related: [monitor-144-hz-kolik-fps, jak-zvysit-fps, internet-na-hrani-a-streamovani, pc-na-fortnite, pc-na-minecraft]
 ---
 
 Při vykouknutí zpoza rohu potřebuješ pravidelné snímky i ve chvíli, kdy před tebou vybuchne granát. Údaj o FPS ze začátku kola proto porovnej s nejrušnější částí zápasu. Rozdíl ti při výběru PC řekne víc než nejvyšší číslo, kterého dosáhneš na prázdné mapě.

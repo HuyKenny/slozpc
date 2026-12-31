@@ -15,7 +15,7 @@ sources:
     url: https://www.amd.com/en/products/processors/desktops/ryzen/8000-series.html
   - title: "Wikipedia – Solid-state drive"
     url: https://en.wikipedia.org/wiki/Solid-state_drive
-related: [kolik-stoji-pocitac, integrovana-vs-dedikovana-grafika, kolik-ram-potrebuji]
+related: [kolik-stoji-pocitac, integrovana-vs-dedikovana-grafika, kolik-ram-potrebuji, jak-vybrat-mini-pc]
 ---
 
 Na kancelář, školu a domácí použití nepotřebuješ herní mašinu. Potřebuješ počítač, který je rychlý v prohlížeči a tabulkách, je tichý a vydrží roky. Tady je, na co se dívat.

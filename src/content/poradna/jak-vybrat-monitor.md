@@ -15,7 +15,7 @@ sources:
     url: "https://www.intel.com/content/www/us/en/gaming/resources/everything-you-need-to-know-about-gaming-monitors.html"
   - title: "Microsoft, rozlišení a uspořádání obrazovek"
     url: "https://support.microsoft.com/cs-cz/windows/hardware/display-graphics/how-to-use-multiple-monitors-in-windows"
-related: [ips-va-nebo-oled, hdmi-vs-displayport, monitor-144-hz-kolik-fps]
+related: [ips-va-nebo-oled, hdmi-vs-displayport, monitor-144-hz-kolik-fps, co-je-hdr]
 ---
 
 Než si objednáš větší monitor, polož na stůl metr. U 27palcového modelu s poměrem stran 16 : 9 zabere samotný obraz asi **60 cm na šířku**. Zbývá místo na rámeček, reproduktory a případně druhou obrazovku? Potřebnou hloubku stolu často určí stojan.
